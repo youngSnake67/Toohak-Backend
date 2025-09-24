@@ -1,5 +1,5 @@
 /**
-  * <Brief description of what the function does>
+  * Given basic details about a new quiz, create one for the logged in user.
   *
   * @param {integer} userId - The unique identifier of the logged in user
   * @param {string} name - The name of quiz
