@@ -23,4 +23,9 @@ let data = {
 }
 ```
 
-[Optional] short description: 
+[Optional] short description:
+Our data will be stored in a single global object called 'data'. This object will contain arrays for users and quizzes, allowing us to store multiple entries for each.
+
+The 'users' array contains the objects for all registered users with a unique Id, personal details, password for authentication, and login statistics.
+
+The 'quizzes' array contains the objects for all quizzes with a unique quizId, ownerId which corresponds to a userId from the 'users' array, a description, and time statistics.
