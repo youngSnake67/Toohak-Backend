@@ -1,5 +1,5 @@
 /**
-  * <Brief description of what the function does>
+  * Given details relating to a password change, update the password of a logged in user.
   *
   * @param {integer} userId - Unique identifier for logged in user
   * @param {string} oldPassword - The user's current password they wish to change
