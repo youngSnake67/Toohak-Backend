@@ -1,5 +1,5 @@
 /**
-  * <Returns details about a user given their userId>
+  * Returns details about a user given their userId
   *
   * @param {number} userId - The unique ID of the user
   *
@@ -11,7 +11,7 @@
   * @returns {number} - numFailedPasswordsSinceLastLogin - Number of failed password attempts since last login
 */
 
-function adminUserDetails( userId ) {
+function adminUserDetails(userId) {
     return {
         user: {
             userId: 1,
