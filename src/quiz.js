@@ -5,11 +5,11 @@
 * @param {number} quizId - The unique ID of the quiz
 *
 * @returns {object} - Object containing quiz details:
-*   @returns {number} - quizId - The ID of the quiz
-*   @returns {string} - name - The name of the quiz
-*   @returns {number} - timeCreated - The timestamp when the quiz was created
-*   @returns {number} - timeLastEdited - The timestamp when the quiz was last edited
-*   @returns {string} - description - The description of the quiz
+* @returns {number} - quizId - The ID of the quiz
+* @returns {string} - name - The name of the quiz
+* @returns {number} - timeCreated - The timestamp when the quiz was created
+* @returns {number} - timeLastEdited - The timestamp when the quiz was last edited
+* @returns {string} - description - The description of the quiz
 */
 
 function adminQuizInfo( userId, quizId ) {
