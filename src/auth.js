@@ -1,6 +1,5 @@
 /**
-* <Registers a new user with the given email, password, 
-* first name and last name>
+* <Registers a new user with the given email, password, first name and last name>
 *
 * @param {string} email - The email of the user to register
 * @param {string} password - The password of the user to register
@@ -15,4 +14,3 @@ function adminAuthRegister( email, password, nameFirst, nameLast ) {
         userId: 1
     };
 }
-
