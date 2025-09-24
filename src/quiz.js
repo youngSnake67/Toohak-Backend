@@ -1,5 +1,5 @@
 /**
-  * <Retrieves all relevant information about a quiz for a given user>
+  * Retrieves all relevant information about a quiz for a given user
   *
   * @param {number} userId - The unique ID of the user requesting the quiz info
   * @param {number} quizId - The unique ID of the quiz
@@ -12,7 +12,7 @@
   * @returns {string} - description - The description of the quiz
 */
 
-function adminQuizInfo( userId, quizId ) {
+function adminQuizInfo(userId, quizId) {
     return {
         quizId: 1,
         name: 'My Quiz',
