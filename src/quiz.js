@@ -1,4 +1,18 @@
-<<<<<<< src/quiz.js
+
+/**
+  * Updates the name of the quiz with the given quizId
+  *
+  * @param {number} userId - user numeric identifier
+  * @param {number} quizId - quiz numeric identifier
+  * @param {string} name - the new name of the quiz
+  *
+  * @returns {object} - empty object
+*/
+
+function adminQuizNameUpdate(userId, quizId, name) {
+    return {};
+}
+
 /** 
   * Takes a quiz and deletes it permanently
   *
@@ -82,4 +96,4 @@ function adminQuizInfo(userId, quizId) {
 function adminQuizDescriptionUpdate(userId, quizId, description) {
     return {};
 }
->>>>>>> src/quiz.js
+
