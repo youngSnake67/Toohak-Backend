@@ -1,5 +1,3 @@
-
-
 /**
   * Updates the description of the relevant quiz.
   *
@@ -10,6 +8,5 @@
   * @returns {object} - Returns an empty object.
 */
 function adminQuizDescriptionUpdate(userId, quizId, description) {
-
     return {};
 }
