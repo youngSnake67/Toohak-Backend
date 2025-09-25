@@ -1,11 +1,9 @@
 /**
-  * Returns a list of all the quizzes the user currently owns.
+  * Returns a list of all the quizzes the current user owns.
   *
   * @param {number} userId - A numeric identifier for the user
   *
-  * @returns {object} quizzes - A quiz list with the name of each quiz (string) and the quizId (integer) of each
-  * @returns {string} name - The name of the quiz in the quizzes object
-  * @returns {number} quizId - The numeric identifier of the quiz in the quizzes object
+  * @returns {object} quizzes - An object which contains the list of quizzes of the user, each including the quizId and name
 */
 
 function adminQuizList(userId) {
