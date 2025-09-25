@@ -7,6 +7,6 @@
   * @returns {object} - an empty object
 */
 
-function adminQuizRemove1(userId, quizId) {
+function adminQuizRemove(userId, quizId) {
     return {};
 }
