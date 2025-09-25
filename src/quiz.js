@@ -2,8 +2,7 @@
   * Takes a quiz and deletes it permanently
   *
   * @param {integer} userId - the identifier for the user
-  * @param {integer} quizID - te identifier for the quiz
-  * ...
+  * @param {integer} quizID - the identifier for the quiz
   *
   * @returns {object} - an empty object
 */
