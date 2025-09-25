@@ -11,7 +11,7 @@ function adminQuizCreate(userId, name, description) {
     return {
         quizId: 2
     };
-  }
+}
 
 /**
   * Retrieves all relevant information about a quiz for a given user
