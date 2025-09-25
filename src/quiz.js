@@ -1,4 +1,18 @@
-/**
+<<<<<<< src/quiz.js
+/** 
+  * Takes a quiz and deletes it permanently
+  *
+  * @param {number} userId - the identifier for the user
+  * @param {number} quizId - the identifier for the quiz
+  *
+  * @returns {object} - an empty object
+*/
+
+function adminQuizRemove(userId, quizId) { 
+  return {};
+}
+
+/** 
   * Given basic details about a new quiz, create one for the logged in user.
   *
   * @param {number} userId - The unique identifier of the logged in user
@@ -68,3 +82,4 @@ function adminQuizInfo(userId, quizId) {
 function adminQuizDescriptionUpdate(userId, quizId, description) {
     return {};
 }
+>>>>>>> src/quiz.js
