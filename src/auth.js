@@ -1,4 +1,16 @@
-
+/**
+  * Given a user's registered email and password the function
+  * returns userId value
+  * @param {string} email - A string containing the user's email
+  * @param {string} password - A string containing the user's password
+  * 
+  * @returns {object} - Returns the object containing the user's userId value
+*/
+function adminAuthLogin(email, password) {
+    return {
+        userId: 1 
+    }
+}
 /**
   * When given an admin user's updated userId, email, first and last name,
   * this function updates the properties of admin user
