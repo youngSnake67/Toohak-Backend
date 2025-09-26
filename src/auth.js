@@ -6,9 +6,76 @@
   * 
   * @returns {object} - Returns the object containing the user's userId value
 */
-
 function adminAuthLogin(email, password) {
     return {
         userId: 1 
+    }
+}
+/**
+  * When given an admin user's updated userId, email, first and last name,
+  * this function updates the properties of admin user
+  *
+  * @param {integer} userId - The admin user's user ID
+  * @param {string} email - The admin user's email 
+  * @param {string} nameFirst - The admin user's first name
+  * @param {string} nameLast - The admin user's last name
+  * 
+  * @returns {object} - returns empty object
+*/
+function adminUserDetailsUpdate(userId, email, nameFirst, nameLast ) {
+  return {};
+}
+/**
+  * Given details relating to a password change, update the password of a logged in user.
+  *
+  * @param {number} userId - Unique identifier for the logged in user
+  * @param {string} oldPassword - The user's current password they wish to change
+  * @param {string} newPassword - The user's new updated password they wish to change to
+  *
+  * @returns {object} - Returns an empty object
+*/
+function adminUserPasswordUpdate(userId, oldPassword, newPassword) {
+    return {};
+}
+
+/**
+  * Registers a new user with the given email, password, first name and last name
+  *
+  * @param {string} email - The email of the user to register
+  * @param {string} password - The password of the user to register
+  * @param {string} nameFirst - The first name of the user
+  * @param {string} nameLast - The last name of the user
+  *
+  * @returns {object} - Object containing the userId of the newly registered user
+*/
+
+function adminAuthRegister(email, password, nameFirst, nameLast) {
+    return {
+        userId: 1
+    };
+}
+
+/**
+  * Returns details about a user given their userId
+  *
+  * @param {number} userId - The unique ID of the user
+  *
+  * @returns {object} - Object containing a user object with:
+  * @returns {number} - userId - The user's ID
+  * @returns {string} - name - The user's full name (first and last)
+  * @returns {string} - email - The user's email
+  * @returns {number} - numSuccessfulLogins - Number of successful logins
+  * @returns {number} - numFailedPasswordsSinceLastLogin - Number of failed password attempts since last login
+*/
+
+function adminUserDetails(userId) {
+    return {
+        user: {
+            userId: 1,
+            name: 'Hayden Smith',
+            email: 'hayden.smith@unsw.edu.au',
+            numSuccessfulLogins: 3,
+            numFailedPasswordsSinceLastLogin: 1,
+        }
     };
 }
