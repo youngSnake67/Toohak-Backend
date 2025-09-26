@@ -1,6 +1,6 @@
 /**
-  * <Given a user's registered email and password the function
-  * returns userId value>
+  * Given a user's registered email and password the function
+  * returns userId value
   * @param {string} email - A string containing the user's email
   * @param {string} password - A string containing the user's password
   * 
@@ -8,9 +8,7 @@
 */
 
 function adminAuthLogin(email, password) {
-
     return {
         userId: 1 
     };
-
 }
