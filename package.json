@@ -1,0 +1,16 @@
+{
+    "scripts": {
+        "test": "jest",
+        "posttest": "npm run cleanup-sync-request || true"
+    },
+    "dependencies": {
+        "validator": "^13.12.0"
+    },
+    "devDependencies": {
+        "@babel/cli": "^7.22.5",
+        "@babel/core": "^7.22.5",
+        "@babel/preset-env": "^7.22.5",
+        "jest": "^29.7.0"
+    },
+    "type": "module"
+}
