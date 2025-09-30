@@ -6,7 +6,7 @@
   * 
   * @returns {object} - Returns the object containing the user's userId value
 */
-function adminAuthLogin(email, password) {
+export function adminAuthLogin(email, password) {
     return {
         userId: 1 
     }
