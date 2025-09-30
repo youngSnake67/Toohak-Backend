@@ -68,7 +68,7 @@ function adminAuthRegister(email, password, nameFirst, nameLast) {
   * @returns {number} - numFailedPasswordsSinceLastLogin - Number of failed password attempts since last login
 */
 
-function adminUserDetails(userId) {
+export function adminUserDetails(userId) {
     return {
         user: {
             userId: 1,
