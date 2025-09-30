@@ -1,3 +1,6 @@
+import { getData } from './dataStore.js';
+
+
 /**
   * Given a user's registered email and password the function
   * returns userId value
@@ -6,7 +9,7 @@
   * 
   * @returns {object} - Returns the object containing the user's userId value
 */
-export function adminAuthLogin(email, password) {
+function adminAuthLogin(email, password) {
     return {
         userId: 1 
     }
@@ -49,33 +52,52 @@ function adminUserPasswordUpdate(userId, oldPassword, newPassword) {
   * @returns {object} - Object containing the userId of the newly registered user
 */
 
-export function adminAuthRegister(email, password, nameFirst, nameLast) {
+function adminAuthRegister(email, password, nameFirst, nameLast) {
     return {
         userId: 1
     };
 }
 
 /**
-  * Returns details about a user given their userId
+  * Returns details about a user given their userId.
   *
-  * @param {number} userId - The unique ID of the user
+  * @param {number} userId - The unique ID of the user.
   *
-  * @returns {object} - Object containing a user object with:
-  * @returns {number} - userId - The user's ID
-  * @returns {string} - name - The user's full name (first and last)
-  * @returns {string} - email - The user's email
-  * @returns {number} - numSuccessfulLogins - Number of successful logins
-  * @returns {number} - numFailedPasswordsSinceLastLogin - Number of failed password attempts since last login
+  * @returns {{user: object}|{error: string}} - On success, an object containing the user's details.
+  *                                             On failure, an object containing an error message.
+  * @property {number} user.userId - The user's ID.
+  * @property {string} user.name - The user's full name (first and last).
+  * @property {string} user.email - The user's email.
+  * @property {number} user.numSuccessfulLogins - Number of successful logins.
+  * @property {number} user.numFailedPasswordsSinceLastLogin - Number of failed attempts since last login.
 */
 
-export function adminUserDetails(userId) {
+function adminUserDetails(userId) {
+  // Fetch current data for users
+  const userData = getData().users;
+
+  // Check if the user with the given userId exists
+  const user = userData.find(user => user.userId === userId);
+
+  // Handle invalid userId
+  if (!user) {
     return {
-        user: {
-            userId: 1,
-            name: 'Hayden Smith',
-            email: 'hayden.smith@unsw.edu.au',
-            numSuccessfulLogins: 3,
-            numFailedPasswordsSinceLastLogin: 1,
-        }
+      error: 'UNAUTHORISED',
+      message: 'userId is not a valid user'
     };
+  }  
+
+  // On success, return the user's details in the specified format
+  return {
+      user: {
+          userId: user.userId,
+          name: `${user.nameFirst} ${user.nameLast}`,
+          email: user.email,
+          numSuccessfulLogins: user.numSuccessfulLogins,
+          numFailedPasswordsSinceLastLogin: user.numFailedPasswordsSinceLastLogin
+      }
+  };
 }
+
+
+export { adminAuthLogin, adminUserDetailsUpdate, adminUserPasswordUpdate, adminAuthRegister, adminUserDetails };
