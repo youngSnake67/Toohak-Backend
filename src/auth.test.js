@@ -1,4 +1,4 @@
-import { adminUserDetails } from './auth.js';
+import { adminUserDetails, adminAuthRegister } from './auth.js';
 import { clear } from './other.js';
 
 
@@ -15,7 +15,8 @@ describe('adminUserDetails', () => {
 
     // Basic retrieval with correct details
     test('Returns the correct user details immediately after registration', () => {
-        
+        // Register user to create the data we need
+        const registrationResult = adminUserDetails
     });
 
     // Correct numSuccessfulLogins Count

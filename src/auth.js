@@ -49,7 +49,7 @@ function adminUserPasswordUpdate(userId, oldPassword, newPassword) {
   * @returns {object} - Object containing the userId of the newly registered user
 */
 
-function adminAuthRegister(email, password, nameFirst, nameLast) {
+export function adminAuthRegister(email, password, nameFirst, nameLast) {
     return {
         userId: 1
     };
