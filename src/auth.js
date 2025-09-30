@@ -1,3 +1,6 @@
+import { getData } from './dataStore.js';
+import validator from 'validator';
+
 /**
   * Given a user's registered email and password the function
   * returns userId value
@@ -50,8 +53,87 @@ function adminUserPasswordUpdate(userId, oldPassword, newPassword) {
 */
 
 function adminAuthRegister(email, password, nameFirst, nameLast) {
+    const data = getData();
+
+    // Email Validation
+    if (!validator.isEmail(email)) {
+        return { error: 'INVALID_EMAIL', message: 'Email format is invalid' }
+    }
+
+    if (data.users.find(user => user.email === email)) {
+        return { error: 'INVALID_EMAIL', message: 'Email is already registered' }
+    }
+
+    // Password Validation
+    if (password.length < 8) {
+        return { error: 'INVALID_PASSWORD', message: 'Password must be at least 8 characters long' };
+    }
+
+    let hasLetter = false;
+    let hasNumber = false;
+    for (let char of password) {
+        if (char >= '0' && char <= '9') {
+            hasNumber = true;
+        }
+        if ((char >= 'a' && char <= 'z') || (char >= 'A' && char <= 'Z')) {
+            hasLetter = true;
+        }
+    }
+    if (!hasLetter || !hasNumber) {
+        return { error: 'INVALID_PASSWORD', message: 'Password must contain at least one letter and one number' };
+    }
+
+    // First Name Validation
+    if (nameFirst.length < 2 || nameFirst.length > 20) {
+        return { error: 'INVALID_FIRST_NAME', message: 'First name has invalid length' };
+    }
+
+    for (let char of nameFirst) {
+        if (
+            !(char >= 'a' && char <= 'z') &&
+            !(char >= 'A' && char <= 'Z') &&
+            char !== ' ' &&
+            char !== '-' &&
+            char !== '\''
+        ) {
+            return { error: 'INVALID_FIRST_NAME', message: 'First name contains invalid character' };
+            
+        }
+    }
+
+     // Last Name Validation
+    if (nameLast.length < 2 || nameLast.length > 20) {
+        return { error: 'INVALID_LAST_NAME', message: 'Last name has invalid length' };
+    }
+
+    for (let char of nameLast) {
+        if (
+            !(char >= 'a' && char <= 'z') &&
+            !(char >= 'A' && char <= 'Z') &&
+            char !== ' ' &&
+            char !== '-' &&
+            char !== '\''
+        ) {
+            return { error: 'INVALID_LAST_NAME', message: 'Last name contains invalid character' };
+            
+        }
+    }
+
+    // Create new user
+    const newUser = {
+        userId: data.users.length + 1,
+        email,
+        password,
+        nameFirst,
+        nameLast,
+    };
+
+    // Add new user to users array
+    data.users.push(newUser)
+
+    // Return userId
     return {
-        userId: 1
+        userId: newUser.userId
     };
 }
 
@@ -79,3 +161,5 @@ function adminUserDetails(userId) {
         }
     };
 }
+
+export { adminAuthRegister };

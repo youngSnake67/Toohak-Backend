@@ -1,5 +1,7 @@
 // YOU MAY MODIFY THIS OBJECT BELOW
-const data = {};
+const data = {
+    users: []
+};
 
 // YOU MAY MODIFY THIS OBJECT ABOVE
 
