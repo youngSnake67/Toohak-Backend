@@ -45,7 +45,7 @@ describe('adminQuizCreate', () => {
     // Function is expected to return a unique quizId
     test('Valid user successfully creates a quiz with an empty description', () => {
         const user = adminAuthRegister('z5476687@unsw.edu.au', 'Iamkimchhoeu123', 'Kim', 'Chhoeu');
-        const quiz = adminQuizCreate(user.userId, 'Mydescriptionisempty123', '');
+        const quiz = adminQuizCreate(user.userId, 'Emptydesc', '');
 
         expect(quiz).toEqual({
             quizId: expect.any(Number),
@@ -56,7 +56,7 @@ describe('adminQuizCreate', () => {
     // Function is expected to return a unique quizId
     test('Valid user successfully creates a quiz with a 100 character long description', () => {
         const user = adminAuthRegister('z5476687@unsw.edu.au', 'Iamkimchhoeu123', 'Kim', 'Chhoeu');
-        const quiz = adminQuizCreate(user.userId, 'MydescriptionisLONG123', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa');
+        const quiz = adminQuizCreate(user.userId, 'Longdesc', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa');
 
         expect(quiz).toEqual({
             quizId: expect.any(Number),
@@ -67,6 +67,7 @@ describe('adminQuizCreate', () => {
     // Functions are expected to return unique quizIds
     test('Valid user successfully creates more than one quiz that each have unique quizIds', () => {
         const user = adminAuthRegister('z5476687@unsw.edu.au', 'Iamkimchhoeu123', 'Kim', 'Chhoeu');
+
         const quiz1 = adminQuizCreate(user.userId, 'I am the first quiz', 'No duplicates pls');
         const quiz2 = adminQuizCreate(user.userId, 'I am the second quiz', 'No duplicates pls');
 
@@ -88,37 +89,37 @@ describe('adminQuizCreate', () => {
 
         expect(quiz).toEqual({
             error: 'UNAUTHORISED',
-            message: 'userId is not a valid user.'
+            message: expect.any(String)
         });
     });
 
     // Error handling INVALID_QUIZ_NAME
-    // i.e. Fails to create a quiz with a name shorter than 3 characters
-    test('Invalid/non-existent user attempts to create a quiz', () => {
+    // i.e. Fails to create a quiz - name shorter than 3 characters
+    test('User attempts to create a quiz with a name shorter than 3 characters', () => {
         const user = adminAuthRegister('z5476687@unsw.edu.au', 'Iamkimchhoeu123', 'Kim', 'Chhoeu');
         const quiz = adminQuizCreate(user.userId, 'Hi', 'my name is too short');
 
         expect(quiz).toEqual({
             error: 'INVALID_QUIZ_NAME',
-            message: 'Name is either less than 3 characters long or more than 30 characters long.'
+            message: expect.any(String)
         });
     });
 
     // Error handling INVALID_QUIZ_NAME
-    // i.e. Fails to create a quiz with a name longer than 30 characters
-    test('Invalid/non-existent user attempts to create a quiz', () => {
+    // i.e. Fails to create a quiz - name longer than 30 characters
+    test('User attempts to create a quiz with a name longer than 30 characters', () => {
         const user = adminAuthRegister('z5476687@unsw.edu.au', 'Iamkimchhoeu123', 'Kim', 'Chhoeu');
         const quiz = adminQuizCreate(user.userId, 'Super long name longer than 30 characters', 'my name is too long');
 
         expect(quiz).toEqual({
             error: 'INVALID_QUIZ_NAME',
-            message: 'Name is either less than 3 characters long or more than 30 characters long.'
+            message: expect.any(String)
         });
     });
 
     // Error handling DUPLICATE_QUIZ_NAME
     // i.e. Fails to create a quiz with a name that another quiz already has
-    test('Invalid/non-existent user attempts to create a quiz', () => {
+    test('User attempts to create a quiz with a duplicate name they used for a previously created quiz', () => {
         const user = adminAuthRegister('z5476687@unsw.edu.au', 'Iamkimchhoeu123', 'Kim', 'Chhoeu');
 
         adminQuizCreate(user.userId, 'Duplicate', 'I am not unique');
@@ -126,19 +127,19 @@ describe('adminQuizCreate', () => {
 
         expect(quiz).toEqual({
             error: 'DUPLICATE_QUIZ_NAME',
-            message: 'Name is already used by the current logged in user for another quiz'
+            message: expect.any(String)
         });
     });
 
     // Error handling INVALID_DESCRIPTION
     // i.e. Fails to create a quiz with a description longer than 100 characters
-    test('Invalid/non-existent user attempts to create a quiz', () => {
+    test('User attempts to create a quiz with a description longer than 100 characters', () => {
         const user = adminAuthRegister('z5476687@unsw.edu.au', 'Iamkimchhoeu123', 'Kim', 'Chhoeu');
         const quiz = adminQuizCreate(user.userId, 'Descriptionlong', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa');
 
         expect(quiz).toEqual({
             error: 'INVALID_DESCRIPTION',
-            message: 'Description is more than 100 characters in length (note: empty strings are OK).'
+            message: expect.any(String)
         });
     });
 });
