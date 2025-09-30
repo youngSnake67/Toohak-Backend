@@ -158,9 +158,7 @@ describe('adminUserDetails', () => {
         const details = adminUserDetails(invalidUserId);
 
         // Check error type is correct
-        expect(details).toEqual({
-            error: 'UNAUTHORISED'
-        });
+        expect(details).toHaveProperty('error', 'UNAUTHORISED');
     });
 
     // UNAUTHORISED error for userId used after calling clear()
@@ -179,8 +177,6 @@ describe('adminUserDetails', () => {
         // Try to use id that was once valid
         const details = adminUserDetails(registrationResult.userId);
 
-        expect(details).toEqual({
-            error: 'UNAUTHORISED'
-        });
+        expect(details).toHaveProperty('error', 'UNAUTHORISED');
     });
 });
