@@ -1,5 +1,5 @@
-import { adminUserDetails, adminAuthRegister, adminAuthLogin } from './auth.js';
-import { clear } from './other.js';
+import { adminUserDetails, adminAuthRegister, adminAuthLogin } from '../auth.js';
+import { clear } from '../other.js';
 
 
 // Test cases for adminUserDetails function
