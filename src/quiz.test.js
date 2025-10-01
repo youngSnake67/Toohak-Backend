@@ -117,6 +117,18 @@ describe('adminQuizCreate', () => {
         });
     });
 
+    // Error handling INVALID_QUIZ_NAME
+    // i.e. Fails to create a quiz - name contains invalid characters
+    test('User attempts to create a quiz with a name that has invalid characters', () => {
+        const user = adminAuthRegister('z5476687@unsw.edu.au', 'Iamkimchhoeu123', 'Kim', 'Chhoeu');
+        const quiz = adminQuizCreate(user.userId, 'Invalid@#@!', 'not alphanumeric or spaces only');
+
+        expect(quiz).toEqual({
+            error: 'INVALID_QUIZ_NAME',
+            message: expect.any(String)
+        });
+    });
+
     // Error handling DUPLICATE_QUIZ_NAME
     // i.e. Fails to create a quiz with a name that another quiz already has
     test('User attempts to create a quiz with a duplicate name they used for a previously created quiz', () => {
