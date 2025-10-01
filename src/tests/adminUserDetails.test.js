@@ -27,7 +27,7 @@ describe('adminUserDetails', () => {
             const details = adminUserDetails(registrationResult.userId);
 
             // Check that result is what we expect
-            expect(details).toEqual({
+            expect(details).toStrictEqual({
                 user: {
                     userId: registrationResult.userId,
                     name: 'John Doe',
@@ -50,7 +50,7 @@ describe('adminUserDetails', () => {
             
             // Fetch user details
             let details = adminUserDetails(registrationResult.userId);
-            expect(details.user.numSuccessfulLogins).toEqual(1);
+            expect(details.user.numSuccessfulLogins).toStrictEqual(1);
 
             // Call adminAuthLogin()
             adminAuthLogin('john.doe@email.com', 'iMaPassword1');
@@ -60,7 +60,7 @@ describe('adminUserDetails', () => {
             details = adminUserDetails(registrationResult.userId);
 
             // Total should be 1 (from registration) + 2 (from logins) = 3
-            expect(details.user.numSuccessfulLogins).toEqual(3);
+            expect(details.user.numSuccessfulLogins).toStrictEqual(3);
         });
 
         // Correct numFailedPasswordsSinceLastLogin tracking & reset
@@ -75,7 +75,7 @@ describe('adminUserDetails', () => {
             
             // Fetch user details
             let details = adminUserDetails(registrationResult.userId);
-            expect(details.user.numFailedPasswordsSinceLastLogin).toEqual(0);
+            expect(details.user.numFailedPasswordsSinceLastLogin).toStrictEqual(0);
 
             // Fail to log in twice with correct email, wrong password
             adminAuthLogin('john.doe@email.com', 'iMaPassword2');
@@ -83,14 +83,14 @@ describe('adminUserDetails', () => {
 
             // Fetch details after incorrect logins
             details = adminUserDetails(registrationResult.userId);
-            expect(details.user.numFailedPasswordsSinceLastLogin).toEqual(2);
+            expect(details.user.numFailedPasswordsSinceLastLogin).toStrictEqual(2);
 
             // Attempt successful login
             adminAuthLogin('john.doe@email.com', 'iMaPassword1');
 
             // Fetch details after successful login
             details = adminUserDetails(registrationResult.userId);
-            expect(details.user.numFailedPasswordsSinceLastLogin).toEqual(0);
+            expect(details.user.numFailedPasswordsSinceLastLogin).toStrictEqual(0);
         });
 
         // Data isolation between users
@@ -117,7 +117,7 @@ describe('adminUserDetails', () => {
             const detailsTwo = adminUserDetails(registrationResultTwo.userId);
 
             // Check that result is what we expect
-            expect(detailsOne).toEqual({
+            expect(detailsOne).toStrictEqual({
                 user: {
                     userId: registrationResultOne.userId,
                     name: 'John Doe',
@@ -127,7 +127,7 @@ describe('adminUserDetails', () => {
                 }
             });
 
-            expect(detailsTwo).toEqual({
+            expect(detailsTwo).toStrictEqual({
                 user: {
                     userId: registrationResultTwo.userId,
                     name: 'Jane Doe',
