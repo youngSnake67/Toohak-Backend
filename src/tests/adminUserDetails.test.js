@@ -4,6 +4,28 @@ import { clear } from '../other.js';
 
 // Test cases for adminUserDetails function
 describe('adminUserDetails', () => {
+    // Test data variables
+    const userOne = {
+        email: 'john.doe@email.com',
+        password: 'iMaPassword1',
+        nameFirst: 'John',
+        nameLast: 'Doe',
+    };
+    const userOneFullName = `${userOne.nameFirst} ${userOne.nameLast}`;
+
+    // User Two Details
+    const userTwo = {
+        email: 'jane.doe@email.com',
+        password: 'iMNOTaPassword1',
+        nameFirst: 'Jane',
+        nameLast: 'Doe',
+    };
+    const userTwoFullName = `${userTwo.nameFirst} ${userTwo.nameLast}`;
+
+    // Incorrect Passwords for testing failed logins
+    const incorrectPassword1 = 'iMaPassword2';
+    const incorrectPassword2 = 'a';
+    const genericWrongPassword = 'wrongPassword';
 
     // Reset the state of the application
     beforeEach(() => {
@@ -11,16 +33,16 @@ describe('adminUserDetails', () => {
     });
 
 
-    // Sucess Case Tests
+    // Success Case Tests
     describe('Success Case Tests', () => {
         // Basic retrieval with correct details
         test('Returns the correct user details immediately after registration', () => {
             // Register new user
             const registrationResult = adminAuthRegister(
-                'john.doe@email.com',
-                'iMaPassword1',
-                'John',
-                'Doe'
+                userOne.email,
+                userOne.password,
+                userOne.nameFirst,
+                userOne.nameLast
             );
 
             // Pass the userId to adminUserDetails
@@ -30,8 +52,8 @@ describe('adminUserDetails', () => {
             expect(details).toStrictEqual({
                 user: {
                     userId: registrationResult.userId,
-                    name: 'John Doe',
-                    email: 'john.doe@email.com',
+                    name: userOneFullName,
+                    email: userOne.email,
                     numSuccessfulLogins: 1,
                     numFailedPasswordsSinceLastLogin: 0
                 }
@@ -42,19 +64,19 @@ describe('adminUserDetails', () => {
         test('Correctly increments numSuccessfulLogins after multiple logins', () => {
             // Register new user
             const registrationResult = adminAuthRegister(
-                'john.doe@email.com',
-                'iMaPassword1',
-                'John',
-                'Doe'
+                userOne.email,
+                userOne.password,
+                userOne.nameFirst,
+                userOne.nameLast
             );
             
             // Fetch user details
             let details = adminUserDetails(registrationResult.userId);
             expect(details.user.numSuccessfulLogins).toStrictEqual(1);
 
-            // Call adminAuthLogin()
-            adminAuthLogin('john.doe@email.com', 'iMaPassword1');
-            adminAuthLogin('john.doe@email.com', 'iMaPassword1');
+            // Call adminAuthLogin() twice
+            adminAuthLogin(userOne.email, userOne.password);
+            adminAuthLogin(userOne.email, userOne.password);
 
             // Get new details after login attempts
             details = adminUserDetails(registrationResult.userId);
@@ -67,26 +89,27 @@ describe('adminUserDetails', () => {
         test('Tracks failed login attempts and resets the count on successful login', () => {
             // Register new user
             const registrationResult = adminAuthRegister(
-                'john.doe@email.com',
-                'iMaPassword1',
-                'John',
-                'Doe'
+                userOne.email,
+                userOne.password,
+                userOne.nameFirst,
+                userOne.nameLast
             );
+
             
             // Fetch user details
             let details = adminUserDetails(registrationResult.userId);
             expect(details.user.numFailedPasswordsSinceLastLogin).toStrictEqual(0);
 
             // Fail to log in twice with correct email, wrong password
-            adminAuthLogin('john.doe@email.com', 'iMaPassword2');
-            adminAuthLogin('john.doe@email.com', 'a');
+            adminAuthLogin(userOne.email, incorrectPassword1);
+            adminAuthLogin(userOne.email, incorrectPassword2);
 
             // Fetch details after incorrect logins
             details = adminUserDetails(registrationResult.userId);
             expect(details.user.numFailedPasswordsSinceLastLogin).toStrictEqual(2);
 
             // Attempt successful login
-            adminAuthLogin('john.doe@email.com', 'iMaPassword1');
+            adminAuthLogin(userOne.email, userOne.password);
 
             // Fetch details after successful login
             details = adminUserDetails(registrationResult.userId);
@@ -97,41 +120,42 @@ describe('adminUserDetails', () => {
         test('Maintains data isolation between different users', () => {
             // Create two new users
             const registrationResultOne = adminAuthRegister(
-                'john.doe@email.com',
-                'iMaPassword1',
-                'John',
-                'Doe'
+                userOne.email,
+                userOne.password,
+                userOne.nameFirst,
+                userOne.nameLast
             );
 
             const registrationResultTwo = adminAuthRegister(
-                'jane.doe@email.com',
-                'iMNOTaPassword1',
-                'Jane',
-                'Doe'
+                userTwo.email,
+                userTwo.password,
+                userTwo.nameFirst,
+                userTwo.nameLast
             );
 
-            // Do a failed login attempt for John Doe
-            adminAuthLogin('john.doe@email.com', 'wrongPassword');
+            // Do a failed login attempt for User One
+            adminAuthLogin(userOne.email, genericWrongPassword);
 
             const detailsOne = adminUserDetails(registrationResultOne.userId);
             const detailsTwo = adminUserDetails(registrationResultTwo.userId);
 
-            // Check that result is what we expect
+            // Check that User One's failed login count is 1
             expect(detailsOne).toStrictEqual({
                 user: {
                     userId: registrationResultOne.userId,
-                    name: 'John Doe',
-                    email: 'john.doe@email.com',
+                    name: userOneFullName,
+                    email: userOne.email,
                     numSuccessfulLogins: 1,
                     numFailedPasswordsSinceLastLogin: 1
                 }
             });
 
+            // Check that User Two's stats are unaffected
             expect(detailsTwo).toStrictEqual({
                 user: {
                     userId: registrationResultTwo.userId,
-                    name: 'Jane Doe',
-                    email: 'jane.doe@email.com',
+                    name: userTwoFullName,
+                    email: userTwo.email,
                     numSuccessfulLogins: 1,
                     numFailedPasswordsSinceLastLogin: 0
                 }
@@ -145,10 +169,10 @@ describe('adminUserDetails', () => {
         test('Returns an UNAUTHORISED error for a non-existent userId', () => {
             // Register new user
             const registrationResult = adminAuthRegister(
-                'john.doe@email.com',
-                'iMaPassword1',
-                'John',
-                'Doe'
+                userOne.email,
+                userOne.password,
+                userOne.nameFirst,
+                userOne.nameLast
             );
 
             // Create Id that is guaranteed to be invalid
@@ -165,10 +189,10 @@ describe('adminUserDetails', () => {
         test('Returns an UNAUTHORISED error for a userId used after calling clear()', () => {
             // Register new user
             const registrationResult = adminAuthRegister(
-                'john.doe@email.com',
-                'iMaPassword1',
-                'John',
-                'Doe'
+                userOne.email,
+                userOne.password,
+                userOne.nameFirst,
+                userOne.nameLast
             );
             
             // Invalidate all data
