@@ -92,7 +92,7 @@ describe('Error test cases', () => {
     // i.e. Fails to create quiz with an invalid userId
     test('Invalid/non-existent user attempts to create a quiz', () => {
         const userInvalid = -1;
-        const quiz = adminQuizCreate(userInvalid.userId, 'I am an error', 'some description');
+        const quiz = adminQuizCreate(userInvalid, 'I am an error', 'some description');
 
         expect(quiz).toStrictEqual({
             error: 'UNAUTHORISED',
