@@ -126,6 +126,8 @@ function adminAuthRegister(email, password, nameFirst, nameLast) {
         password,
         nameFirst,
         nameLast,
+        numSuccessfulLogins: 0,
+        numFailedPasswordsSinceLastLogin: 0, 
     };
 
     // Add new user to users array
