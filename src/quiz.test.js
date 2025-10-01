@@ -56,7 +56,7 @@ describe('adminQuizCreate', () => {
     // Function is expected to return a unique quizId
     test('Valid user successfully creates a quiz with a 100 character long description', () => {
         const user = adminAuthRegister('z5476687@unsw.edu.au', 'Iamkimchhoeu123', 'Kim', 'Chhoeu');
-        const quiz = adminQuizCreate(user.userId, 'Longdesc', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa');
+        const quiz = adminQuizCreate(user.userId, 'Longdesc', 'a'.repeat(100));
 
         expect(quiz).toEqual({
             quizId: expect.any(Number),
@@ -147,7 +147,7 @@ describe('adminQuizCreate', () => {
     // i.e. Fails to create a quiz with a description longer than 100 characters
     test('User attempts to create a quiz with a description longer than 100 characters', () => {
         const user = adminAuthRegister('z5476687@unsw.edu.au', 'Iamkimchhoeu123', 'Kim', 'Chhoeu');
-        const quiz = adminQuizCreate(user.userId, 'Descriptionlong', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa');
+        const quiz = adminQuizCreate(user.userId, 'Descriptionlong', 'a'.repeat(101));
 
         expect(quiz).toEqual({
             error: 'INVALID_DESCRIPTION',
