@@ -3,6 +3,46 @@ import { clear } from './other.js';
 
 describe('adminAuthRegister', () => {
 
+    // Reusable test data variables
+
+    // Emails
+    const validEmail = 'test@gmail.com';
+    const validEmailUser1 = 'test1@gmail.com';
+    const validEmailUser2 = 'test2@gmail.com';
+    const invalidEmail = 'invalidEmail';
+
+    // Passwords
+    const validPassword = 'Password123#';
+    const passwordNoNumber = 'Password';
+    const passwordNoLetter = '12345678';
+    const passwordShort = 'Pass123';
+    const passwordSpecialOnly = '!@#$%^&*';
+    const password8Char = 'Pass1234';
+
+    // Valid names
+    const validFirstName = 'Mahd';
+    const validLastName = 'Zahid';
+    const validFirstNameUser1 = 'George'
+    const validLastNameUser1 = 'Jacob'
+    const validFirstNameUser2 = 'Hyder'
+    const validLastNameUser2 = 'Shah'
+    const firstNameWithSpecials = "O'Connor";
+    const lastNameWithSpecials = 'Anne-Marie Jane';
+
+    // Name length edge cases
+    const minLengthFirstName = 'Ai';
+    const minLengthLastName = 'Jo';
+    const maxLengthFirstName = 'A'.repeat(20);
+    const maxLengthLastName = 'B'.repeat(20);
+    const shortFirstName = 'M';
+    const shortLastName = 'Z';
+    const longFirstName = 'M'.repeat(21);
+    const longLastName = 'Z'.repeat(21);
+
+    // Invalid names
+    const invalidFirstName = 'Mahd123';
+    const invalidLastName = 'Zahid123';
+
     // Reset the state of the application
     beforeEach(() => {
         clear();
@@ -11,10 +51,10 @@ describe('adminAuthRegister', () => {
     // Successful registration cases
     test('Registers a valid user successfully', () => {
         const result = adminAuthRegister(
-            'test@gmail.com',
-            'Password123#',
-            'Mahd',
-            'Zahid'
+            validEmail,
+            validPassword,
+            validFirstName,
+            validLastName
         );
         expect(result).toStrictEqual({
             userId: expect.any(Number),
@@ -23,26 +63,26 @@ describe('adminAuthRegister', () => {
 
     test('Registers multiple unique users successfully', () => {
         const user1 = adminAuthRegister(
-            'test1@gmail.com',
-            'Password123#',
-            'Mahd',
-            'Zahid'
+            validEmailUser1,
+            validPassword,
+            validFirstNameUser1,
+            validLastNameUser1
         );
         const user2 = adminAuthRegister(
-            'test2@gmail.com',
-            'Password123#',
-            'George',
-            'Jacob'
+            validEmailUser2,
+            validPassword,
+            validFirstNameUser2,
+            validLastNameUser2
         );
         expect(user1.userId).not.toBe(user2.userId);
     });
 
     test('Registers user with valid name containing hyphen, apostrophe, and space', () => {
         const result = adminAuthRegister(
-            'test@gmail.com',
-            'Password123#',
-            "O'Connor",
-            'Anne-Marie Jane'
+            validEmail,
+            validPassword,
+            firstNameWithSpecials,
+            lastNameWithSpecials
         );
         expect(result).toStrictEqual({
             userId: expect.any(Number),
@@ -50,18 +90,17 @@ describe('adminAuthRegister', () => {
     });
 
     test('Registers user when names are exactly 2 and 20 characters long', () => {
-        const maxName = 'A'.repeat(20);
         const result1 = adminAuthRegister(
-            'test1@gmail.com',
-            'Password123#',
-            'Ai',
-            'Jhenko'
+            validEmailUser1,
+            validPassword,
+            minLengthFirstName,
+            minLengthLastName
         );
         const result2 = adminAuthRegister(
-            'test2@gmail.com',
-            'Password123#',
-            maxName,
-            'Jacob'
+            validEmailUser2,
+            validPassword,
+            maxLengthFirstName,
+            maxLengthLastName
         );
         expect(result1).toStrictEqual({ 
             userId: expect.any(Number) 
@@ -73,10 +112,10 @@ describe('adminAuthRegister', () => {
 
     test('Registers user with exactly 8 character password', () => {
         const result = adminAuthRegister(
-            'test@gmail.com',
-            'Pass1234',
-            'Mahd',
-            'Zahid'
+            validEmail,
+            password8Char,
+            validFirstName,
+            validLastName
         );
         expect(result).toStrictEqual({
             userId: expect.any(Number),
@@ -86,10 +125,10 @@ describe('adminAuthRegister', () => {
     // Email Errors
     test('Returns error for invalid email format', () => {
         const result = adminAuthRegister(
-            'invalidEmail',
-            'Password123#',
-            'Mahd',
-            'Zahid'
+            invalidEmail,
+            validPassword,
+            validFirstName,
+            validLastName
         );
         expect(result).toStrictEqual({
             error: 'INVALID_EMAIL',
@@ -98,12 +137,12 @@ describe('adminAuthRegister', () => {
     });
 
     test('Returns error for already registered email', () => {
-        adminAuthRegister('test@gmail.com', 'Password123#', 'Mahd', 'Zahid')
+        adminAuthRegister(validEmailUser1, validPassword, validFirstNameUser1, validLastNameUser1)
         const result = adminAuthRegister(
-            'test@gmail.com',
-            'Password123#',
-            'George',
-            'Jacob'
+            validEmailUser1,
+            validPassword,
+            validFirstNameUser2,
+            validLastNameUser2
         );
         expect(result).toStrictEqual({
             error: 'INVALID_EMAIL',
@@ -114,10 +153,10 @@ describe('adminAuthRegister', () => {
     // Password Errors
     test('Returns error when password is shorter than 8 characters', () => {
         const result = adminAuthRegister(
-            'test@gmail.com',
-            'Pass123',
-            'Mahd',
-            'Zahid'
+            validEmail,
+            passwordShort,
+            validFirstName,
+            validLastName
         );
         expect(result).toStrictEqual({
             error: 'INVALID_PASSWORD',
@@ -127,10 +166,10 @@ describe('adminAuthRegister', () => {
 
     test('Returns error when password has no numbers', () => {
         const result = adminAuthRegister(
-            'test@gmail.com',
-            'Password',
-            'Mahd',
-            'Zahid'
+            validEmail,
+            passwordNoNumber,
+            validFirstName,
+            validLastName
         );
         expect(result).toStrictEqual({
             error: 'INVALID_PASSWORD',
@@ -140,10 +179,10 @@ describe('adminAuthRegister', () => {
 
     test('Returns error when password has no letters', () => {
         const result = adminAuthRegister(
-            'test@gmail.com',
-            '12345678',
-            'Mahd',
-            'Zahid'
+            validEmail,
+            passwordNoLetter,
+            validFirstName,
+            validLastName
         );
         expect(result).toStrictEqual({
             error: 'INVALID_PASSWORD',
@@ -153,10 +192,10 @@ describe('adminAuthRegister', () => {
 
     test('Returns error when password has only special characters', () => {
         const result = adminAuthRegister(
-            'test@gmail.com',
-            '!@#$%^&*',
-            'Mahd',
-            'Zahid'
+            validEmail,
+            passwordSpecialOnly,
+            validFirstName,
+            validLastName
         );
         expect(result).toStrictEqual({
             error: 'INVALID_PASSWORD',
@@ -168,10 +207,10 @@ describe('adminAuthRegister', () => {
     // First Name Errors
     test('Returns error when first name contains invalid characters', () => {
         const result = adminAuthRegister(
-            'test@gmail.com',
-            'Password123#',
-            'Mahd123',
-            'Zahid'
+            validEmail,
+            validPassword,
+            invalidFirstName,
+            validLastName
         );
         expect(result).toStrictEqual({
             error: 'INVALID_FIRST_NAME',
@@ -181,10 +220,10 @@ describe('adminAuthRegister', () => {
 
     test('Returns error when first name is less than 2 characters', () => {
         const result = adminAuthRegister(
-            'test@gmail.com',
-            'Password123#',
-            'M',
-            'Zahid'
+            validEmail,
+            validPassword,
+            shortFirstName,
+            validLastName
         );
         expect(result).toStrictEqual({
             error: 'INVALID_FIRST_NAME',
@@ -193,12 +232,11 @@ describe('adminAuthRegister', () => {
     });
 
     test('Returns error when first name is longer than 20 characters', () => {
-        const longFirstName = 'M'.repeat(21)
         const result = adminAuthRegister(
-            'test@gmail.com',
-            'Password123#',
+            validEmail,
+            validPassword,
             longFirstName,
-            'Zahid'
+            validLastName
         );
         expect(result).toStrictEqual({
             error: 'INVALID_FIRST_NAME',
@@ -209,10 +247,10 @@ describe('adminAuthRegister', () => {
      // Last Name Errors
     test('Returns error when last name contains invalid characters', () => {
         const result = adminAuthRegister(
-            'test@gmail.com',
-            'Password123#',
-            'Mahd',
-            'Zahid123'
+            validEmail,
+            validPassword,
+            validFirstName,
+            invalidLastName
         );
         expect(result).toStrictEqual({
             error: 'INVALID_LAST_NAME',
@@ -222,10 +260,10 @@ describe('adminAuthRegister', () => {
 
     test('Returns error when last name is less than 2 characters', () => {
         const result = adminAuthRegister(
-            'test@gmail.com',
-            'Password123#',
-            'Mahd',
-            'Z'
+            validEmail,
+            validPassword,
+            validFirstName,
+            shortLastName
         );
         expect(result).toStrictEqual({
             error: 'INVALID_LAST_NAME',
@@ -234,11 +272,10 @@ describe('adminAuthRegister', () => {
     });
 
     test('Returns error when last name is longer than 20 characters', () => {
-        const longLastName = 'Z'.repeat(21)
         const result = adminAuthRegister(
-            'test@gmail.com',
-            'Password123#',
-            'Mahd',
+            validEmail,
+            validPassword,
+            validFirstName,
             longLastName
         );
         expect(result).toStrictEqual({
