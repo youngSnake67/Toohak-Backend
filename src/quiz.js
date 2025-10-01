@@ -94,8 +94,45 @@ function adminQuizInfo(userId, quizId) {
   * @returns {object} - Returns an empty object.
 */
 function adminQuizDescriptionUpdate(userId, quizId, description) {
-    return {};
+  // Fetch latest user and quiz data
+  const data = getData();
+
+  // Get user object that matches the userId parameter
+  const user = data.users.find(user => user.userId = userId);
+  // Get quiz object that matches the quiz
+  const quiz = data.quizzes.find(quiz => quiz.quizId = quizId);
+
+  // Error checking for user, quiz, description length
+  if (!user) {
+    return {
+      error: 'UNAUTHORISED',
+      message: 'userId is not a valid user'
+    };
+  } else if (!quiz) {
+    return {
+      error: 'INVALID_QUIZ_ID',
+      message: 'quizId does not refer to a valid quiz'
+    };
+  } else if (quiz.ownerId !== userId) {
+    return {
+      error: 'INVALID_QUIZ_ID',
+      message: 'quizId does not refer to a quiz that this user owns'
+    };
+  } else if (description.length > 100) {
+    return {
+      error: 'INVALID_DESCRIPTION',
+      message: 'Description is more than 100 characters in length'
+    };
+  }
+
+  // Update quiz's description
+  quiz.description = description;
+
+  // Update timeLastEdited timestamp
+  quiz.timeLastEdited = Date.now();
+
+  return {};
 }
 
 
-export { adminQuizNameUpdate, adminQuizRemove, adminQuizCreate, adminQuizList, adminQuizInfo }
+export { adminQuizNameUpdate, adminQuizRemove, adminQuizCreate, adminQuizList, adminQuizInfo, adminQuizDescriptionUpdate }
