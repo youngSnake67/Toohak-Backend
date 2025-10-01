@@ -38,7 +38,7 @@ describe('adminQuizDescriptionUpdate', () => {
 
             // Check if outcome is correct
             // Result should be empty object on success
-            expect(result).toEqual({});
+            expect(result).toStrictEqual({});
 
             // Verify the new updated data
             const updatedInfo = adminQuizInfo(userId, quizId);
@@ -60,7 +60,7 @@ describe('adminQuizDescriptionUpdate', () => {
 
             // Check if outcome is correct
             // Result should be empty object on success
-            expect(result).toEqual({});
+            expect(result).toStrictEqual({});
 
             // Verify the new updated data
             const updatedInfo = adminQuizInfo(userId, quizId);
@@ -79,7 +79,7 @@ describe('adminQuizDescriptionUpdate', () => {
             const result = adminQuizDescriptionUpdate(userId, quizId, validLongDescription);
             
             // On success, 100 character description passes (returns {})
-            expect(result).toEqual({});
+            expect(result).toStrictEqual({});
         });
     });
 
