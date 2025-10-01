@@ -97,3 +97,5 @@ function adminQuizDescriptionUpdate(userId, quizId, description) {
     return {};
 }
 
+
+export { adminQuizNameUpdate, adminQuizRemove, adminQuizCreate, adminQuizList, adminQuizInfo }
