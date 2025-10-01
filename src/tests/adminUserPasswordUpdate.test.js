@@ -25,7 +25,7 @@ describe('Success Case Tests', () => {
     test('User is able to login after successfully updating their password', () => {
         const user = adminAuthRegister(userEmail, userPassword, nameFirst, nameLast);
         const update = adminUserPasswordUpdate(user.userId, userPassword, 'Newpassword1');
-        const login = adminAuthLogin(user.email, 'Newpassword1');
+        const login = adminAuthLogin(userEmail, 'Newpassword1');
 
         expect(login).toStrictEqual({ userId: user.userId });
     });
@@ -35,13 +35,17 @@ describe('Success Case Tests', () => {
     test('User is unable to login with their old password after successfully updating their password', () => {
         const user = adminAuthRegister(userEmail, userPassword, nameFirst, nameLast);
         const update = adminUserPasswordUpdate(user.userId, userPassword, 'Newpassword1');
-        const login = adminAuthLogin(user.email, userPassword);
+        const login = adminAuthLogin(userEmail, userPassword);
 
         expect(login).toHaveProperty('error');
     });
 });
 
 describe('Error case tests', () => {
+    beforeEach(() => {
+        clear();
+    });
+
     // Error handling, attempt to update a password for a non-existent user
     // i.e. UNAUTHORISED due to non-existent email
     test('Attempt to update the password of a non-existent email or user', () => {
@@ -59,7 +63,7 @@ describe('Error case tests', () => {
         const user = adminAuthRegister(userEmail, userPassword, nameFirst, nameLast);
         const update = adminUserPasswordUpdate(user.userId, 'WrongOldPass1', 'Newpassword1');
 
-        expect(result).toStrictEqual({
+        expect(update).toStrictEqual({
             error: 'INVALID_OLD_PASSWORD',
             message: expect.any(String)
         });
@@ -68,9 +72,9 @@ describe('Error case tests', () => {
     // Error handling for if the user attempts to update the new password as the same as the old password
     test('Fails when newPassword is the same as oldPassword', () => {
         const user = adminAuthRegister(userEmail, userPassword, nameFirst, nameLast);
-        const result = adminUserPasswordUpdate(user.userId, userPassword, userPassword);
+        const update = adminUserPasswordUpdate(user.userId, userPassword, userPassword);
 
-        expect(result).toStrictEqual({
+        expect(update).toStrictEqual({
             error: 'INVALID_NEW_PASSWORD',
             message: expect.any(String)
         });
@@ -83,7 +87,7 @@ describe('Error case tests', () => {
         adminUserPasswordUpdate(user.userId, userPassword, 'Newpassword1');
         const update = adminUserPasswordUpdate(user.userId, 'Newpassword1', userPassword);
 
-        expect(result).toStrictEqual({
+        expect(update).toStrictEqual({
             error: 'INVALID_NEW_PASSWORD',
             message: expect.any(String)
         });
@@ -94,7 +98,7 @@ describe('Error case tests', () => {
         const user = adminAuthRegister(userEmail, userPassword, nameFirst, nameLast);
         const update = adminUserPasswordUpdate(user.userId, userPassword, 'Short1');
 
-        expect(result).toEqual({
+        expect(update).toEqual({
             error: 'INVALID_NEW_PASSWORD',
             message: expect.any(String)
         });
@@ -105,7 +109,7 @@ describe('Error case tests', () => {
         const user = adminAuthRegister(userEmail, userPassword, nameFirst, nameLast);
         const update = adminUserPasswordUpdate(user.userId, userPassword, '1234567890');
 
-        expect(result).toEqual({
+        expect(update).toEqual({
             error: 'INVALID_NEW_PASSWORD',
             message: expect.any(String)
         });
@@ -116,7 +120,7 @@ describe('Error case tests', () => {
         const user = adminAuthRegister(userEmail, userPassword, nameFirst, nameLast);
         const update = adminUserPasswordUpdate(user.userId, userPassword, 'Nonumberhere');
 
-        expect(result).toEqual({
+        expect(update).toEqual({
             error: 'INVALID_NEW_PASSWORD',
             message: expect.any(String)
         });
