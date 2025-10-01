@@ -1,6 +1,7 @@
 // YOU MAY MODIFY THIS OBJECT BELOW
 const data = {
-    users: []
+    users: [],
+    quizzes: [],
 };
 
 // YOU MAY MODIFY THIS OBJECT ABOVE
