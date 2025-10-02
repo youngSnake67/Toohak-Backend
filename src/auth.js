@@ -6,10 +6,31 @@
   * 
   * @returns {object} - Returns the object containing the user's userId value
 */
-function adminAuthLogin(email, password) {
+export function adminAuthLogin(email, password) {
+    //
+  const user = data.users.find(userName => userName.email === email);
+
+  if (!user) {
     return {
-        userId: 1 
+      error: "INVALID_CREDENTIALS",
+      message: "Email address does not exist"
+    };
+  }
+
+  //if above worked means the email address exists
+
+  //Case where password is wrong
+  if (user.password != password) {
+    return {
+      error: "INVALID_CREDENTIALS",
+      message: "Wrong password for provided email"
     }
+  }
+
+  //otherwise return the correct userID sicne email and password matches
+  return {
+    userId: user.userId
+  };
 }
 /**
   * When given an admin user's updated userId, email, first and last name,
