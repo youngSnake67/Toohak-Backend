@@ -1,3 +1,4 @@
+import { getData } from './dataStore.js';
 
 /**
   * Updates the name of the quiz with the given quizId
@@ -75,12 +76,41 @@ function adminQuizList(userId) {
 */
 
 function adminQuizInfo(userId, quizId) {
+    const data = getData();
+
+    // Check userId is a valid user
+    const user = data.users.find(u => u.userId === userId)
+    if (!user) {
+        return {
+            error: 'UNAUTHORISED',
+            message: 'userId is not valid'
+        };
+    }
+
+    // Check quizId refers to a valid quiz
+    const quiz = data.quizzes.find(q => q.quizId === quizId) 
+    if (!quiz) {
+        return {
+            error: 'INVALID_QUIZ_ID',
+            message: 'quizId does not refer to a valid quiz'
+        };
+    }
+
+    // Check quizId refers to a quiz that this user owns
+    if (quiz.ownerId !== userId) {
+        return {
+            error: 'INVALID_QUIZ_ID',
+            message: 'quizId does not refer to a quiz that this user owns'
+        };
+    }
+
+    // Success case
     return {
-        quizId: 1,
-        name: 'My Quiz',
-        timeCreated: 1683125870,
-        timeLastEdited: 1683125871,
-        description: 'This is my quiz',
+        quizId: quiz.quizId,
+        name: quiz.name,
+        timeCreated: quiz.timeCreated,
+        timeLastEdited: quiz.timeLastEdited,
+        description: quiz.description
     };
 }
 
