@@ -11,7 +11,7 @@ const valid_user_lastname = 'N';
 const quiz_name = 'Yuva quiz';
 const quiz2_name = 'Yuva quiz2';
 const valid_description = 'a very nice description';
-const invalid_user_number = 1231231324;
+const non_existent_userId = 1231231324;
 
 
 describe('Tests for adminQuizList', () => {
@@ -81,7 +81,7 @@ describe('Tests for adminQuizList', () => {
 
     describe('Failure tests', () => {
         test('Invalid user ID inputs', () => {
-            expect(adminQuizList(invalid_user_number)).toStrictEqual({
+            expect(adminQuizList(non_existent_userId)).toStrictEqual({
                 error: 'INVALID_USER_ID', 
                 message: expect.any(String)
             });

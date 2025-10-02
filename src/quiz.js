@@ -1,4 +1,4 @@
-
+import { getData } from dataStore.js
 /**
   * Updates the name of the quiz with the given quizId
   *
@@ -50,14 +50,27 @@ function adminQuizCreate(userId, name, description) {
 */
 
 function adminQuizList(userId) {
-    return {
-        quizzes: [
-            {
-                quizId: 1,
-                name: 'My Quiz',
-            }
-        ]
-    };
+    const data = getData();
+    const user = data.users.find(curr_user => curr_user.userId === userId);
+
+    if (!user) {
+      return {
+        error: 'UNAUTHORIZED', 
+        message: 'No user was found with that Id'
+      }
+    }
+    
+    let quiz_list = {quizzes: []};
+    for (const quiz of data.quizzes) {
+      if (quiz.ownerId === userId) {
+        quiz_list.quizzes.push({
+          quizId: quiz.quizId,
+          name: quiz.name
+        });
+      }
+    }
+    
+    return quiz_list;
 }
 
 /** 
