@@ -126,6 +126,7 @@ function adminAuthRegister(email, password, nameFirst, nameLast) {
         password,
         nameFirst,
         nameLast,
+        passwordHistory: [password],
         numSuccessfulLogins: 0,
         numFailedPasswordsSinceLastLogin: 0, 
     };
