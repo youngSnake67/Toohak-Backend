@@ -77,16 +77,7 @@ describe('Tests for adminQuizList', () => {
                 }
             );
         });
-    })
 
-    describe('Failure tests', () => {
-        test('Invalid user ID inputs', () => {
-            expect(adminQuizList(non_existent_userId)).toStrictEqual({
-                error: 'INVALID_USER_ID', 
-                message: expect.any(String)
-            });
-        });
-        
         test('The objects are not modified after listing', () => {
             expect(adminQuizList(new_user_ID)).toStrictEqual(
                 {   quizzes: 
@@ -120,4 +111,13 @@ describe('Tests for adminQuizList', () => {
             );
         });
     })
+
+    describe('Failure tests', () => {
+        test('Invalid user ID', () => {
+            expect(adminQuizList(non_existent_userId)).toStrictEqual({
+                error: 'UNAUTHORISED', 
+                message: expect.any(String)
+            });
+        });
+    });
 });
