@@ -98,7 +98,7 @@ describe('Error case tests', () => {
         const user = adminAuthRegister(userEmail, userPassword, nameFirst, nameLast);
         const update = adminUserPasswordUpdate(user.userId, userPassword, 'Short1');
 
-        expect(update).toEqual({
+        expect(update).toStrictEqual({
             error: 'INVALID_NEW_PASSWORD',
             message: expect.any(String)
         });
@@ -109,7 +109,7 @@ describe('Error case tests', () => {
         const user = adminAuthRegister(userEmail, userPassword, nameFirst, nameLast);
         const update = adminUserPasswordUpdate(user.userId, userPassword, '1234567890');
 
-        expect(update).toEqual({
+        expect(update).toStrictEqual({
             error: 'INVALID_NEW_PASSWORD',
             message: expect.any(String)
         });
@@ -120,7 +120,7 @@ describe('Error case tests', () => {
         const user = adminAuthRegister(userEmail, userPassword, nameFirst, nameLast);
         const update = adminUserPasswordUpdate(user.userId, userPassword, 'Nonumberhere');
 
-        expect(update).toEqual({
+        expect(update).toStrictEqual({
             error: 'INVALID_NEW_PASSWORD',
             message: expect.any(String)
         });
