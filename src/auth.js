@@ -94,8 +94,8 @@ function adminUserPasswordUpdate(userId, oldPassword, newPassword) {
 
     // If there are no errors, proceed to main logic and update the user's password
     // Add the new password to passwordHistory for future error handling
+    user.passwordHistory.push(oldPassword);
     user.password = newPassword;
-    user.passwordHistory.push(newPassword);
 
     return {};
 }
