@@ -129,7 +129,7 @@ function adminQuizDescriptionUpdate(userId, quizId, description) {
   quiz.description = description;
 
   // Update timeLastEdited timestamp
-  quiz.timeLastEdited = Date.now();
+  quiz.timeLastEdited = Math.floor(Date.now() / 1000);
 
   return {};
 }
