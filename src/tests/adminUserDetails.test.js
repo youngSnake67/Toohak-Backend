@@ -2,30 +2,32 @@ import { adminUserDetails, adminAuthRegister, adminAuthLogin } from '../auth.js'
 import { clear } from '../other.js';
 
 
+// Test data variables
+const userOne = {
+    email: 'john.doe@email.com',
+    password: 'iMaPassword1',
+    nameFirst: 'John',
+    nameLast: 'Doe',
+};
+const userOneFullName = `${userOne.nameFirst} ${userOne.nameLast}`;
+
+// User Two Details
+const userTwo = {
+    email: 'jane.doe@email.com',
+    password: 'iMNOTaPassword1',
+    nameFirst: 'Jane',
+    nameLast: 'Doe',
+};
+const userTwoFullName = `${userTwo.nameFirst} ${userTwo.nameLast}`;
+
+// Incorrect Passwords for testing failed logins
+const incorrectPassword1 = 'iMaPassword2';
+const incorrectPassword2 = 'a';
+const genericWrongPassword = 'wrongPassword';
+
+
 // Test cases for adminUserDetails function
 describe('adminUserDetails', () => {
-    // Test data variables
-    const userOne = {
-        email: 'john.doe@email.com',
-        password: 'iMaPassword1',
-        nameFirst: 'John',
-        nameLast: 'Doe',
-    };
-    const userOneFullName = `${userOne.nameFirst} ${userOne.nameLast}`;
-
-    // User Two Details
-    const userTwo = {
-        email: 'jane.doe@email.com',
-        password: 'iMNOTaPassword1',
-        nameFirst: 'Jane',
-        nameLast: 'Doe',
-    };
-    const userTwoFullName = `${userTwo.nameFirst} ${userTwo.nameLast}`;
-
-    // Incorrect Passwords for testing failed logins
-    const incorrectPassword1 = 'iMaPassword2';
-    const incorrectPassword2 = 'a';
-    const genericWrongPassword = 'wrongPassword';
 
     // Reset the state of the application
     beforeEach(() => {
