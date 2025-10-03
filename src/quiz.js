@@ -29,7 +29,7 @@ function adminQuizRemove(userId, quizId) {
   const user = data.users.find(curr_user => curr_user.userId === userId);
   if (!user) {
     return {
-      error: 'UNAUTHORIZED', 
+      error: 'UNAUTHORISED', 
       message: 'No user was found with that Id'
     }
   }
