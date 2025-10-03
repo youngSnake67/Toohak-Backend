@@ -9,15 +9,11 @@ import {getData} from "./dataStore.js"
 */
 export function clear() {
   
-  //store data object
   const data = getData();
 
-  //loop through each key in data object
-  for (let key in data) {
-
-    //remove that property from data
-    delete data[key];
-  }
+  //revert back to original data structure
+  data.users = [];
+  data.quizzes = [];
 
   return {};
 }
