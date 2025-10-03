@@ -9,7 +9,11 @@ const data = {
             nameFirst: 'Hayden',
             nameLast: 'Smith',
             email: 'hayden.smith@gmail.com',
-            password: 'somePassword123', // Password will be hashed
+            password: 'currentPassword123', // Active password will be hashed,
+            passwordHistory: [ // An array of previously used passwords
+                'somePassword123',
+                'anotherOldPassword456'
+            ],
             numSuccessfulLogins: 1,
             numFailedPasswordsSinceLastLogin: 0
         }
