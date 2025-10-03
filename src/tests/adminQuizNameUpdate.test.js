@@ -20,35 +20,37 @@ const Invalid_quiz_name = '#21 %31w';
 const Invalid_quiz_name2 = '543@!*';
 
 describe('Tests for adminQuizNameUpdate', () => {
+    let new_user_ID, new_quiz_ID, second_quiz_ID, second_user_ID;
+    beforeEach(() => {
+        clear();
+        new_user_ID = adminAuthRegister(
+            valid_email, 
+            valid_password, 
+            valid_user_name, 
+            valid_user_lastname
+        ).userId;
+
+        new_quiz_ID = adminQuizCreate(
+            new_user_ID, 
+            quiz_name,
+            valid_description
+        ).quizId;
+
+        second_user_ID = adminAuthRegister(
+            kim_email, 
+            valid_password, 
+            valid_user_name, 
+            valid_user_lastname
+        ).userId;
+
+        second_quiz_ID = adminQuizCreate(
+            second_user_ID, 
+            quiz2_name,
+            valid_description
+        ).quizId;
+    }); 
+
     describe('Success cases', () => {
-        let new_user_ID, new_quiz_ID, second_quiz_ID, second_user_ID;
-        beforeEach(() => {
-            clear();
-            new_user_ID = adminAuthRegister(
-                valid_email, 
-                valid_password, 
-                valid_user_name, 
-                valid_user_lastname
-            );
-            new_quiz_ID = adminQuizCreate(
-                new_user_ID, 
-                quiz_name,
-                valid_description
-            );
-
-            second_user_ID = adminAuthRegister(
-                kim_email, 
-                valid_password, 
-                valid_user_name, 
-                valid_user_lastname
-            );
-            second_quiz_ID = adminQuizCreate(
-                second_user_ID, 
-                quiz2_name,
-                valid_description
-            );
-        }); 
-
         test('The function returns an empty object', () => {
             expect(adminQuizNameUpdate(new_user_ID, new_quiz_ID, new_name)).toStrictEqual({});
         });
