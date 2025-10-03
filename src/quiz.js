@@ -53,7 +53,7 @@ function adminQuizList(userId) {
   const data = getData();
     
   // checks if the user exists
-  const user = data.users.find(curr_user => curr_user.userId === userId);
+  const user = data.users.find(currUser => currUser.userId === userId);
   if (!user) {
       return {
       error: 'UNAUTHORISED', 
@@ -62,17 +62,17 @@ function adminQuizList(userId) {
   }
     
   // adds each quiz that the owner owns to the quiz list
-  let quiz_list = {quizzes: []};
+  let quizList = {quizzes: []};
   for (const quiz of data.quizzes) {
     if (quiz.ownerId === userId) {
-      quiz_list.quizzes.push({
+      quizList.quizzes.push({
         quizId: quiz.quizId,
         name: quiz.name
       });
     }
   }
     
-  return quiz_list;
+  return quizList;
 }
 
 /** 

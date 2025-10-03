@@ -2,62 +2,62 @@ import { adminQuizList, adminQuizRemove } from "../quiz.js"
 import { adminAuthRegister } from "../auth.js"
 import { clear } from "../other.js"
 
-const valid_email = 'funky.email@gmail.com';
-const empty_email = 'cool.email@gmail.com';
-const valid_password = '123';
-const valid_user_name = 'Yuva';
-const valid_user_lastname = 'N';
+const validEmail = 'funky.email@gmail.com';
+const emptyEmail = 'cool.email@gmail.com';
+const validPassword = '123';
+const validUserName = 'Yuva';
+const validUserLastName = 'N';
 
-const quiz_name = 'Yuva quiz';
-const quiz2_name = 'Yuva quiz2';
-const valid_description = 'a very nice description';
-const non_existent_userId = 1231231324;
+const quizName = 'Yuva quiz';
+const quizName2 = 'Yuva quiz2';
+const validDescription = 'a very nice description';
+const nonExistentUserId = 1231231324;
 
 
 describe('Tests for adminQuizList', () => {
-    let new_user_ID, new_quiz_ID, second_quiz_ID, empty_user_ID;
+    let newUserId, newQuizId, secondQuizId, emptyUserId;
     beforeEach(() => {
         clear();
-        new_user_ID = adminAuthRegister(
-            valid_email, 
-            valid_password, 
-            valid_user_name, 
-            valid_user_lastname
+        newUserId = adminAuthRegister(
+            validEmail, 
+            validPassword, 
+            validUserName, 
+            validUserLastName
         ).userId;
-        new_quiz_ID = adminQuizCreate(
-            new_user_ID, 
-            quiz_name,
-            valid_description
+        newQuizId = adminQuizCreate(
+            newUserId, 
+            quizName,
+            validDescription
         ).quizId;
 
-        second_quiz_ID = adminQuizCreate(
-            new_user_ID, 
-            quiz2_name,
-            valid_description
+        secondQuizId = adminQuizCreate(
+            newUserId, 
+            quizName2,
+            validDescription
         ).quizId;
-        empty_user_ID = adminAuthRegister(
-            empty_email, 
-            valid_password, 
-            valid_user_name, 
-            valid_user_lastname
+        emptyUserId = adminAuthRegister(
+            emptyEmail, 
+            validPassword, 
+            validUserName, 
+            validUserLastName
         ).userId;
     });
     
     describe('Success tests', () => {
          
         test('No quizzes currently', () => {
-            expect(adminQuizList(empty_user_ID)).toStrictEqual({quizzes: []});
+            expect(adminQuizList(emptyUserId)).toStrictEqual({quizzes: []});
         });
         test('Yuva has 2 quizzes', () => {
-            expect(adminQuizList(new_user_ID)).toStrictEqual(
+            expect(adminQuizList(newUserId)).toStrictEqual(
                 {   quizzes: 
                     [
                         {
-                            quizId: new_quiz_ID,
+                            quizId: newQuizId,
                             name: 'Yuva quiz'
                         },
                         {
-                            quizId: second_quiz_ID,
+                            quizId: secondQuizId,
                             name: 'Yuva quiz2'
                         }
 
@@ -67,12 +67,12 @@ describe('Tests for adminQuizList', () => {
         });
 
         test('1 quiz removed', () => {
-            adminQuizRemove(new_user_ID, second_quiz_ID);
-            expect(adminQuizList(new_user_ID)).toStrictEqual(
+            adminQuizRemove(newUserId, secondQuizId);
+            expect(adminQuizList(newUserId)).toStrictEqual(
                 {   quizzes: 
                     [
                         {
-                            quizId: new_quiz_ID,
+                            quizId: newQuizId,
                             name: 'Yuva quiz'
                         }
                     ]
@@ -81,30 +81,30 @@ describe('Tests for adminQuizList', () => {
         });
 
         test('The objects are not modified after listing', () => {
-            expect(adminQuizList(new_user_ID)).toStrictEqual(
+            expect(adminQuizList(newUserId)).toStrictEqual(
                 {   quizzes: 
                     [
                         {
-                            quizId: new_quiz_ID,
+                            quizId: newQuizId,
                             name: 'Yuva quiz'
                         },
                         {
-                            quizId: second_quiz_ID,
+                            quizId: secondQuizId,
                             name: 'Yuva quiz2'
                         }
 
                     ]
                 }
             );
-            expect(adminQuizList(new_user_ID)).toStrictEqual(
+            expect(adminQuizList(newUserId)).toStrictEqual(
                 {   quizzes: 
                     [
                         {
-                            quizId: new_quiz_ID,
+                            quizId: newQuizId,
                             name: 'Yuva quiz'
                         },
                         {
-                            quizId: second_quiz_ID,
+                            quizId: secondQuizId,
                             name: 'Yuva quiz2'
                         }
 
@@ -116,7 +116,7 @@ describe('Tests for adminQuizList', () => {
 
     describe('Failure tests', () => {
         test('Invalid user ID', () => {
-            expect(adminQuizList(non_existent_userId)).toStrictEqual({
+            expect(adminQuizList(nonExistentUserId)).toStrictEqual({
                 error: 'UNAUTHORISED', 
                 message: expect.any(String)
             });
