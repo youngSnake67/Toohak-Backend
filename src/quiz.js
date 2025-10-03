@@ -14,7 +14,7 @@ function adminQuizNameUpdate(userId, quizId, name) {
     let data = getData();
 
     //check if the user exists
-    const user = data.users.find(curr_user => curr_user.userId === userId);
+    const user = data.users.find(currUser => currUser.userId === userId);
     if (!user) {
       return {
         error: 'UNAUTHORIZED', 
@@ -22,15 +22,15 @@ function adminQuizNameUpdate(userId, quizId, name) {
       }
     }
     // check if the quiz name has any special characters
-    let has_invalid_char = /[^a-zA-Z0-9 ]/.test(name);
-    if (has_invalid_char) {
+    let hasInvalidChar = /[^a-zA-Z0-9 ]/.test(name);
+    if (hasInvalidChar) {
       return {
         error: 'INVALID_QUIZ_NAME',
         message: 'Only use alphanumeric characters and space in the name'
       }
     }
     // ensure quiz exists
-    const quiz = data.quizzes.find(curr_quiz => curr_quiz.quizId === quizId);
+    const quiz = data.quizzes.find(currQuiz => currQuiz.quizId === quizId);
     if (!quiz) {
       return {
         error: 'INVALID_QUIZ_ID', 
@@ -47,8 +47,8 @@ function adminQuizNameUpdate(userId, quizId, name) {
     };
 
     // check that the new quiz name does not already exist
-    const existing_name = data.quizzes.find(a_quiz => a_quiz.name === name);
-    if (existing_name) {
+    const existingName = data.quizzes.find(aQuiz => aQuiz.name === name);
+    if (existingName) {
       return {
         error: 'DUPLICATE_QUIZ_NAME',
         message: 'This name is already taken by another quiz'
@@ -65,7 +65,7 @@ function adminQuizNameUpdate(userId, quizId, name) {
 
     // update quiz name and time of last edit.
     quiz.name = name;
-    quiz.timeLastEdited = Date.now();
+    quiz.timeLastEdited = Math.floor(Date.now()/1000);
 
     return {};
 }
