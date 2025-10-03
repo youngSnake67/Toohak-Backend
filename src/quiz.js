@@ -1,3 +1,4 @@
+import { getData } from "./dataStore.js"
 
 /**
   * Updates the name of the quiz with the given quizId
@@ -10,6 +11,62 @@
 */
 
 function adminQuizNameUpdate(userId, quizId, name) {
+    let data = getData();
+
+    //check if the user exists
+    const user = data.users.find(curr_user => curr_user.userId === userId);
+    if (!user) {
+      return {
+        error: 'UNAUTHORIZED', 
+        message: 'No user was found with that Id'
+      }
+    }
+    // check if the quiz name has any special characters
+    let has_invalid_char = /[^a-zA-Z0-9 ]/.test(name);
+    if (has_invalid_char) {
+      return {
+        error: 'INVALID_QUIZ_NAME',
+        message: 'Only use alphanumeric characters and space in the name'
+      }
+    }
+    // ensure quiz exists
+    const quiz = data.quizzes.find(curr_quiz => curr_quiz.quizId === quizId);
+    if (!quiz) {
+      return {
+        error: 'INVALID_QUIZ_ID', 
+        message: 'Could not find that quiz'
+      }
+    };
+    
+    // check if the quiz belongs to the given user
+    if (quiz.ownerId !== userId) {
+      return {
+        error: 'INVALID_QUIZ_ID',
+        message: 'The quiz does not belong to this user'
+      }
+    };
+
+    // check that the new quiz name does not already exist
+    const existing_name = data.quizzes.find(a_quiz => a_quiz.name === name);
+    if (existing_name) {
+      return {
+        error: 'DUPLICATE_QUIZ_NAME',
+        message: 'This name is already taken by another quiz'
+      }
+    }
+    
+    // check that the new quiz name is the correct length
+    if (name.length < 3 || name.length > 30) {
+      return {
+        error: 'INVALID_QUIZ_NAME',
+        message: 'The new quiz name must be between 3 to 30 characters long inclusive'
+      }
+    }
+
+    // update quiz name and time of last edit.
+    quiz.name = name;
+    quiz.timeLastEdited = Date.now();
+
     return {};
 }
 

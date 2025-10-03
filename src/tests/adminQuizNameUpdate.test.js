@@ -86,14 +86,14 @@ describe('Tests for adminQuizNameUpdate', () => {
     
     
     describe('Fail cases', () => {
-        test('userId does not exist', () => {
+        test('UserId does not exist', () => {
             expect(adminQuizNameUpdate(non_existent_userId, second_quiz_ID, new_name)).toStrictEqual({
                 error: 'UNAUTHORISED', 
                 message: expect.any(String)
             });
         });
 
-        test('name has invalid characters', () => {
+        test('Name has invalid characters', () => {
             expect(adminQuizNameUpdate(new_user_ID, second_quiz_ID, Invalid_quiz_name)).toStrictEqual({
                 error: 'INVALID_QUIZ_NAME', 
                 message: expect.any(String)
@@ -118,7 +118,7 @@ describe('Tests for adminQuizNameUpdate', () => {
             });
         });
 
-        test('name to update already taken by another quiz', () => {
+        test('Name to update already taken by another quiz', () => {
             expect(adminQuizNameUpdate(second_user_ID, second_quiz_ID, quiz_name)).toStrictEqual({
                 error: 'DUPLICATE_QUIZ_NAME',
                 message: expect.any(String)
