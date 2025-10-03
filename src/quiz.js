@@ -51,15 +51,17 @@ function adminQuizCreate(userId, name, description) {
 
 function adminQuizList(userId) {
     const data = getData();
+    
+    // checks if the user exists
     const user = data.users.find(curr_user => curr_user.userId === userId);
-
     if (!user) {
-      return {
+        return {
         error: 'UNAUTHORIZED', 
         message: 'No user was found with that Id'
       }
     }
     
+    // adds each quiz that the owner owns to the quiz list
     let quiz_list = {quizzes: []};
     for (const quiz of data.quizzes) {
       if (quiz.ownerId === userId) {
