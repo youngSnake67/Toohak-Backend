@@ -86,7 +86,7 @@ function adminQuizCreate(userId, name, description) {
   // Main function logic for creating a new quiz
 
   // Calculate the quizIndex for the new unique quizId
-  const quizIndex = 1;
+  let quizIndex = 1;
   if (quizData.length !== 0) {
     quizIndex = quizData.length + 1;
   }
