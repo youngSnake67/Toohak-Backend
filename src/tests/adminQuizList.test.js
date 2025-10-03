@@ -16,33 +16,35 @@ const non_existent_userId = 1231231324;
 
 describe('Tests for adminQuizList', () => {
     let new_user_ID, new_quiz_ID, second_quiz_ID, empty_user_ID;
-    describe('Success tests', () => {
-        beforeEach(() => {
-            clear();
-            new_user_ID = adminAuthRegister(
-                valid_email, 
-                valid_password, 
-                valid_user_name, 
-                valid_user_lastname
-            );
-            new_quiz_ID = adminQuizCreate(
-                new_user_ID, 
-                quiz_name,
-                valid_description
-            );
+    beforeEach(() => {
+        clear();
+        new_user_ID = adminAuthRegister(
+            valid_email, 
+            valid_password, 
+            valid_user_name, 
+            valid_user_lastname
+        ).userId;
+        new_quiz_ID = adminQuizCreate(
+            new_user_ID, 
+            quiz_name,
+            valid_description
+        ).quizId;
 
-            second_quiz_ID = adminQuizCreate(
-                new_user_ID, 
-                quiz2_name,
-                valid_description
-            );
-            empty_user_ID = adminAuthRegister(
-                empty_email, 
-                valid_password, 
-                valid_user_name, 
-                valid_user_lastname
-            );
-        }); 
+        second_quiz_ID = adminQuizCreate(
+            new_user_ID, 
+            quiz2_name,
+            valid_description
+        ).quizId;
+        empty_user_ID = adminAuthRegister(
+            empty_email, 
+            valid_password, 
+            valid_user_name, 
+            valid_user_lastname
+        ).userId;
+    });
+    
+    describe('Success tests', () => {
+         
         test('No quizzes currently', () => {
             expect(adminQuizList(empty_user_ID)).toStrictEqual({quizzes: []});
         });
