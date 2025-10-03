@@ -2,37 +2,39 @@ import { adminAuthRegister } from '../auth.js';
 import { clear } from '../other.js';
 import { adminQuizCreate, adminQuizDescriptionUpdate, adminQuizInfo } from '../quiz.js';
 
+
+// Reusable variables for test data
+const userA = {
+    email: 'john.doe@email.com',
+    password: 'iMaPassword1',
+    nameFirst: 'John',
+    nameLast: 'Doe',
+};
+
+const userB = {
+    email: 'jane.doe@email.com',
+    password: 'iMaPassword2',
+    nameFirst: 'Jane',
+    nameLast: 'Doe',
+};
+
+const initialQuiz = {
+    name: 'QuizA',
+    description: 'This is a quiz...'
+};
+
+const newValidDescription = 'This is a new description...';
+const emptyDescription = '';
+const genericDescription = 'I am a description.';
+const validLongDescription = 'a'.repeat(100);
+const invalidLongDescription = 'a'.repeat(101);
+
+// State variables for tests
+let userId;
+let quizId;
+
 // Test cases for adminQuizDescriptionUpdate
 describe('adminQuizDescriptionUpdate', () => {
-    // Reusable variables for test data
-    const userA = {
-        email: 'john.doe@email.com',
-        password: 'iMaPassword1',
-        nameFirst: 'John',
-        nameLast: 'Doe',
-    };
-
-    const userB = {
-        email: 'jane.doe@email.com',
-        password: 'iMaPassword2',
-        nameFirst: 'Jane',
-        nameLast: 'Doe',
-    };
-
-    const initialQuiz = {
-        name: 'QuizA',
-        description: 'This is a quiz...'
-    };
-    
-    const newValidDescription = 'This is a new description...';
-    const emptyDescription = '';
-    const genericDescription = 'I am a description.';
-    const validLongDescription = 'a'.repeat(100);
-    const invalidLongDescription = 'a'.repeat(101);
-
-    // State variables for tests
-    let userId;
-    let quizId;
 
     // Reset the state of the application before each test
     beforeEach(() => {
