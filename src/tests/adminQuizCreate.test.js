@@ -1,6 +1,6 @@
-import {adminAuthRegister} from './auth';
-import {adminQuizCreate} from './quiz';
-import {clear} from './other';
+import {adminAuthRegister} from '../auth.js';
+import {adminQuizCreate} from '../quiz.js';
+import {clear} from '../other.js';
 
 describe('Success test cases', () => {
     // Reset the state of the application before running tests according to spec
