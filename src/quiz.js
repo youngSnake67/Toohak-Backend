@@ -129,3 +129,4 @@ function adminQuizDescriptionUpdate(userId, quizId, description) {
     return {};
 }
 
+export {adminQuizRemove};
