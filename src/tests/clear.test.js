@@ -1,9 +1,9 @@
-
 //importing useful functions
 import { adminAuthRegister } from "./auth.js";
-import { adminQuizCreate } from "./quiz.js";
+import { adminQuizCreate, adminQuizList } from "./quiz.js";
 import { clear } from "./other.js";
 
+//variables for testing 
 const VALID_EMAIL = "test@example.com";
 const VALID_PASSWORD = "Password123";
 const VALID_NAME_FIRST = "John";

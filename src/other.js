@@ -16,7 +16,7 @@ export function clear() {
   for (let key in data) {
 
     //remove that property from data
-    delete store[key];
+    delete data[key];
   }
 
   return {};
