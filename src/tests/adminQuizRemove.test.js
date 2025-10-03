@@ -7,12 +7,12 @@ const anotherValidEmail = 'cool.email@gmail.com';
 const validPassword = 'Averyvalidpassword3';
 const validUserName = 'Yuva';
 const validUserLastName = 'Nagia';
+const nonExistentUserId = 1231231324;
 
 const quizName = 'Yuva quiz';
 const anotherQuizName = 'A very nice quiz';
 const quizName2 = 'Yuva quiz2';
 const validDescription = 'a very nice description';
-const nonExistentUserId = 1231231324;
 const nonExistentQuizId = 1234431342;
 
 describe('Tests for adminQuizRemove', () => {
