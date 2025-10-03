@@ -1,3 +1,5 @@
+import { getData } from './dataStore.js';
+
 /**
   * Given a user's registered email and password the function
   * returns userId value
@@ -7,7 +9,8 @@
   * @returns {object} - Returns the object containing the user's userId value
 */
 export function adminAuthLogin(email, password) {
-    //
+  
+  const data = getData();
   const user = data.users.find(userName => userName.email === email);
 
   if (!user) {
@@ -21,11 +24,16 @@ export function adminAuthLogin(email, password) {
 
   //Case where password is wrong
   if (user.password != password) {
+    user.numFailedPasswordsSinceLastLogin++;
     return {
       error: "INVALID_CREDENTIALS",
       message: "Wrong password for provided email"
     }
   }
+
+  user.numSuccessfulLogins++;
+  user.numFailedPasswordsSinceLastLogin = 0;
+
 
   //otherwise return the correct userID sicne email and password matches
   return {

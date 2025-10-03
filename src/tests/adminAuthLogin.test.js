@@ -1,22 +1,12 @@
 import {adminAuthRegister, adminAuthLogin} from "./auth.js"
 import {clear} from "./other.js"
 
-//this function gets email and password and if correct gives back the correct userId related to those properties
-
-const VALID_EMAIL = "test@example.com";
-const RANDOM_EMAIL = "IluvAPPLES@example.com";
-const VALID_PASSWORD = "Password123";
-const RANDOM_PASSWORD = "Apples123yay";
-
-const VALID_NAME_FIRST = "John";
-const VALID_NAME_LAST = "Smith";
 
 describe("This tests the adminAuthLogin function", () => {
 
     beforeEach(() => {
       clear();
     });
-
 
     describe("Success cases", () => {
 
