@@ -26,7 +26,7 @@ function adminQuizRemove(userId, quizId) {
   let data = getData();
 
   //check if the user exists
-  const user = data.users.find(curr_user => curr_user.userId === userId);
+  const user = data.users.find(currUser => currUser.userId === userId);
   if (!user) {
     return {
       error: 'UNAUTHORISED', 
@@ -52,8 +52,8 @@ function adminQuizRemove(userId, quizId) {
   };
   
   //find the quiz index and remove it from the array of quizzes in data
-  const quiz_index = data.quizzes.findIndex(quiz => quiz.quizId === quizId);
-  data.quizzes.splice(quiz_index, 1);
+  const quizIndex = data.quizzes.findIndex(quiz => quiz.quizId === quizId);
+  data.quizzes.splice(quizIndex, 1);
 
   return {};
 }
