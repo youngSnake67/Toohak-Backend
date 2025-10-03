@@ -98,9 +98,9 @@ function adminQuizDescriptionUpdate(userId, quizId, description) {
   const data = getData();
 
   // Get user object that matches the userId parameter
-  const user = data.users.find(user => user.userId = userId);
+  const user = data.users.find(user => user.userId === userId);
   // Get quiz object that matches the quiz
-  const quiz = data.quizzes.find(quiz => quiz.quizId = quizId);
+  const quiz = data.quizzes.find(quiz => quiz.quizId === quizId);
 
   // Error checking for user, quiz, description length
   if (!user) {
