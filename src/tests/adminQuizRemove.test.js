@@ -2,18 +2,18 @@ import { adminQuizRemove, adminQuizList, adminQuizCreate } from "../quiz.js"
 import { adminAuthRegister } from "../auth.js"
 import { clear } from "../other.js"
 
-const validEmail = 'funky.email@gmail.com';
-const anotherValidEmail = 'cool.email@gmail.com';
-const validPassword = 'Averyvalidpassword3';
-const validUserName = 'Yuva';
-const validUserLastName = 'Nagia';
-const nonExistentUserId = 1231231324;
+const VALID_EMAIL = 'funky.email@gmail.com';
+const ANOTHER_VALID_EMAIL = 'cool.email@gmail.com';
+const VALID_PASSWORD = 'Averyvalid password3';
+const VALID_USER_NAME = 'Yuva';
+const VALID_USER_LAST_NAME = 'Nagia';
+const NON_EXISTENT_USER_ID = 1231231324;
 
-const quizName = 'Yuva quiz';
-const anotherQuizName = 'A very nice quiz';
-const quizName2 = 'Yuva quiz2';
-const validDescription = 'a very nice description';
-const nonExistentQuizId = 1234431342;
+const QUIZ_NAME = 'Yuva quiz';
+const ANOTHER_QUIZ_NAME = 'A very nice quiz';
+const QUIZ_NAME2 = 'Yuva quiz2';
+const VALID_DESCRIPTION = 'a very nice description';
+const NON_EXISTENT_QUIZ_ID = 1234431342;
 
 describe('Tests for adminQuizRemove', () => {
     let newUserId, newUserQuiz, newUserQuiz2, secondUserId, secondUserQuiz;
@@ -22,34 +22,34 @@ describe('Tests for adminQuizRemove', () => {
     beforeEach(() => {
         clear();
         newUserId = adminAuthRegister(
-            validEmail, 
-            validPassword, 
-            validUserName, 
-            validUserLastName
+            VALID_EMAIL, 
+            VALID_PASSWORD, 
+            VALID_USER_NAME, 
+            VALID_USER_LAST_NAME
         ).userId;
             
         newUserQuiz = adminQuizCreate(
             newUserId, 
-            quizName,
-            validDescription
+            QUIZ_NAME,
+            VALID_DESCRIPTION
         ).quizId;
 
         newUserQuiz2 = adminQuizCreate(
             newUserId, 
-            anotherQuizName,
-            validDescription
+            ANOTHER_QUIZ_NAME,
+            VALID_DESCRIPTION
         ).quizId;
 
         secondUserId = adminAuthRegister(
-            anotherValidEmail, 
-            validPassword, 
-            validUserName, 
-            validUserLastName
+            ANOTHER_VALID_EMAIL, 
+            VALID_PASSWORD, 
+            VALID_USER_NAME, 
+            VALID_USER_LAST_NAME
         ).userId;
         secondUserQuiz = adminQuizCreate(
             secondUserId, 
-            quizName2,
-            validDescription
+            QUIZ_NAME2,
+            VALID_DESCRIPTION
         ).quizId;
 
         // newUserId has quizzes: newUserQuiz, newUserQuiz2
@@ -76,7 +76,7 @@ describe('Tests for adminQuizRemove', () => {
             expect(adminQuizList(newUserId)).toStrictEqual({
                 quizzes: [{
                     quizId: newUserQuiz2,
-                    name: anotherQuizName
+                    name: ANOTHER_QUIZ_NAME
                 }]
             });
         });
@@ -87,7 +87,7 @@ describe('Tests for adminQuizRemove', () => {
             expect(adminQuizList(newUserId)).toStrictEqual({
                 quizzes: [{
                     quizId: newUserQuiz,
-                    name: quizName
+                    name: QUIZ_NAME
                 }]
             });
         }); 
@@ -96,7 +96,7 @@ describe('Tests for adminQuizRemove', () => {
         test('Remove multiple quizzes so there is none left', () => {
             adminQuizRemove(newUserId, newUserQuiz2);
             adminQuizRemove(newUserId, newUserQuiz);
-            expect(adminQuizList(newUserId,)).toStrictEqual({
+            expect(adminQuizList(newUserId)).toStrictEqual({
                 quizzes: []
             });
         }); 
@@ -105,7 +105,7 @@ describe('Tests for adminQuizRemove', () => {
     describe('Fail cases', () => {
         // test the case that the userId given does not exist, expecting an error
         test('UserId does not exist', () => {
-            expect(adminQuizRemove(nonExistentUserId, secondUserQuiz)).toStrictEqual({
+            expect(adminQuizRemove(NON_EXISTENT_USER_ID, secondUserQuiz)).toStrictEqual({
                 error: 'UNAUTHORISED', 
                 message: expect.any(String)
             });
@@ -113,7 +113,7 @@ describe('Tests for adminQuizRemove', () => {
 
         // test the case that the quizId does not match a quiz which exists
         test('QuizId does not match an existing quiz', () => {
-            expect(adminQuizRemove(newUserId, nonExistentQuizId)).toStrictEqual({
+            expect(adminQuizRemove(newUserId, NON_EXISTENT_QUIZ_ID)).toStrictEqual({
                 error: 'INVALID_QUIZ_ID', 
                 message: expect.any(String)
             });
