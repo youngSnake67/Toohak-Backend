@@ -17,7 +17,7 @@ function adminQuizNameUpdate(userId, quizId, name) {
     const user = data.users.find(currUser => currUser.userId === userId);
     if (!user) {
       return {
-        error: 'UNAUTHORIZED', 
+        error: 'UNAUTHORISED', 
         message: 'No user was found with that Id'
       }
     }
@@ -98,6 +98,7 @@ function adminQuizCreate(userId, name, description) {
     };
 }
 
+
 /**
   * Returns a list of all the quizzes the current user owns.
   *
@@ -131,7 +132,7 @@ function adminQuizList(userId) {
   * @returns {string} - description - The description of the quiz
 */
 
-function adminQuizInfo(userId, quizId) {
+export function adminQuizInfo(userId, quizId) {
     return {
         quizId: 1,
         name: 'My Quiz',
@@ -140,6 +141,7 @@ function adminQuizInfo(userId, quizId) {
         description: 'This is my quiz',
     };
 }
+
 
 /**
   * Updates the description of the relevant quiz.
@@ -154,3 +156,4 @@ function adminQuizDescriptionUpdate(userId, quizId, description) {
     return {};
 }
 
+export { adminQuizNameUpdate };

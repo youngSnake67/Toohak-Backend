@@ -1,145 +1,165 @@
-import { adminQuizNameUpdate, adminQuizInfo } from "../quiz.js"
+import { adminQuizNameUpdate, adminQuizInfo, adminQuizCreate } from "../quiz.js"
 import { adminAuthRegister } from "../auth.js"
 import { clear } from "../other.js"
 
-const validEmail = 'funky.email@gmail.com';
-const anotherValidEmail = 'cool.email@gmail.com';
-const validPassword = '123';
-const validUserName = 'Yuva';
-const validUserLastName = 'N';
+const VALID_EMAIL = 'funky.email@gmail.com';
+const ANOTHER_VALID_EMAIL = 'cool.email@gmail.com';
+const VALID_PASSWORD = 'Averyvalidpassword3';
+const VALID_USER_NAME = 'Yuva';
+const VALID_USER_LAST_NAME = 'Nagia';
+const NON_EXISTENT_USER_ID = 1231231324;
 
-const quizName = 'Yuva quiz';
-const quizName2 = 'Yuva quiz2';
-const validDescription = 'a very nice description';
-const nonExistentUserId = 1231231324;
-const newName = 'A better name';
-const noneExistentQuizId = 1234431342;
-const overlyLongName = 'This quiz name is very much way too longgggg';
-const tooShortName = 'ha';
-const invalidQuizName = '#21 %31w';
-const invalidQuizName2 = '543@!*';
+
+const QUIZ_NAME = 'Yuva quiz';
+const QUIZ_NAME2 = 'Yuva quiz2';
+const VALID_DESCRIPTION = 'a very nice description';
+const NEW_NAME = 'A better name';
+const NON_EXISTENT_QUIZ_ID = 1234431342;
+const OVERLY_LONG_NAME = 'This quiz name is very much way too longgggg';
+const TOO_SHORT_NAME = 'ha';
+const INVALID_QUIZ_NAME = '#21 %31w';
+const INVALID_QUIZ_NAME2 = '543@!*';
 
 describe('Tests for adminQuizNameUpdate', () => {
     let newUserId, newQuizId, secondQuizId, secondUserID;
+
+    // define the data that the tests will use
     beforeEach(() => {
         clear();
         newUserId = adminAuthRegister(
-            validEmail, 
-            validPassword, 
-            validUserName, 
-            validUserLastName
+            VALID_EMAIL, 
+            VALID_PASSWORD, 
+            VALID_USER_NAME, 
+            VALID_USER_LAST_NAME
         ).userId;
 
         newQuizId = adminQuizCreate(
             newUserId, 
-            quizName,
-            validDescription
+            QUIZ_NAME,
+            VALID_DESCRIPTION
         ).quizId;
 
         secondUserID = adminAuthRegister(
-            anotherValidEmail, 
-            validPassword, 
-            validUserName, 
-            validUserLastName
+            ANOTHER_VALID_EMAIL, 
+            VALID_PASSWORD, 
+            VALID_USER_NAME, 
+            VALID_USER_LAST_NAME
         ).userId;
 
         secondQuizId = adminQuizCreate(
             secondUserID, 
-            quizName2,
-            validDescription
+            QUIZ_NAME2,
+            VALID_DESCRIPTION
         ).quizId;
+        // newUserId has quizzes: newQuizId
+        // secondUserQuiz has quizzes: secondQuizId
     }); 
 
     describe('Success cases', () => {
+        // checks that the function returns an empty object on success
         test('The function returns an empty object', () => {
-            expect(adminQuizNameUpdate(newUserId, newQuizId, newName)).toStrictEqual({});
+            expect(adminQuizNameUpdate(newUserId, newQuizId, NEW_NAME)).toStrictEqual({});
         });
 
+        // checks that the function's name has been updated in data 
         test('Updated name to "a better name"', () => {
-            adminQuizNameUpdate(newUserId, newQuizId, newName);
-            expect(adminQuizInfo(newUserId, newQuizId)).toStrictEqual({
+            const BEFORE_UPDATE = Math.floor(Date.now()/1000);
+            adminQuizNameUpdate(newUserId, newQuizId, NEW_NAME);
+            const quizInfo = adminQuizInfo(newUserId, newQuizId);
+            expect(quizInfo).toStrictEqual({
                 quizId: newQuizId,
-                name: newName,
+                name: NEW_NAME,
                 timeCreated: expect.any(Number), 
                 timeLastEdited: expect.any(Number),
-                description: validDescription
+                description: VALID_DESCRIPTION
             });
+            // check that the timeLastEdited was updated
+            expect(quizInfo.timeLastEdited).toStrictEqual(BEFORE_UPDATE);
         });
 
+        // checks that multiple updates to the same quiz works as expected
         test('Updated to new name, then updated back to old name', () => {
-            adminQuizNameUpdate(newUserId, newQuizId, newName);
+            // updates the quiz to the new name
+            adminQuizNameUpdate(newUserId, newQuizId, NEW_NAME);
             expect(adminQuizInfo(newUserId, newQuizId)).toStrictEqual({
                 quizId: newQuizId,
-                name: newName,
+                name: NEW_NAME,
                 timeCreated: expect.any(Number), 
                 timeLastEdited: expect.any(Number),
-                description: validDescription
+                description: VALID_DESCRIPTION
             });
-            adminQuizNameUpdate(newUserId, newQuizId, quizName);
+            // updates the quiz back to the original name
+            adminQuizNameUpdate(newUserId, newQuizId, QUIZ_NAME);
             expect(adminQuizInfo(newUserId, newQuizId)).toStrictEqual({
                 quizId: newQuizId,
-                name: quizName,
+                name: QUIZ_NAME,
                 timeCreated: expect.any(Number), 
                 timeLastEdited: expect.any(Number),
-                description: validDescription
+                description: VALID_DESCRIPTION
             });
         });
     });
     
     
     describe('Fail cases', () => {
+        // test the case that the userId given does not exist, expecting an error
         test('UserId does not exist', () => {
-            expect(adminQuizNameUpdate(nonExistentUserId, secondQuizId, newName)).toStrictEqual({
+            expect(adminQuizNameUpdate(NON_EXISTENT_USER_ID, secondQuizId, NEW_NAME)).toStrictEqual({
                 error: 'UNAUTHORISED', 
                 message: expect.any(String)
             });
         });
 
+        // test the case that the name has non-alphanumeric characters other than a space
         test('Name has invalid characters', () => {
-            expect(adminQuizNameUpdate(newUserId, secondQuizId, invalidQuizName)).toStrictEqual({
+            expect(adminQuizNameUpdate(newUserId, secondQuizId, INVALID_QUIZ_NAME)).toStrictEqual({
                 error: 'INVALID_QUIZ_NAME', 
                 message: expect.any(String)
             });
-            expect(adminQuizNameUpdate(newUserId, secondQuizId, invalidQuizName2)).toStrictEqual({
+            expect(adminQuizNameUpdate(newUserId, secondQuizId, INVALID_QUIZ_NAME2)).toStrictEqual({
                 error: 'INVALID_QUIZ_NAME', 
                 message: expect.any(String)
             });
         });
 
+        // test the case that the quizId does not match a quiz which exists
         test('QuizId does not match an existing quiz', () => {
-            expect(adminQuizNameUpdate(newUserId, noneExistentQuizId, newName)).toStrictEqual({
+            expect(adminQuizNameUpdate(newUserId, NON_EXISTENT_QUIZ_ID, NEW_NAME)).toStrictEqual({
                 error: 'INVALID_QUIZ_ID', 
                 message: expect.any(String)
             });
         });
 
+        // test the case that the quizId does not belong to a quiz which the user owns
         test('QuizId does not match the given userId', () => {
-            expect(adminQuizNameUpdate(newUserId, secondQuizId, newName)).toStrictEqual({
+            expect(adminQuizNameUpdate(newUserId, secondQuizId, NEW_NAME)).toStrictEqual({
                 error: 'INVALID_QUIZ_ID', 
                 message: expect.any(String)
             });
         });
 
+        // test the case that a quiz which the user owns already has the name to be updated to
         test('Returns an error because the new name already exists in the quizzes of the owner', () => {
-            expect(adminQuizNameUpdate(secondUserID, secondQuizId, quizName2)).toStrictEqual({
+            expect(adminQuizNameUpdate(secondUserID, secondQuizId, QUIZ_NAME2)).toStrictEqual({
                 error: 'DUPLICATE_QUIZ_NAME',
                 message: expect.any(String)
             });
         });
 
+        // If the name is less than 3 characters it is invalid
         test('Name too short', () => {
-            expect(adminQuizNameUpdate(secondUserID, secondQuizId, tooShortName)).toStrictEqual({
+            expect(adminQuizNameUpdate(secondUserID, secondQuizId, TOO_SHORT_NAME)).toStrictEqual({
                 error: 'INVALID_QUIZ_NAME',
                 message: expect.any(String)
             });
         });
 
+        // if the name is more than 30 characters it is invalid
         test('Name too long', () => {
-            expect(adminQuizNameUpdate(secondUserID, secondQuizId, overlyLongName)).toStrictEqual({
+            expect(adminQuizNameUpdate(secondUserID, secondQuizId, OVERLY_LONG_NAME)).toStrictEqual({
                 error: 'INVALID_QUIZ_NAME',
                 message: expect.any(String)
             });
-        })
-
+        });
     });
 })
