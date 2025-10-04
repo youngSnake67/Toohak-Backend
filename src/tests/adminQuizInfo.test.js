@@ -6,25 +6,25 @@ import { clear } from '../other.js';
 describe('adminQuizInfo', () => {
 
     // Reusable test data variables
-    const validEmail = 'test@gmail.com';
-    const validPassword = 'Password123#';
-    const validFirstName = 'Mahd';
-    const validLastName = 'Zahid';
+    const VALID_EMAIL            = 'test@gmail.com';
+    const VALID_PASSWORD         = 'Password123#';
+    const VALID_FIRST_NAME       = 'Mahd';
+    const VALID_LAST_NAME        = 'Zahid';
 
-    const validEmailUser1 = 'test1@gmail.com';
-    const validFirstNameUser1 = 'George';
-    const validLastNameUser1 = 'Jacob';
-    const validEmailUser2 = 'test2@gmail.com';
-    const validFirstNameUser2 = 'Hyder';
-    const validLastNameUser2 = 'Shah';
+    const VALID_EMAIL_USER1      = 'test1@gmail.com';
+    const VALID_FIRST_NAME_USER1 = 'George';
+    const VALID_LAST_NAME_USER1  = 'Jacob';
+    const VALID_EMAIL_USER2      = 'test2@gmail.com';
+    const VALID_FIRST_NAME_USER2 = 'Hyder';
+    const VALID_LAST_NAME_USER2  = 'Shah';
 
-    const quizName = 'Sample Quiz';
-    const quizDescription = 'This is a sample quiz description';
-    const quizName1 = 'Quiz 1';
-    const quizDescription1 = 'Sample quiz 1 description';
-    const quizName2 = 'Quiz 2';
-    const quizDescription2 = 'Sample quiz 2 description';
-    const quizDescriptionEmpty = '';
+    const QUIZ_NAME              = 'Sample Quiz';
+    const QUIZ_DESCRIPTION       = 'This is a sample quiz description';
+    const QUIZ_NAME1             = 'Quiz 1';
+    const QUIZ_DESCRIPTION1      = 'Sample quiz 1 description';
+    const QUIZ_NAME2             = 'Quiz 2';
+    const QUIZ_DESCRIPTION2      = 'Sample quiz 2 description';
+    const QUIZ_DESCRIPTION_EMPTY = '';
 
     // Reset the state of the application
     beforeEach(() => {
@@ -33,57 +33,57 @@ describe('adminQuizInfo', () => {
 
     // Successful cases
     test('Returns correct quiz info for a valid user and quiz', () => {
-        const user = adminAuthRegister(validEmail, validPassword, validFirstName, validLastName);
-        const quiz = adminQuizCreate(user.userId, quizName, quizDescription);
+        const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_FIRST_NAME, VALID_LAST_NAME);
+        const quiz = adminQuizCreate(user.userId, QUIZ_NAME, QUIZ_DESCRIPTION);
 
         const result = adminQuizInfo(user.userId, quiz.quizId);
 
         expect(result).toStrictEqual({
             quizId: quiz.quizId,
-            name: quizName,
+            name: QUIZ_NAME,
             timeCreated: expect.any(Number),
             timeLastEdited: expect.any(Number),
-            description: quizDescription
+            description: QUIZ_DESCRIPTION
         });
     });
 
     test('Returns correct quiz info even if description is empty', () => {
-        const user = adminAuthRegister(validEmail, validPassword, validFirstName, validLastName);
-        const quiz = adminQuizCreate(user.userId, quizName, quizDescriptionEmpty);
+        const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_FIRST_NAME, VALID_LAST_NAME);
+        const quiz = adminQuizCreate(user.userId, QUIZ_NAME, QUIZ_DESCRIPTION_EMPTY);
 
         const result = adminQuizInfo(user.userId, quiz.quizId);
 
         expect(result).toStrictEqual({
             quizId: quiz.quizId,
-            name: quizName,
+            name: QUIZ_NAME,
             timeCreated: expect.any(Number),
             timeLastEdited: expect.any(Number),
-            description: quizDescriptionEmpty
+            description: QUIZ_DESCRIPTION_EMPTY
         });
     });
 
     test('Multiple quizzes for same user can be retrieved correctly', () => {
-        const user = adminAuthRegister(validEmail, validPassword, validFirstName, validLastName);
-        const quiz1 = adminQuizCreate(user.userId, quizName1, quizDescription1);
-        const quiz2 = adminQuizCreate(user.userId, quizName2, quizDescription2);
+        const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_FIRST_NAME, VALID_LAST_NAME);
+        const quiz1 = adminQuizCreate(user.userId, QUIZ_NAME1, QUIZ_DESCRIPTION1);
+        const quiz2 = adminQuizCreate(user.userId, QUIZ_NAME2, QUIZ_DESCRIPTION2);
 
         const result1 = adminQuizInfo(user.userId, quiz1.quizId);
         const result2 = adminQuizInfo(user.userId, quiz2.quizId);
 
         expect(result1).toStrictEqual({
             quizId: quiz1.quizId,
-            name: quizName1,
+            name: QUIZ_NAME1,
             timeCreated: expect.any(Number),
             timeLastEdited: expect.any(Number),
-            description: quizDescription1
+            description: QUIZ_DESCRIPTION1
         });
 
         expect(result2).toStrictEqual({
             quizId: quiz2.quizId,
-            name: quizName2,
+            name: QUIZ_NAME2,
             timeCreated: expect.any(Number),
             timeLastEdited: expect.any(Number),
-            description: quizDescription2
+            description: QUIZ_DESCRIPTION2
         });
     });
 
@@ -98,7 +98,7 @@ describe('adminQuizInfo', () => {
     });
 
     test('Returns error if quizId is invalid/DNE', () => {
-        const user = adminAuthRegister(validEmail, validPassword, validFirstName, validLastName);
+        const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_FIRST_NAME, VALID_LAST_NAME);
 
         const result = adminQuizInfo(user.userId, 9999);
 
@@ -109,9 +109,9 @@ describe('adminQuizInfo', () => {
     });
 
     test('Returns error if quizId exists but is owned by another user', () => {
-        const user1 = adminAuthRegister(validEmailUser1, validPassword, validFirstNameUser1, validLastNameUser1);
-        const user2 = adminAuthRegister(validEmailUser2, validPassword, validFirstNameUser2, validLastNameUser2);
-        const quiz = adminQuizCreate(user1.userId, quizName, quizDescription);
+        const user1 = adminAuthRegister(VALID_EMAIL_USER1, VALID_PASSWORD, VALID_FIRST_NAME_USER1, VALID_LAST_NAME_USER1);
+        const user2 = adminAuthRegister(VALID_EMAIL_USER2, VALID_PASSWORD, VALID_FIRST_NAME_USER2, VALID_LAST_NAME_USER2);
+        const quiz = adminQuizCreate(user1.userId, QUIZ_NAME, QUIZ_DESCRIPTION);
 
         const result = adminQuizInfo(user2.userId, quiz.quizId);
 
