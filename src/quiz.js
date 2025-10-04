@@ -35,7 +35,7 @@ function adminQuizRemove(userId, quizId) {
   }
 
   // ensure quiz exists
-  const quiz = data.quizzes.find(curr_quiz => curr_quiz.quizId === quizId);
+  const quiz = data.quizzes.find(currQuiz => currQuiz.quizId === quizId);
   if (!quiz) {
     return {
       error: 'INVALID_QUIZ_ID', 
