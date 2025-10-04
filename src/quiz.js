@@ -46,12 +46,12 @@ function adminQuizNameUpdate(userId, quizId, name) {
       }
     };
 
-    // check that the new quiz name does not already exist
-    const existingName = data.quizzes.find(aQuiz => aQuiz.name === name);
+    // check that the new quiz name does not already exist in the user's quizzes
+    const existingName = data.quizzes.find(aQuiz => aQuiz.name === name && aQuiz.ownerId === userId);
     if (existingName) {
       return {
         error: 'DUPLICATE_QUIZ_NAME',
-        message: 'This name is already taken by another quiz'
+        message: 'This name is already taken by another quiz owned by the same user'
       }
     }
     
