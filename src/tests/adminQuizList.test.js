@@ -1,54 +1,62 @@
-import { adminQuizList, adminQuizRemove } from "../quiz.js"
+import { adminQuizList, adminQuizRemove, adminQuizCreate} from "../quiz.js"
 import { adminAuthRegister } from "../auth.js"
 import { clear } from "../other.js"
 
-const validEmail = 'funky.email@gmail.com';
-const emptyEmail = 'cool.email@gmail.com';
-const validPassword = '123';
-const validUserName = 'Yuva';
-const validUserLastName = 'N';
+const VALID_EMAIL = 'funky.email@gmail.com';
+const EMPTY_EMAIL = 'cool.email@gmail.com';
+const VALID_PASSWORD = 'averyvalidpassword3';
+const VALID_USER_NAME = 'Yuva';
+const VALID_USER_LAST_NAME = 'Nagia';
 
-const quizName = 'Yuva quiz';
-const quizName2 = 'Yuva quiz2';
-const validDescription = 'a very nice description';
-const nonExistentUserId = 1231231324;
+const QUIZ_NAME = 'Yuva quiz';
+const QUIZ_NAME2 = 'Yuva quiz2';
+const VALID_DESCRIPTION = 'a very nice description';
+const NON_EXISTENT_USER_ID = 1231231324;
 
 
 describe('Tests for adminQuizList', () => {
     let newUserId, newQuizId, secondQuizId, emptyUserId;
+
+    // define the data which will be reset for each test
     beforeEach(() => {
         clear();
         newUserId = adminAuthRegister(
-            validEmail, 
-            validPassword, 
-            validUserName, 
-            validUserLastName
+            VALID_EMAIL, 
+            VALID_PASSWORD, 
+            VALID_USER_NAME, 
+            VALID_USER_LAST_NAME
         ).userId;
         newQuizId = adminQuizCreate(
             newUserId, 
-            quizName,
-            validDescription
+            QUIZ_NAME,
+            VALID_DESCRIPTION
         ).quizId;
 
         secondQuizId = adminQuizCreate(
             newUserId, 
-            quizName2,
-            validDescription
+            QUIZ_NAME2,
+            VALID_DESCRIPTION
         ).quizId;
         emptyUserId = adminAuthRegister(
-            emptyEmail, 
-            validPassword, 
-            validUserName, 
-            validUserLastName
+            EMPTY_EMAIL, 
+            VALID_PASSWORD, 
+            VALID_USER_NAME, 
+            VALID_USER_LAST_NAME
         ).userId;
+
+        // newUserId has quizzes: newQuizId, secondQuizId
+        // emptyUserId has no quizzes.
     });
     
     describe('Success tests', () => {
-         
+        
+        // checks that the function returns an object with an empty list if there are no quizzes
         test('No quizzes currently', () => {
             expect(adminQuizList(emptyUserId)).toStrictEqual({quizzes: []});
         });
-        test('Yuva has 2 quizzes', () => {
+
+        // checks that that the quizzes are properly listed 
+        test('This user has 2 quizzes, so quiz list lists 2 quizzes in order', () => {
             expect(adminQuizList(newUserId)).toStrictEqual(
                 {   quizzes: 
                     [
@@ -66,7 +74,8 @@ describe('Tests for adminQuizList', () => {
             );
         });
 
-        test('1 quiz removed', () => {
+        // checks that the quizzes are properly listed after modification
+        test('second quiz removed', () => {
             adminQuizRemove(newUserId, secondQuizId);
             expect(adminQuizList(newUserId)).toStrictEqual(
                 {   quizzes: 
@@ -80,7 +89,8 @@ describe('Tests for adminQuizList', () => {
             );
         });
 
-        test('The objects are not modified after listing', () => {
+        // checks that calling adminQuizList doesn't modify the data
+        test('The objects are not modified after calling adminQuizList', () => {
             expect(adminQuizList(newUserId)).toStrictEqual(
                 {   quizzes: 
                     [
@@ -96,6 +106,7 @@ describe('Tests for adminQuizList', () => {
                     ]
                 }
             );
+            // check that the data hasn't changed
             expect(adminQuizList(newUserId)).toStrictEqual(
                 {   quizzes: 
                     [
@@ -115,8 +126,9 @@ describe('Tests for adminQuizList', () => {
     })
 
     describe('Failure tests', () => {
+        // check that an error is returned if the userId cannot be found
         test('Invalid user ID', () => {
-            expect(adminQuizList(nonExistentUserId)).toStrictEqual({
+            expect(adminQuizList(NON_EXISTENT_USER_ID)).toStrictEqual({
                 error: 'UNAUTHORISED', 
                 message: expect.any(String)
             });
