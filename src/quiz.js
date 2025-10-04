@@ -26,6 +26,7 @@ function adminQuizRemove(userId, quizId) {
   return {};
 }
 
+
 /** 
   * Given basic details about a new quiz, create one for the logged in user.
   *
@@ -36,10 +37,12 @@ function adminQuizRemove(userId, quizId) {
   * @returns {object} - Returns the quizId value of the newly created quiz
 */
 function adminQuizCreate(userId, name, description) {
-    return {
-        quizId: 2
-    };
+  return {
+      quizId: 2
+  };
 }
+
+
 
 /**
   * Returns a list of all the quizzes the current user owns.
@@ -112,3 +115,4 @@ function adminQuizDescriptionUpdate(userId, quizId, description) {
     return {};
 }
 
+export { adminQuizList };
