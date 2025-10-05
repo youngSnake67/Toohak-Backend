@@ -1,6 +1,5 @@
 
-import { adminAuthRegister } from "./auth.js";
-import { adminUserDetailsUpdate } from "./user.js";
+import { adminAuthRegister, adminUserDetailsUpdate, adminUserDetails } from "./auth.js";
 import { clear } from "./other.js";
 
 
@@ -40,24 +39,24 @@ describe("This tests the adminUserDetailsUpdate function",() => {
 
   describe("Success cases", () => {
     test("Successfully updates user details", () => {
-      const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
+     
+      const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD,VALID_NAME_FIRST,VALID_NAME_LAST);
 
       expect(user).toStrictEqual({ userId: expect.any(Number) });
 
-      const result = adminUserDetailsUpdate(
-        user.userId,
-        VALID_EMAIL2,
-        VALID_NAME_FIRST2,
-        VALID_NAME_LAST2
-      );
+      const result = adminUserDetailsUpdate(user.userId, VALID_EMAIL2,VALID_NAME_FIRST2, VALID_NAME_LAST2);
 
       expect(result).toStrictEqual({});
 
-      //check if it actually has been updated
-      const updatedUser = getData().users.find(u => u.userId === user.userId);
-      expect(updatedUser.email).toBe(VALID_EMAIL2);
-      expect(updatedUser.nameFirst).toBe(VALID_NAME_FIRST2);
-      expect(updatedUser.nameLast).toBe(VALID_NAME_LAST2);
+      const updatedDetails = adminUserDetails(user.userId);
+
+      expect(updatedDetails).toStrictEqual({
+        userId: user.userId,
+        email: VALID_EMAIL2,
+        nameFirst: VALID_NAME_FIRST2,
+        nameLast: VALID_NAME_LAST2,
+      });
+
     });
   });
 
