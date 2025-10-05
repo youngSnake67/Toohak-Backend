@@ -38,6 +38,7 @@ function adminQuizRemove(userId, quizId) {
 */
 function adminQuizCreate(userId, name, description) {
   // Fetch data for users and quizzes in dataStore
+  const data = getData();
   const userData = getData().users;
   const quizData = getData().quizzes;
 
@@ -86,10 +87,7 @@ function adminQuizCreate(userId, name, description) {
   // Main function logic for creating a new quiz
 
   // Calculate the quizIndex for the new unique quizId
-  let quizIndex = 1;
-  if (quizData.length !== 0) {
-    quizIndex = quizData.length + 1;
-  }
+  const quizIndex = data.quizIdCounter;
 
   // Get the current Unix timestamp in seconds
   const createdTimestamp = Math.floor(Date.now() / 1000);
@@ -104,8 +102,9 @@ function adminQuizCreate(userId, name, description) {
     timeLastEdited: createdTimestamp,
   };
 
-  // Update dataStore quizzes
+  // Update dataStore quizzes and quizIdTracker
   quizData.push(newQuiz);
+  data.quizIdCounter += 1;
 
   // Return the new quizId
   return {
