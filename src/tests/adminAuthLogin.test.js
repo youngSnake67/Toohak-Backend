@@ -1,6 +1,14 @@
 import {adminAuthRegister, adminAuthLogin} from "./auth.js"
 import {clear} from "./other.js"
 
+const VALID_EMAIL = "test@example.com";
+const VALID_PASSWORD = "Password123";
+const VALID_NAME_FIRST = "Cristiano";
+const VALID_NAME_LAST = "Ronaldo";
+
+//different emails but still Valid
+const RANDOM_EMAIL = "imadiff@example.com";
+const RANDOM_PASSWORD = "diffyPassword123";
 
 describe("This tests the adminAuthLogin function", () => {
 

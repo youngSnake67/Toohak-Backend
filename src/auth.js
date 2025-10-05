@@ -8,7 +8,7 @@ import { getData } from './dataStore.js';
   * 
   * @returns {object} - Returns the object containing the user's userId value
 */
-export function adminAuthLogin(email, password) {
+function adminAuthLogin(email, password) {
   
   const data = getData();
   const user = data.users.find(userName => userName.email === email);
