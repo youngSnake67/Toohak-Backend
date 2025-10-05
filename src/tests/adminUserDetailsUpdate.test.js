@@ -50,11 +50,12 @@ describe("This tests the adminUserDetailsUpdate function",() => {
 
       const updatedDetails = adminUserDetails(user.userId);
 
-      expect(updatedDetails).toStrictEqual({
+      expect(updatedDetails.user).toStrictEqual({
         userId: user.userId,
         email: VALID_EMAIL2,
-        nameFirst: VALID_NAME_FIRST2,
-        nameLast: VALID_NAME_LAST2,
+        name: `${VALID_NAME_FIRST2} ${VALID_NAME_LAST2}`,
+        numSuccessfulLogins: expect.any(Number),
+        numFailedPasswordsSinceLastLogin: expect.any(Number),
       });
 
     });
