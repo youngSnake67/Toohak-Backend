@@ -12,6 +12,7 @@ const NON_EXISTENT_USER_ID = 1231231324;
 
 const QUIZ_NAME = 'Yuva quiz';
 const QUIZ_NAME2 = 'Yuva quiz2';
+const QUIZ_NAME3 = 'Yuva quiz3';
 const VALID_DESCRIPTION = 'a very nice description';
 const NEW_NAME = 'A better name';
 const NON_EXISTENT_QUIZ_ID = 1234431342;
@@ -21,7 +22,7 @@ const INVALID_QUIZ_NAME = '#21 %31w';
 const INVALID_QUIZ_NAME2 = '543@!*';
 
 describe('Tests for adminQuizNameUpdate', () => {
-    let newUserId, newQuizId, secondQuizId, secondUserID;
+    let newUserId, newQuizId, secondQuizId, secondQuizId2, secondUserID;
 
     // define the data that the tests will use
     beforeEach(() => {
@@ -51,8 +52,15 @@ describe('Tests for adminQuizNameUpdate', () => {
             QUIZ_NAME2,
             VALID_DESCRIPTION
         ).quizId;
+
+        secondQuizId2 = adminQuizCreate(
+            secondUserID, 
+            QUIZ_NAME3,
+            VALID_DESCRIPTION
+        ).quizId;
+
         // newUserId has quizzes: newQuizId
-        // secondUserQuiz has quizzes: secondQuizId
+        // secondUserQuiz has quizzes: secondQuizId, secondQuizId2
     }); 
 
     describe('Success cases', () => {
@@ -97,6 +105,10 @@ describe('Tests for adminQuizNameUpdate', () => {
                 timeLastEdited: expect.any(Number),
                 description: VALID_DESCRIPTION
             });
+
+        });
+        test('No error when a quiz has the same name, owner and quizId', () => {
+            expect(adminQuizNameUpdate(secondUserID, secondQuizId, QUIZ_NAME2)).toStrictEqual({});
         });
     });
     
@@ -140,7 +152,7 @@ describe('Tests for adminQuizNameUpdate', () => {
 
         // test the case that a quiz which the user owns already has the name to be updated to
         test('Returns an error because the new name already exists in the quizzes of the owner', () => {
-            expect(adminQuizNameUpdate(secondUserID, secondQuizId, QUIZ_NAME2)).toStrictEqual({
+            expect(adminQuizNameUpdate(secondUserID, secondQuizId, QUIZ_NAME3)).toStrictEqual({
                 error: 'DUPLICATE_QUIZ_NAME',
                 message: expect.any(String)
             });

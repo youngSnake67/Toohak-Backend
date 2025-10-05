@@ -47,7 +47,12 @@ function adminQuizNameUpdate(userId, quizId, name) {
     };
 
     // check that the new quiz name does not already exist in the user's quizzes
-    const existingName = data.quizzes.find(aQuiz => aQuiz.name === name && aQuiz.ownerId === userId);
+    const existingName = data.quizzes.find(
+      aQuiz => aQuiz.name === name && 
+      aQuiz.ownerId === userId &&
+      aQuiz.quizId !== quizId
+    );
+
     if (existingName) {
       return {
         error: 'DUPLICATE_QUIZ_NAME',
@@ -132,7 +137,7 @@ function adminQuizList(userId) {
   * @returns {string} - description - The description of the quiz
 */
 
-export function adminQuizInfo(userId, quizId) {
+function adminQuizInfo(userId, quizId) {
     return {
         quizId: 1,
         name: 'My Quiz',
