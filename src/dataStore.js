@@ -24,8 +24,8 @@ const data = {
             ownerId: 1, // Links the quiz to the user with userId: 1
             name: 'COMP1531 Trivia',
             description: 'Quiz about software engineering principles.',
-            timeCreated: 1758686463292, // Using Date.now();
-            timeLastEdited: 1758686463293
+            timeCreated: 1758686463, // Using Date.now() / 1000 for seconds;
+            timeLastEdited: 1758686464
         }
     ]
 
