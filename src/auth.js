@@ -23,7 +23,7 @@ function adminAuthLogin(email, password) {
   //if above worked means the email address exists
 
   //Case where password is wrong
-  if (user.password != password) {
+  if (user.password !== password) {
     user.numFailedPasswordsSinceLastLogin++;
     return {
       error: "INVALID_CREDENTIALS",
