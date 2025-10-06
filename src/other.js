@@ -14,6 +14,7 @@ function clear() {
   //revert back to original data structure
   data.users = [];
   data.quizzes = [];
+  data.quizIdCounter = 0;
 
   return {};
 }
