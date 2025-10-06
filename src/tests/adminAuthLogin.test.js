@@ -1,5 +1,5 @@
-import {adminAuthRegister, adminAuthLogin} from "./auth.js"
-import {clear} from "./other.js"
+import {adminAuthRegister, adminAuthLogin} from "../auth.js"
+import {clear} from "../other.js"
 
 const VALID_EMAIL = "test@example.com";
 const VALID_PASSWORD = "Password123";
