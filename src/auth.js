@@ -1,7 +1,6 @@
 import { getData } from './dataStore.js';
 import validator from 'validator';
 
-
 /**
   * Given a user's registered email and password the function
   * returns userId value
@@ -145,6 +144,66 @@ function adminUserDetailsUpdate(userId, email, nameFirst, nameLast ) {
   * @returns {object} - Returns an empty object
 */
 function adminUserPasswordUpdate(userId, oldPassword, newPassword) {
+    // Fetch data from dataStore
+    const userData = getData().users;
+
+    // Find the given user and error handle UNAUTHORISED
+    const user = userData.find(user => user.userId === userId);
+    if (!user) {
+      return {
+        error: 'UNAUTHORISED',
+        message: 'userId is not a valid user'
+      };
+    }
+
+    // Error handle if oldPassword is invalid
+    if (user.password !== oldPassword) {
+      return {
+        error: 'INVALID_OLD_PASSWORD',
+        message: 'Old Password is not the correct old password.'
+      };
+    }
+
+    // Error handle if newPassword is the same as oldPassword
+    if (oldPassword === newPassword) {
+      return {
+        error: 'INVALID_NEW_PASSWORD',
+        message: 'Old Password and New Password match exactly.'
+      };
+    }
+
+    // Error handle newPassword has been used before by the user
+    if (user.passwordHistory.includes(newPassword)) {
+      return {
+        error: 'INVALID_NEW_PASSWORD',
+        message: 'New Password has already been used before by this user.'
+      };
+    }
+
+    // Error handle newPassword being less than 8 characters long
+    if (newPassword.length < 8) {
+      return {
+        error: 'INVALID_NEW_PASSWORD',
+        message: 'New Password is less than 8 characters'
+      };
+    }
+
+    // Error handle newPassword not containing at least one letter and one number
+    const hasLetter = /[a-zA-Z]/.test(newPassword);
+    const hasNumber = /\d/.test(newPassword);
+
+    if (!hasLetter || !hasNumber) {
+      return {
+        error: 'INVALID_NEW_PASSWORD',
+        message: 'New Password does not contain at least one number and at least one letter.'
+      };
+    }
+
+    // If there are no errors, proceed to main logic and update the user's password
+    // Add the new password to passwordHistory for future error handling
+    user.passwordHistory.push(oldPassword);
+    user.password = newPassword;
+
     return {};
 }
 
@@ -274,19 +333,7 @@ function adminUserDetails(userId) {
       error: 'UNAUTHORISED',
       message: 'userId is not a valid user'
     };
-  }  
-
-  // On success, return the user's details in the specified format
-  return {
-      user: {
-          userId: user.userId,
-          name: `${user.nameFirst} ${user.nameLast}`,
-          email: user.email,
-          numSuccessfulLogins: user.numSuccessfulLogins,
-          numFailedPasswordsSinceLastLogin: user.numFailedPasswordsSinceLastLogin
-      }
-  };
+  }
 }
-
 
 export { adminAuthLogin, adminUserDetailsUpdate, adminUserPasswordUpdate, adminAuthRegister, adminUserDetails };
