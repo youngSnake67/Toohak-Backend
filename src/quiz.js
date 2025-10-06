@@ -1,3 +1,4 @@
+import { getData } from './dataStore';
 
 import { getData } from './dataStore.js';
 
@@ -132,8 +133,78 @@ function adminQuizRemove(userId, quizId) {
   * @returns {object} - Returns the quizId value of the newly created quiz
 */
 function adminQuizCreate(userId, name, description) {
+  // Fetch data for users and quizzes in dataStore
+  const data = getData();
+  const userData = getData().users;
+  const quizData = getData().quizzes;
+
+  // Check if the user with the given userId exists
+  const user = userData.find(user => user.userId === userId);
+
+  // Error handling for UNAUTHORISED user
+  if (!user) {
+    return {
+      error: 'UNAUTHORISED',
+      message: 'userId is not a valid user.'
+    };
+  }
+
+  // Error handling for INVALID_QUIZ_NAME
+  if (name.length < 3 || name.length > 30) {
+    return {
+      error: 'INVALID_QUIZ_NAME',
+      message: 'Name is either less than 3 characters long or more than 30 characters long.'
+    };
+  }
+  else if (!/^[a-zA-Z0-9 ]+$/.test(name)) {
+    return {
+      error: 'INVALID_QUIZ_NAME',
+      message: 'Name contains invalid characters. Valid characters are alphanumeric and spaces.'
+    };
+  }
+
+  // Error handling DUPLICATE_QUIZ_NAME
+  const isDuplicate = quizData.some(quiz => quiz.ownerId === userId && quiz.name === name);
+  if (isDuplicate) {
+    return {
+      error: 'DUPLICATE_QUIZ_NAME',
+      message: 'Name is already used by the current logged in user for another quiz.'
+    };
+  }
+
+  // Error handling INVALID_DESCRIPTION
+  if (description.length > 100) {
+    return {
+      error: 'INVALID_DESCRIPTION',
+      message: 'Description is more than 100 characters in length (note: empty strings are OK).'
+    };
+  }
+
+  // Main function logic for creating a new quiz
+
+  // Calculate the quizIndex for the new unique quizId
+  const quizIndex = data.quizIdCounter;
+
+  // Get the current Unix timestamp in seconds
+  const createdTimestamp = Math.floor(Date.now() / 1000);
+
+  // Create new quiz object
+  const newQuiz = {
+    quizId: quizIndex,
+    ownerId: userId,
+    name: name,
+    description: description,
+    timeCreated: createdTimestamp,
+    timeLastEdited: createdTimestamp,
+  };
+
+  // Update dataStore quizzes and quizIdTracker
+  quizData.push(newQuiz);
+  data.quizIdCounter += 1;
+
+  // Return the new quizId
   return {
-      quizId: 2
+      quizId: quizIndex
   };
 }
 
