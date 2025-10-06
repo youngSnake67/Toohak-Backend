@@ -7,7 +7,7 @@ import {getData} from "./dataStore.js"
   * 
   * @returns {object} - returns empty object
 */
-export function clear() {
+function clear() {
   
   const data = getData();
 
