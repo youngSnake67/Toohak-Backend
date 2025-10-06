@@ -10,6 +10,7 @@ let data = {
             nameLast: 'Smith',
             email: 'hayden.smith@gmail.com',
             password: 'somePassword123', // Password will be hashed
+            passwordHistory: [password],
             numSuccessfulLogins: 1,
             numFailedPasswordsSinceLastLogin: 0
         }
