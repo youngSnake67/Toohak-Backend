@@ -86,6 +86,38 @@ function adminQuizNameUpdate(userId, quizId, name) {
 */
 
 function adminQuizRemove(userId, quizId) { 
+  let data = getData();
+
+  //check if the user exists
+  const user = data.users.find(currUser => currUser.userId === userId);
+  if (!user) {
+    return {
+      error: 'UNAUTHORISED', 
+      message: 'No user was found with that Id'
+    }
+  }
+
+  // ensure quiz exists
+  const quiz = data.quizzes.find(currQuiz => currQuiz.quizId === quizId);
+  if (!quiz) {
+    return {
+      error: 'INVALID_QUIZ_ID', 
+      message: 'Could not find that quiz'
+    }
+  };
+    
+  // check if the quiz belongs to the given user
+  if (quiz.ownerId !== userId) {
+    return {
+      error: 'INVALID_QUIZ_ID',
+      message: 'The quiz does not belong to this user'
+    }
+  };
+  
+  //find the quiz index and remove it from the array of quizzes in data
+  const quizIndex = data.quizzes.findIndex(quiz => quiz.quizId === quizId);
+  data.quizzes.splice(quizIndex, 1);
+
   return {};
 }
 
