@@ -82,7 +82,7 @@ describe('Tests for adminQuizNameUpdate', () => {
                 description: VALID_DESCRIPTION
             });
             // check that the timeLastEdited was updated
-            expect(quizInfo.timeLastEdited).toStrictEqual(BEFORE_UPDATE);
+            expect(quizInfo.timeLastEdited).toBeGreaterThanOrEqual(BEFORE_UPDATE);
         });
 
         // checks that multiple updates to the same quiz works as expected
