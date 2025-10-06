@@ -8,9 +8,36 @@ import { getData } from './dataStore.js';
   * @returns {object} - Returns the object containing the user's userId value
 */
 function adminAuthLogin(email, password) {
+  
+  const data = getData();
+  const user = data.users.find(userName => userName.email === email);
+
+  if (!user) {
     return {
-        userId: 1 
+      error: "INVALID_CREDENTIALS",
+      message: "Email address does not exist"
+    };
+  }
+
+  //if above worked means the email address exists
+
+  //Case where password is wrong
+  if (user.password !== password) {
+    user.numFailedPasswordsSinceLastLogin++;
+    return {
+      error: "INVALID_CREDENTIALS",
+      message: "Wrong password for provided email"
     }
+  }
+
+  user.numSuccessfulLogins++;
+  user.numFailedPasswordsSinceLastLogin = 0;
+
+
+  //otherwise return the correct userID sicne email and password matches
+  return {
+    userId: user.userId
+  };
 }
 /**
   * When given an admin user's updated userId, email, first and last name,
@@ -23,7 +50,7 @@ function adminAuthLogin(email, password) {
   * 
   * @returns {object} - returns empty object
 */
-export function adminUserDetailsUpdate(userId, email, nameFirst, nameLast ) {
+function adminUserDetailsUpdate(userId, email, nameFirst, nameLast ) {
 
   const data = getData();
 
