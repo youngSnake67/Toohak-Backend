@@ -1,6 +1,6 @@
 
-import { adminAuthRegister, adminUserDetailsUpdate, adminUserDetails } from "./auth.js";
-import { clear } from "./other.js";
+import { adminAuthRegister, adminUserDetailsUpdate, adminUserDetails } from "../auth.js";
+import { clear } from "../other.js";
 
 
 //VALID DATA
