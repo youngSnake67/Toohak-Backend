@@ -1,5 +1,4 @@
 import { getData } from './dataStore.js';
-
 /**
   * Given a user's registered email and password the function
   * returns userId value
@@ -52,6 +51,85 @@ function adminAuthLogin(email, password) {
   * @returns {object} - returns empty object
 */
 function adminUserDetailsUpdate(userId, email, nameFirst, nameLast ) {
+
+  const data = getData();
+
+  //find the user ID of the person
+  const user = data.users.find(user => user.userId === userId);
+  
+  //case where the userID doesnt no exist
+  if (!user) {
+    return {
+      error: "UNAUTHORISED",
+      message: "This UserId does not exist"
+    };
+  }
+  //If here it means that userID exists
+
+  //case where the email is not legit
+  if(!validator.isEmail(email)) {
+    return {
+      error: "INVALID_EMAIL",
+      message: "The email is not valid"
+    };
+  }
+
+  //case where the email is taken by someone else with exception its not us
+  const emailTaken = data.users.find(userEmail => userEmail.email === email && userEmail.userId !== userId);
+  if (emailTaken) {
+    return {
+      error: "INVALID_EMAIL",
+      message: "Email is already used by another user"
+    };
+  }
+
+
+  // First Name Validation
+  if (nameFirst.length < 2 || nameFirst.length > 20) {
+    return { error: "INVALID_FIRST_NAME", message: 'First name is invalid length' };
+  }
+
+  //NameFirst contains characters other than lowercase 
+  // letters, uppercase letters, spaces, hyphens, or apostrophes
+  for (let letter of nameFirst) {
+      if (
+          !(letter >= 'a' && letter <= 'z') &&
+          !(letter >= 'A' && letter <= 'Z') &&
+          letter !== ' ' &&
+          letter !== '-' &&
+          letter !== '\''
+      ) {
+          return {error: 'INVALID_FIRST_NAME', message: 'First name contains invalid character' };
+          
+      }
+  }
+
+  // Last Name Validation
+  if (nameLast.length < 2 || nameLast.length > 20) {
+    return { error: "INVALID_LAST_NAME", message: 'Last name is invalid length' };
+  }
+
+  //nameLast contains characters other than lowercase 
+  // letters, uppercase letters, spaces, hyphens, or apostrophes
+  for (let letter of nameLast) {
+      if (
+          !(letter >= 'a' && letter <= 'z') &&
+          !(letter >= 'A' && letter <= 'Z') &&
+          letter !== ' ' &&
+          letter !== '-' &&
+          letter !== '\''
+      ) {
+          return {error: 'INVALID_LAST_NAME', message: 'Last name contains invalid character' };
+          
+      }
+  }
+
+  //all correct so now update details
+
+  user.email = email;
+  user.nameFirst = nameFirst;
+  user.nameLast = nameLast;
+
   return {};
 }
 /**
