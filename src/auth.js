@@ -333,7 +333,18 @@ function adminUserDetails(userId) {
       error: 'UNAUTHORISED',
       message: 'userId is not a valid user'
     };
-  }
+  }  
+
+  // On success, return the user's details in the specified format
+  return {
+      user: {
+          userId: user.userId,
+          name: `${user.nameFirst} ${user.nameLast}`,
+          email: user.email,
+          numSuccessfulLogins: user.numSuccessfulLogins,
+          numFailedPasswordsSinceLastLogin: user.numFailedPasswordsSinceLastLogin
+      }
+  };
 }
 
 export { adminAuthLogin, adminUserDetailsUpdate, adminUserPasswordUpdate, adminAuthRegister, adminUserDetails };
