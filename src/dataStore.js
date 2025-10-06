@@ -2,7 +2,7 @@
 const data = {
   users: [],
   quizzes: [],
-  lastQuizId: 0
+  quizIdCounter: 0
   /* Follows this structure
     users: [
         {
@@ -29,7 +29,7 @@ const data = {
             timeLastEdited: 1758686464
         }
     ],
-    lastQuizId: 0 // Counter to get the latest quizId to create a new quiz
+    quizIdCounter: 0 // Counter to get the latest quizId to create a new quiz
 
   */
 };
