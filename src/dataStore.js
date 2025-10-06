@@ -1,7 +1,8 @@
 // YOU MAY MODIFY THIS OBJECT BELOW
 const data = {
   users: [],
-  quizzes: []
+  quizzes: [],
+  quizIdCounter: 0
   /* Follows this structure
     users: [
         {
@@ -9,7 +10,11 @@ const data = {
             nameFirst: 'Hayden',
             nameLast: 'Smith',
             email: 'hayden.smith@gmail.com',
-            password: 'somePassword123', // Password will be hashed
+            password: 'currentPassword123', // Active password will be hashed,
+            passwordHistory: [ // An array of previously used passwords
+                'somePassword123',
+                'anotherOldPassword456'
+            ],
             numSuccessfulLogins: 1,
             numFailedPasswordsSinceLastLogin: 0
         }
@@ -20,10 +25,11 @@ const data = {
             ownerId: 1, // Links the quiz to the user with userId: 1
             name: 'COMP1531 Trivia',
             description: 'Quiz about software engineering principles.',
-            timeCreated: 1758686463292, // Using Date.now();
-            timeLastEdited: 1758686463293
+            timeCreated: 1758686463, // Using Date.now() / 1000 for seconds;
+            timeLastEdited: 1758686464
         }
-    ]
+    ],
+    quizIdCounter: 0 // Counter to get the latest quizId to create a new quiz
 
   */
 };

@@ -1,5 +1,5 @@
-import {adminAuthRegister, adminAuthLogin} from "./auth.js"
-import {clear} from "./other.js"
+import {adminAuthRegister, adminAuthLogin} from "../auth.js"
+import {clear} from "../other.js"
 
 const VALID_EMAIL = "test@example.com";
 const VALID_PASSWORD = "Password123";
@@ -12,11 +12,13 @@ const RANDOM_PASSWORD = "diffyPassword123";
 
 describe("This tests the adminAuthLogin function", () => {
 
+    let user;
+
     beforeEach(() => {
       clear();
       
       //create random user
-      const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
+      user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
     });
 
     describe("Success cases", () => {
