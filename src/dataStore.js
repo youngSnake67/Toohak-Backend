@@ -1,6 +1,7 @@
 // YOU MAY MODIFY THIS OBJECT BELOW
 const data = {
-
+  users: [],
+  quizzes: []
   /* Follows this structure
     users: [
         {
