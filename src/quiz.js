@@ -121,6 +121,7 @@ function adminQuizRemove(userId, quizId) {
   return {};
 }
 
+
 /** 
   * Given basic details about a new quiz, create one for the logged in user.
   *
@@ -131,9 +132,9 @@ function adminQuizRemove(userId, quizId) {
   * @returns {object} - Returns the quizId value of the newly created quiz
 */
 function adminQuizCreate(userId, name, description) {
-    return {
-        quizId: 2
-    };
+  return {
+      quizId: 2
+  };
 }
 
 
@@ -146,14 +147,29 @@ function adminQuizCreate(userId, name, description) {
 */
 
 function adminQuizList(userId) {
-    return {
-        quizzes: [
-            {
-                quizId: 1,
-                name: 'My Quiz',
-            }
-        ]
-    };
+  const data = getData();
+    
+  // checks if the user exists
+  const user = data.users.find(currUser => currUser.userId === userId);
+  if (!user) {
+      return {
+      error: 'UNAUTHORISED', 
+      message: 'No user was found with that Id'
+    }
+  }
+    
+  // adds each quiz that the owner owns to the quiz list
+  let quizList = {quizzes: []};
+  for (const quiz of data.quizzes) {
+    if (quiz.ownerId === userId) {
+      quizList.quizzes.push({
+        quizId: quiz.quizId,
+        name: quiz.name
+      });
+    }
+  }
+    
+  return quizList;
 }
 
 /** 
@@ -260,4 +276,4 @@ function adminQuizDescriptionUpdate(userId, quizId, description) {
   return {};
 }
 
-export { adminQuizNameUpdate, adminQuizRemove, adminQuizCreate, adminQuizList, adminQuizInfo, adminQuizDescriptionUpdate }
+export { adminQuizNameUpdate, adminQuizRemove, adminQuizCreate, adminQuizList, adminQuizInfo, adminQuizDescriptionUpdate };
