@@ -1,7 +1,5 @@
 import { getData } from './dataStore';
 
-import { getData } from './dataStore.js';
-
 /**
   * Updates the name of the quiz with the given quizId
   *
