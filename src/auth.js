@@ -23,7 +23,7 @@ function adminAuthLogin(email, password) {
   * 
   * @returns {object} - returns empty object
 */
-export function adminUserDetailsUpdate(userId, email, nameFirst, nameLast ) {
+function adminUserDetailsUpdate(userId, email, nameFirst, nameLast ) {
 
   const data = getData();
 
