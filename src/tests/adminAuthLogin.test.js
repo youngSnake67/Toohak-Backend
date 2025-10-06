@@ -12,11 +12,13 @@ const RANDOM_PASSWORD = "diffyPassword123";
 
 describe("This tests the adminAuthLogin function", () => {
 
+    let user;
+
     beforeEach(() => {
       clear();
       
       //create random user
-      const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
+      user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
     });
 
     describe("Success cases", () => {
