@@ -259,21 +259,10 @@ function adminAuthRegister(email, password, nameFirst, nameLast) {
     };
   }
 
-  // Boolean expressions for whether the given password contains a letter or number
-  // Used for error handling below
-  let hasLetter = false;
-  let hasNumber = false;
-
-  for (let char of password) {
-    if (char >= '0' && char <= '9') {
-      hasNumber = true;
-    }
-    if ((char >= 'a' && char <= 'z') || (char >= 'A' && char <= 'Z')) {
-      hasLetter = true;
-    }
-  }
-
   // Error handling for a invalid password due to a missing letter or number
+  let hasLetter = /[a-zA-Z]/.test(password);
+  let hasNumber = /\d/.test(password);
+
   if (!hasLetter || !hasNumber) {
     return { 
       error: 'INVALID_PASSWORD', 
