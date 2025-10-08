@@ -2,138 +2,151 @@ import { getData } from './dataStore.js';
 import validator from 'validator';
 
 /**
-  * Given a user's registered email and password the function
-  * returns userId value
+  * Given a registered user's email and password, return their userId value.
+  * 
   * @param {string} email - A string containing the user's email
   * @param {string} password - A string containing the user's password
   * 
   * @returns {object} - Returns the object containing the user's userId value
 */
 function adminAuthLogin(email, password) {
-  
+  // Fetch data from dataStore.js
   const data = getData();
-  const user = data.users.find(userName => userName.email === email);
 
+  // Find the relevant user in dataStore using the email and error handling
+  const user = data.users.find(userName => userName.email === email);
   if (!user) {
     return {
-      error: "INVALID_CREDENTIALS",
-      message: "Email address does not exist"
+      error: 'INVALID_CREDENTIALS',
+      message: 'Email address does not exist'
     };
   }
 
-  //if above worked means the email address exists
-
-  //Case where password is wrong
+  // Error handling for incorrect given password when attempting to login
+  // Increment numFailedPasswordsSinceLastLogin in dataStore as required
   if (user.password !== password) {
     user.numFailedPasswordsSinceLastLogin++;
     return {
-      error: "INVALID_CREDENTIALS",
-      message: "Wrong password for provided email"
+      error: 'INVALID_CREDENTIALS',
+      message: 'Wrong password for provided email'
     }
   }
 
+  // Main successful login logic
   user.numSuccessfulLogins++;
   user.numFailedPasswordsSinceLastLogin = 0;
 
-
-  //otherwise return the correct userID sicne email and password matches
   return {
     userId: user.userId
   };
 }
+
 /**
-  * When given an admin user's updated userId, email, first and last name,
-  * this function updates the properties of admin user
+  * Given an admin user's userId and a set of properties, update the properties of this logged in admin user.
   *
-  * @param {integer} userId - The admin user's user ID
+  * @param {number} userId - The admin user's user ID
   * @param {string} email - The admin user's email 
   * @param {string} nameFirst - The admin user's first name
   * @param {string} nameLast - The admin user's last name
   * 
-  * @returns {object} - returns empty object
+  * @returns {object} - returns empty object on success
 */
 function adminUserDetailsUpdate(userId, email, nameFirst, nameLast ) {
-
+  // Fetch data from dataStore.js
   const data = getData();
 
-  //find the user ID of the person
+  // Find the relevant user in dataStore using the userId and error handling
   const user = data.users.find(user => user.userId === userId);
-  
-  //case where the userID doesnt no exist
   if (!user) {
     return {
-      error: "UNAUTHORISED",
-      message: "This UserId does not exist"
+      error: 'UNAUTHORISED',
+      message: 'This UserId does not exist'
     };
   }
-  //If here it means that userID exists
 
-  //case where the email is not legit
+  // Error handling for a invalid given email
   if(!validator.isEmail(email)) {
     return {
-      error: "INVALID_EMAIL",
-      message: "The email is not valid"
+      error: 'INVALID_EMAIL',
+      message: 'The email is not valid'
     };
   }
 
-  //case where the email is taken by someone else with exception its not us
+  // Error handling an email update to an email that already exists
   const emailTaken = data.users.find(userEmail => userEmail.email === email && userEmail.userId !== userId);
   if (emailTaken) {
     return {
-      error: "INVALID_EMAIL",
-      message: "Email is already used by another user"
+      error: 'INVALID_EMAIL',
+      message: 'Email is already used by another user'
     };
   }
 
-
-  // First Name Validation
+  // Error handling for invalid firstname character lengths
   if (nameFirst.length < 2 || nameFirst.length > 20) {
-    return { error: "INVALID_FIRST_NAME", message: 'First name is invalid length' };
+    return { 
+      error: 'INVALID_FIRST_NAME', 
+      message: 'First name has invalid length'
+    };
   }
 
-  //NameFirst contains characters other than lowercase 
-  // letters, uppercase letters, spaces, hyphens, or apostrophes
+  // Error handling for invalid firstname due to an invalid character.
+  // VALID characters include:
+  // - Characters in the alphabet
+  // - Spaces
+  // - Hyphens
+  // - Apostrophes
   for (let letter of nameFirst) {
-      if (
-          !(letter >= 'a' && letter <= 'z') &&
-          !(letter >= 'A' && letter <= 'Z') &&
-          letter !== ' ' &&
-          letter !== '-' &&
-          letter !== '\''
-      ) {
-          return {error: 'INVALID_FIRST_NAME', message: 'First name contains invalid character' };
-          
-      }
+    if (
+      !(letter >= 'a' && letter <= 'z')
+      && !(letter >= 'A' && letter <= 'Z')
+      && letter !== ' '
+      && letter !== '-'
+      && letter !== '\''
+    ) {
+      return {
+        error: 'INVALID_FIRST_NAME', 
+        message: 'First name contains invalid character' 
+      };
+    }
   }
 
-  // Last Name Validation
+  // Error handling for invalid lastname character lengths
   if (nameLast.length < 2 || nameLast.length > 20) {
-    return { error: "INVALID_LAST_NAME", message: 'Last name is invalid length' };
+    return { 
+      error: 'INVALID_LAST_NAME', 
+      message: 'Last name has invalid length' 
+    };
   }
 
-  //nameLast contains characters other than lowercase 
-  // letters, uppercase letters, spaces, hyphens, or apostrophes
+  // Error handling for invalid lastname due to an invalid character.
+  // VALID characters include:
+  // - Characters in the alphabet
+  // - Spaces
+  // - Hyphens
+  // - Apostrophes
   for (let letter of nameLast) {
-      if (
-          !(letter >= 'a' && letter <= 'z') &&
-          !(letter >= 'A' && letter <= 'Z') &&
-          letter !== ' ' &&
-          letter !== '-' &&
-          letter !== '\''
-      ) {
-          return {error: 'INVALID_LAST_NAME', message: 'Last name contains invalid character' };
-          
-      }
+    if (
+      !(letter >= 'a' && letter <= 'z')
+      && !(letter >= 'A' && letter <= 'Z')
+      && letter !== ' '
+      && letter !== '-'
+      && letter !== '\''
+    ) {
+      return {
+        error: 'INVALID_LAST_NAME', 
+        message: 'Last name contains invalid character' 
+      };
+    }
   }
 
-  //all correct so now update details
-
+  // Main logic for updating user details
   user.email = email;
   user.nameFirst = nameFirst;
   user.nameLast = nameLast;
 
   return {};
 }
+
 /**
   * Given details relating to a password change, update the password of a logged in user.
   *
@@ -219,91 +232,132 @@ function adminUserPasswordUpdate(userId, oldPassword, newPassword) {
 */
 
 function adminAuthRegister(email, password, nameFirst, nameLast) {
-    const data = getData();
+  // Fetch data from dataStore
+  const data = getData();
 
-    // Email Validation
-    if (!validator.isEmail(email)) {
-        return { error: 'INVALID_EMAIL', message: 'Email format is invalid' }
+  // Error handling for a invalid email
+  if (!validator.isEmail(email)) {
+    return { 
+      error: 'INVALID_EMAIL', 
+      message: 'Email format is invalid' 
     }
+  }
 
-    if (data.users.find(user => user.email === email)) {
-        return { error: 'INVALID_EMAIL', message: 'Email is already registered' }
+  // Error handling an email registration to an email that already exists
+  if (data.users.find(user => user.email === email)) {
+    return { 
+      error: 'INVALID_EMAIL', 
+      message: 'Email is already registered' 
     }
+  }
 
-    // Password Validation
-    if (password.length < 8) {
-        return { error: 'INVALID_PASSWORD', message: 'Password must be at least 8 characters long' };
-    }
-
-    let hasLetter = false;
-    let hasNumber = false;
-    for (let char of password) {
-        if (char >= '0' && char <= '9') {
-            hasNumber = true;
-        }
-        if ((char >= 'a' && char <= 'z') || (char >= 'A' && char <= 'Z')) {
-            hasLetter = true;
-        }
-    }
-    if (!hasLetter || !hasNumber) {
-        return { error: 'INVALID_PASSWORD', message: 'Password must contain at least one letter and one number' };
-    }
-
-    // First Name Validation
-    if (nameFirst.length < 2 || nameFirst.length > 20) {
-        return { error: 'INVALID_FIRST_NAME', message: 'First name has invalid length' };
-    }
-
-    for (let char of nameFirst) {
-        if (
-            !(char >= 'a' && char <= 'z') &&
-            !(char >= 'A' && char <= 'Z') &&
-            char !== ' ' &&
-            char !== '-' &&
-            char !== '\''
-        ) {
-            return { error: 'INVALID_FIRST_NAME', message: 'First name contains invalid character' };
-            
-        }
-    }
-
-     // Last Name Validation
-    if (nameLast.length < 2 || nameLast.length > 20) {
-        return { error: 'INVALID_LAST_NAME', message: 'Last name has invalid length' };
-    }
-
-    for (let char of nameLast) {
-        if (
-            !(char >= 'a' && char <= 'z') &&
-            !(char >= 'A' && char <= 'Z') &&
-            char !== ' ' &&
-            char !== '-' &&
-            char !== '\''
-        ) {
-            return { error: 'INVALID_LAST_NAME', message: 'Last name contains invalid character' };
-            
-        }
-    }
-
-    // Create new user
-    const newUser = {
-        userId: data.users.length + 1,
-        email,
-        password,
-        nameFirst,
-        nameLast,
-        passwordHistory: [],
-        numSuccessfulLogins: 1,
-        numFailedPasswordsSinceLastLogin: 0, 
+  // Error handling for a invalid password length
+  if (password.length < 8) {
+    return { 
+      error: 'INVALID_PASSWORD', 
+      message: 'Password must be at least 8 characters long' 
     };
+  }
 
-    // Add new user to users array
-    data.users.push(newUser)
+  // Boolean expressions for whether the given password contains a letter or number
+  // Used for error handling below
+  let hasLetter = false;
+  let hasNumber = false;
 
-    // Return userId
-    return {
-        userId: newUser.userId
+  for (let char of password) {
+    if (char >= '0' && char <= '9') {
+      hasNumber = true;
+    }
+    if ((char >= 'a' && char <= 'z') || (char >= 'A' && char <= 'Z')) {
+      hasLetter = true;
+    }
+  }
+
+  // Error handling for a invalid password due to a missing letter or number
+  if (!hasLetter || !hasNumber) {
+    return { 
+      error: 'INVALID_PASSWORD', 
+      message: 'Password must contain at least one letter and one number' 
     };
+  }
+
+  // Error handling for invalid firstname character lengths
+  if (nameFirst.length < 2 || nameFirst.length > 20) {
+    return { 
+      error: 'INVALID_FIRST_NAME', 
+      message: 'First name has invalid length' 
+    };
+  }
+
+  // Error handling for invalid firstname due to an invalid character.
+  // VALID characters include:
+  // - Characters in the alphabet
+  // - Spaces
+  // - Hyphens
+  // - Apostrophes
+  for (let letter of nameFirst) {
+    if (
+      !(letter >= 'a' && letter <= 'z')
+      && !(letter >= 'A' && letter <= 'Z')
+      && letter !== ' '
+      && letter !== '-'
+      && letter !== '\''
+    ) {
+      return {
+        error: 'INVALID_FIRST_NAME', 
+        message: 'First name contains invalid character' 
+      };
+    }
+  }
+
+  // Error handling for invalid lastname character lengths
+  if (nameLast.length < 2 || nameLast.length > 20) {
+    return { 
+      error: 'INVALID_LAST_NAME', 
+      message: 'Last name has invalid length' 
+    };
+  }
+
+  // Error handling for invalid lastname due to an invalid character.
+  // VALID characters include:
+  // - Characters in the alphabet
+  // - Spaces
+  // - Hyphens
+  // - Apostrophes
+  for (let letter of nameLast) {
+    if (
+      !(letter >= 'a' && letter <= 'z')
+      && !(letter >= 'A' && letter <= 'Z')
+      && letter !== ' '
+      && letter !== '-'
+      && letter !== '\''
+    ) {
+      return {
+        error: 'INVALID_LAST_NAME', 
+        message: 'Last name contains invalid character' 
+      };
+    }
+  }
+
+  // Create new user main logic
+  const newUser = {
+    userId: data.users.length + 1,
+    email,
+    password,
+    nameFirst,
+    nameLast,
+    passwordHistory: [],
+    numSuccessfulLogins: 1,
+    numFailedPasswordsSinceLastLogin: 0, 
+  };
+
+  // Add new user to users array
+  data.users.push(newUser)
+
+  // Return userId
+  return {
+    userId: newUser.userId
+  };
 }
 
 /**
@@ -337,13 +391,13 @@ function adminUserDetails(userId) {
 
   // On success, return the user's details in the specified format
   return {
-      user: {
-          userId: user.userId,
-          name: `${user.nameFirst} ${user.nameLast}`,
-          email: user.email,
-          numSuccessfulLogins: user.numSuccessfulLogins,
-          numFailedPasswordsSinceLastLogin: user.numFailedPasswordsSinceLastLogin
-      }
+    user: {
+      userId: user.userId,
+      name: `${user.nameFirst} ${user.nameLast}`,
+      email: user.email,
+      numSuccessfulLogins: user.numSuccessfulLogins,
+      numFailedPasswordsSinceLastLogin: user.numFailedPasswordsSinceLastLogin
+    }
   };
 }
 
