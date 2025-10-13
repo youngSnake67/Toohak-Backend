@@ -17,73 +17,73 @@ function adminQuizNameUpdate(userId, quizId, name) {
   const user = data.users.find(currUser => currUser.userId === userId);
   if (!user) {
     return {
-      error: 'UNAUTHORISED', 
+      error: 'UNAUTHORISED',
       message: 'No user was found with that Id'
-    }
+    };
   }
 
   // Check if the quiz name has any special characters
-  let hasInvalidChar = /[^a-zA-Z0-9 ]/.test(name);
+  const hasInvalidChar = /[^a-zA-Z0-9 ]/.test(name);
   if (hasInvalidChar) {
     return {
       error: 'INVALID_QUIZ_NAME',
       message: 'Only use alphanumeric characters and space in the name'
-    }
+    };
   }
 
   // Ensure quiz exists
   const quiz = data.quizzes.find(currQuiz => currQuiz.quizId === quizId);
   if (!quiz) {
     return {
-      error: 'INVALID_QUIZ_ID', 
+      error: 'INVALID_QUIZ_ID',
       message: 'Could not find that quiz'
-    }
+    };
   };
-    
+
   // Check if the quiz belongs to the given user
   if (quiz.ownerId !== userId) {
     return {
       error: 'INVALID_QUIZ_ID',
       message: 'The quiz does not belong to this user'
-    }
+    };
   };
 
   // Check that the new quiz name does not already exist in the user's quizzes
   const existingName = data.quizzes.find(
-    aQuiz => aQuiz.name === name && 
-    aQuiz.ownerId === userId &&
-    aQuiz.quizId !== quizId
+    aQuiz => aQuiz.name === name
+      && aQuiz.ownerId === userId
+      && aQuiz.quizId !== quizId
   );
 
   if (existingName) {
     return {
       error: 'DUPLICATE_QUIZ_NAME',
       message: 'This name is already taken by another quiz owned by the same user'
-    }
+    };
   }
-    
+
   // Check that the new quiz name is the correct length
   if (name.length < 3 || name.length > 30) {
     return {
       error: 'INVALID_QUIZ_NAME',
       message: 'The new quiz name must be between 3 to 30 characters long inclusive'
-    }
+    };
   }
 
   // Update quiz name and time of last edit.
   quiz.name = name;
-  quiz.timeLastEdited = Math.floor(Date.now()/1000);
+  quiz.timeLastEdited = Math.floor(Date.now() / 1000);
 
   return {};
 }
 
-/** 
+/**
  * Deletes a quiz permanently for a given user.
  *
  * @param {number} userId - The user indentifier.
  * @param {number} quizId - The quiz indentifier.
  *
- * @returns {object} - Returns an empty object if successful, otherwise an error object. 
+ * @returns {object} - Returns an empty object if successful, otherwise an error object.
  */
 function adminQuizRemove(userId, quizId) {
   // Fetch data from dataStore.js
@@ -93,28 +93,28 @@ function adminQuizRemove(userId, quizId) {
   const user = data.users.find(currUser => currUser.userId === userId);
   if (!user) {
     return {
-      error: 'UNAUTHORISED', 
+      error: 'UNAUTHORISED',
       message: 'No user was found with that Id'
-    }
+    };
   }
 
   // Ensure quiz exists
   const quiz = data.quizzes.find(currQuiz => currQuiz.quizId === quizId);
   if (!quiz) {
     return {
-      error: 'INVALID_QUIZ_ID', 
+      error: 'INVALID_QUIZ_ID',
       message: 'Could not find that quiz'
-    }
+    };
   };
-    
+
   // Check if the quiz belongs to the given user
   if (quiz.ownerId !== userId) {
     return {
       error: 'INVALID_QUIZ_ID',
       message: 'The quiz does not belong to this user'
-    }
+    };
   };
-  
+
   // Find the quiz index and remove it from the array of quizzes in data
   const quizIndex = data.quizzes.findIndex(quiz => quiz.quizId === quizId);
   data.quizzes.splice(quizIndex, 1);
@@ -122,7 +122,7 @@ function adminQuizRemove(userId, quizId) {
   return {};
 }
 
-/** 
+/**
  * Given basic details about a new quiz, create one for the logged in user.
  *
  * @param {number} userId - The unique identifier of the logged in user.
@@ -154,8 +154,7 @@ function adminQuizCreate(userId, name, description) {
       error: 'INVALID_QUIZ_NAME',
       message: 'Name is either less than 3 characters long or more than 30 characters long.'
     };
-  }
-  else if (!/^[a-zA-Z0-9 ]+$/.test(name)) {
+  } else if (!/^[a-zA-Z0-9 ]+$/.test(name)) {
     return {
       error: 'INVALID_QUIZ_NAME',
       message: 'Name contains invalid characters. Valid characters are alphanumeric and spaces.'
@@ -201,7 +200,7 @@ function adminQuizCreate(userId, name, description) {
 
   // Return the new quizId
   return {
-      quizId: quizIndex
+    quizId: quizIndex
   };
 }
 
@@ -215,18 +214,18 @@ function adminQuizCreate(userId, name, description) {
 function adminQuizList(userId) {
   // Fetch data from dataStore.js
   const data = getData();
-    
+
   // Checks if the user exists
   const user = data.users.find(currUser => currUser.userId === userId);
   if (!user) {
-      return {
-      error: 'UNAUTHORISED', 
+    return {
+      error: 'UNAUTHORISED',
       message: 'No user was found with that Id'
-    }
+    };
   }
-    
+
   // Adds each quiz that the owner owns to the quiz list
-  let quizList = {quizzes: []};
+  const quizList = { quizzes: [] };
   for (const quiz of data.quizzes) {
     if (quiz.ownerId === userId) {
       quizList.quizzes.push({
@@ -235,11 +234,11 @@ function adminQuizList(userId) {
       });
     }
   }
-    
+
   return quizList;
 }
 
-/** 
+/**
  * Retrieves all relevant information about a quiz for a given user.
  *
  * @param {number} userId - The unique ID of the user requesting the quiz info.
@@ -257,7 +256,7 @@ function adminQuizInfo(userId, quizId) {
   const data = getData();
 
   // Check userId is a valid user
-  const user = data.users.find(u => u.userId === userId)
+  const user = data.users.find(u => u.userId === userId);
   if (!user) {
     return {
       error: 'UNAUTHORISED',
@@ -266,7 +265,7 @@ function adminQuizInfo(userId, quizId) {
   }
 
   // Check quizId refers to a valid quiz
-  const quiz = data.quizzes.find(q => q.quizId === quizId) 
+  const quiz = data.quizzes.find(q => q.quizId === quizId);
   if (!quiz) {
     return {
       error: 'INVALID_QUIZ_ID',

@@ -1,7 +1,6 @@
 import { adminUserDetails, adminAuthRegister, adminAuthLogin } from '../auth.js';
 import { clear } from '../other.js';
 
-
 // Test data variables
 const USER_ONE = {
   email: 'john.doe@email.com',
@@ -25,15 +24,12 @@ const INCORRECT_PASSWORD1 = 'iMaPassword2';
 const INCORRECT_PASSWORD2 = 'a';
 const GENERIC_WRONG_PASSWORD = 'wrongPassword';
 
-
 // Test cases for adminUserDetails function
 describe('adminUserDetails', () => {
-
   // Reset the state of the application
   beforeEach(() => {
     clear();
   });
-
 
   // Success Case Tests
   describe('Success Case Tests', () => {
@@ -96,7 +92,6 @@ describe('adminUserDetails', () => {
         USER_ONE.nameFirst,
         USER_ONE.nameLast
       );
-
 
       // Fetch user details
       let details = adminUserDetails(registrationResult.userId);

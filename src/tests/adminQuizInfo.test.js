@@ -1,6 +1,5 @@
 import { adminAuthRegister } from '../auth.js';
-import { adminQuizCreate } from '../quiz.js';
-import { adminQuizInfo } from '../quiz.js';
+import { adminQuizCreate, adminQuizInfo } from '../quiz.js';
 import { clear } from '../other.js';
 
 // Reusable test data variables
@@ -30,7 +29,6 @@ const QUIZ_DESCRIPTION_EMPTY = '';
 
 // Test suite for the adminQuizInfo function
 describe('adminQuizInfo', () => {
-
   // Reset the state of the application before each test
   beforeEach(() => {
     clear();

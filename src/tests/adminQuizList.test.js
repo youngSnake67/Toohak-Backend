@@ -1,6 +1,6 @@
-import { adminQuizList, adminQuizRemove, adminQuizCreate } from "../quiz.js"
-import { adminAuthRegister } from "../auth.js"
-import { clear } from "../other.js"
+import { adminQuizList, adminQuizRemove, adminQuizCreate } from '../quiz.js';
+import { adminAuthRegister } from '../auth.js';
+import { clear } from '../other.js';
 
 // Reusable Test Data
 
@@ -61,14 +61,13 @@ describe('Tests for adminQuizList', () => {
 
   // Grouping for successful list retrieval scenarios
   describe('Success tests', () => {
-
     // Checks that the function returns an object with an empty list if there are no quizzes
     test('No quizzes currently', () => {
       // User 'emptyUserId' has no quizzes, so the list should be empty
       expect(adminQuizList(emptyUserId)).toStrictEqual({ quizzes: [] });
     });
 
-    // Checks that that the quizzes are properly listed 
+    // Checks that that the quizzes are properly listed
     test('This user has 2 quizzes, so quiz list lists 2 quizzes in order', () => {
       // User 'newUserId' has two quizzes, check if both are returned correctly
       expect(adminQuizList(newUserId)).toStrictEqual(

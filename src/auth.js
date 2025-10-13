@@ -3,10 +3,10 @@ import validator from 'validator';
 
 /**
   * Given a registered user's email and password, return their userId value.
-  * 
+  *
   * @param {string} email - A string containing the user's email
   * @param {string} password - A string containing the user's password
-  * 
+  *
   * @returns {object} - Returns the object containing the user's userId value
 */
 function adminAuthLogin(email, password) {
@@ -29,7 +29,7 @@ function adminAuthLogin(email, password) {
     return {
       error: 'INVALID_CREDENTIALS',
       message: 'Wrong password for provided email'
-    }
+    };
   }
 
   // Main successful login logic
@@ -45,13 +45,13 @@ function adminAuthLogin(email, password) {
   * Given an admin user's userId and a set of properties, update the properties of this logged in admin user.
   *
   * @param {number} userId - The admin user's user ID
-  * @param {string} email - The admin user's email 
+  * @param {string} email - The admin user's email
   * @param {string} nameFirst - The admin user's first name
   * @param {string} nameLast - The admin user's last name
-  * 
+  *
   * @returns {object} - returns empty object on success
 */
-function adminUserDetailsUpdate(userId, email, nameFirst, nameLast ) {
+function adminUserDetailsUpdate(userId, email, nameFirst, nameLast) {
   // Fetch data from dataStore.js
   const data = getData();
 
@@ -65,7 +65,7 @@ function adminUserDetailsUpdate(userId, email, nameFirst, nameLast ) {
   }
 
   // Error handling for a invalid given email
-  if(!validator.isEmail(email)) {
+  if (!validator.isEmail(email)) {
     return {
       error: 'INVALID_EMAIL',
       message: 'The email is not valid'
@@ -83,8 +83,8 @@ function adminUserDetailsUpdate(userId, email, nameFirst, nameLast ) {
 
   // Error handling for invalid firstname character lengths
   if (nameFirst.length < 2 || nameFirst.length > 20) {
-    return { 
-      error: 'INVALID_FIRST_NAME', 
+    return {
+      error: 'INVALID_FIRST_NAME',
       message: 'First name has invalid length'
     };
   }
@@ -95,7 +95,7 @@ function adminUserDetailsUpdate(userId, email, nameFirst, nameLast ) {
   // - Spaces
   // - Hyphens
   // - Apostrophes
-  for (let letter of nameFirst) {
+  for (const letter of nameFirst) {
     if (
       !(letter >= 'a' && letter <= 'z')
       && !(letter >= 'A' && letter <= 'Z')
@@ -104,17 +104,17 @@ function adminUserDetailsUpdate(userId, email, nameFirst, nameLast ) {
       && letter !== '\''
     ) {
       return {
-        error: 'INVALID_FIRST_NAME', 
-        message: 'First name contains invalid character' 
+        error: 'INVALID_FIRST_NAME',
+        message: 'First name contains invalid character'
       };
     }
   }
 
   // Error handling for invalid lastname character lengths
   if (nameLast.length < 2 || nameLast.length > 20) {
-    return { 
-      error: 'INVALID_LAST_NAME', 
-      message: 'Last name has invalid length' 
+    return {
+      error: 'INVALID_LAST_NAME',
+      message: 'Last name has invalid length'
     };
   }
 
@@ -124,7 +124,7 @@ function adminUserDetailsUpdate(userId, email, nameFirst, nameLast ) {
   // - Spaces
   // - Hyphens
   // - Apostrophes
-  for (let letter of nameLast) {
+  for (const letter of nameLast) {
     if (
       !(letter >= 'a' && letter <= 'z')
       && !(letter >= 'A' && letter <= 'Z')
@@ -133,8 +133,8 @@ function adminUserDetailsUpdate(userId, email, nameFirst, nameLast ) {
       && letter !== '\''
     ) {
       return {
-        error: 'INVALID_LAST_NAME', 
-        message: 'Last name contains invalid character' 
+        error: 'INVALID_LAST_NAME',
+        message: 'Last name contains invalid character'
       };
     }
   }
@@ -157,67 +157,67 @@ function adminUserDetailsUpdate(userId, email, nameFirst, nameLast ) {
   * @returns {object} - Returns an empty object
 */
 function adminUserPasswordUpdate(userId, oldPassword, newPassword) {
-    // Fetch data from dataStore
-    const userData = getData().users;
+  // Fetch data from dataStore
+  const userData = getData().users;
 
-    // Find the given user and error handle UNAUTHORISED
-    const user = userData.find(user => user.userId === userId);
-    if (!user) {
-      return {
-        error: 'UNAUTHORISED',
-        message: 'userId is not a valid user'
-      };
-    }
+  // Find the given user and error handle UNAUTHORISED
+  const user = userData.find(user => user.userId === userId);
+  if (!user) {
+    return {
+      error: 'UNAUTHORISED',
+      message: 'userId is not a valid user'
+    };
+  }
 
-    // Error handle if oldPassword is invalid
-    if (user.password !== oldPassword) {
-      return {
-        error: 'INVALID_OLD_PASSWORD',
-        message: 'Old Password is not the correct old password.'
-      };
-    }
+  // Error handle if oldPassword is invalid
+  if (user.password !== oldPassword) {
+    return {
+      error: 'INVALID_OLD_PASSWORD',
+      message: 'Old Password is not the correct old password.'
+    };
+  }
 
-    // Error handle if newPassword is the same as oldPassword
-    if (oldPassword === newPassword) {
-      return {
-        error: 'INVALID_NEW_PASSWORD',
-        message: 'Old Password and New Password match exactly.'
-      };
-    }
+  // Error handle if newPassword is the same as oldPassword
+  if (oldPassword === newPassword) {
+    return {
+      error: 'INVALID_NEW_PASSWORD',
+      message: 'Old Password and New Password match exactly.'
+    };
+  }
 
-    // Error handle newPassword has been used before by the user
-    if (user.passwordHistory.includes(newPassword)) {
-      return {
-        error: 'INVALID_NEW_PASSWORD',
-        message: 'New Password has already been used before by this user.'
-      };
-    }
+  // Error handle newPassword has been used before by the user
+  if (user.passwordHistory.includes(newPassword)) {
+    return {
+      error: 'INVALID_NEW_PASSWORD',
+      message: 'New Password has already been used before by this user.'
+    };
+  }
 
-    // Error handle newPassword being less than 8 characters long
-    if (newPassword.length < 8) {
-      return {
-        error: 'INVALID_NEW_PASSWORD',
-        message: 'New Password is less than 8 characters'
-      };
-    }
+  // Error handle newPassword being less than 8 characters long
+  if (newPassword.length < 8) {
+    return {
+      error: 'INVALID_NEW_PASSWORD',
+      message: 'New Password is less than 8 characters'
+    };
+  }
 
-    // Error handle newPassword not containing at least one letter and one number
-    const hasLetter = /[a-zA-Z]/.test(newPassword);
-    const hasNumber = /\d/.test(newPassword);
+  // Error handle newPassword not containing at least one letter and one number
+  const hasLetter = /[a-zA-Z]/.test(newPassword);
+  const hasNumber = /\d/.test(newPassword);
 
-    if (!hasLetter || !hasNumber) {
-      return {
-        error: 'INVALID_NEW_PASSWORD',
-        message: 'New Password does not contain at least one number and at least one letter.'
-      };
-    }
+  if (!hasLetter || !hasNumber) {
+    return {
+      error: 'INVALID_NEW_PASSWORD',
+      message: 'New Password does not contain at least one number and at least one letter.'
+    };
+  }
 
-    // If there are no errors, proceed to main logic and update the user's password
-    // Add the new password to passwordHistory for future error handling
-    user.passwordHistory.push(oldPassword);
-    user.password = newPassword;
+  // If there are no errors, proceed to main logic and update the user's password
+  // Add the new password to passwordHistory for future error handling
+  user.passwordHistory.push(oldPassword);
+  user.password = newPassword;
 
-    return {};
+  return {};
 }
 
 /**
@@ -237,44 +237,44 @@ function adminAuthRegister(email, password, nameFirst, nameLast) {
 
   // Error handling for a invalid email
   if (!validator.isEmail(email)) {
-    return { 
-      error: 'INVALID_EMAIL', 
-      message: 'Email format is invalid' 
-    }
+    return {
+      error: 'INVALID_EMAIL',
+      message: 'Email format is invalid'
+    };
   }
 
   // Error handling an email registration to an email that already exists
   if (data.users.find(user => user.email === email)) {
-    return { 
-      error: 'INVALID_EMAIL', 
-      message: 'Email is already registered' 
-    }
+    return {
+      error: 'INVALID_EMAIL',
+      message: 'Email is already registered'
+    };
   }
 
   // Error handling for a invalid password length
   if (password.length < 8) {
-    return { 
-      error: 'INVALID_PASSWORD', 
-      message: 'Password must be at least 8 characters long' 
+    return {
+      error: 'INVALID_PASSWORD',
+      message: 'Password must be at least 8 characters long'
     };
   }
 
   // Error handling for a invalid password due to a missing letter or number
-  let hasLetter = /[a-zA-Z]/.test(password);
-  let hasNumber = /\d/.test(password);
+  const hasLetter = /[a-zA-Z]/.test(password);
+  const hasNumber = /\d/.test(password);
 
   if (!hasLetter || !hasNumber) {
-    return { 
-      error: 'INVALID_PASSWORD', 
-      message: 'Password must contain at least one letter and one number' 
+    return {
+      error: 'INVALID_PASSWORD',
+      message: 'Password must contain at least one letter and one number'
     };
   }
 
   // Error handling for invalid firstname character lengths
   if (nameFirst.length < 2 || nameFirst.length > 20) {
-    return { 
-      error: 'INVALID_FIRST_NAME', 
-      message: 'First name has invalid length' 
+    return {
+      error: 'INVALID_FIRST_NAME',
+      message: 'First name has invalid length'
     };
   }
 
@@ -284,7 +284,7 @@ function adminAuthRegister(email, password, nameFirst, nameLast) {
   // - Spaces
   // - Hyphens
   // - Apostrophes
-  for (let letter of nameFirst) {
+  for (const letter of nameFirst) {
     if (
       !(letter >= 'a' && letter <= 'z')
       && !(letter >= 'A' && letter <= 'Z')
@@ -293,17 +293,17 @@ function adminAuthRegister(email, password, nameFirst, nameLast) {
       && letter !== '\''
     ) {
       return {
-        error: 'INVALID_FIRST_NAME', 
-        message: 'First name contains invalid character' 
+        error: 'INVALID_FIRST_NAME',
+        message: 'First name contains invalid character'
       };
     }
   }
 
   // Error handling for invalid lastname character lengths
   if (nameLast.length < 2 || nameLast.length > 20) {
-    return { 
-      error: 'INVALID_LAST_NAME', 
-      message: 'Last name has invalid length' 
+    return {
+      error: 'INVALID_LAST_NAME',
+      message: 'Last name has invalid length'
     };
   }
 
@@ -313,7 +313,7 @@ function adminAuthRegister(email, password, nameFirst, nameLast) {
   // - Spaces
   // - Hyphens
   // - Apostrophes
-  for (let letter of nameLast) {
+  for (const letter of nameLast) {
     if (
       !(letter >= 'a' && letter <= 'z')
       && !(letter >= 'A' && letter <= 'Z')
@@ -322,8 +322,8 @@ function adminAuthRegister(email, password, nameFirst, nameLast) {
       && letter !== '\''
     ) {
       return {
-        error: 'INVALID_LAST_NAME', 
-        message: 'Last name contains invalid character' 
+        error: 'INVALID_LAST_NAME',
+        message: 'Last name contains invalid character'
       };
     }
   }
@@ -337,11 +337,11 @@ function adminAuthRegister(email, password, nameFirst, nameLast) {
     nameLast,
     passwordHistory: [],
     numSuccessfulLogins: 1,
-    numFailedPasswordsSinceLastLogin: 0, 
+    numFailedPasswordsSinceLastLogin: 0,
   };
 
   // Add new user to users array
-  data.users.push(newUser)
+  data.users.push(newUser);
 
   // Return userId
   return {
@@ -376,7 +376,7 @@ function adminUserDetails(userId) {
       error: 'UNAUTHORISED',
       message: 'userId is not a valid user'
     };
-  }  
+  }
 
   // On success, return the user's details in the specified format
   return {

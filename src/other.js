@@ -1,10 +1,10 @@
-import { getData } from './dataStore.js'
+import { getData } from './dataStore.js';
 
 /**
  * Resets the application state back to its initial state.
- * 
+ *
  * This function clears all stored users, quizzes and resets the quiz ID counter.
- * 
+ *
  * @returns {object} - returns an empty object to indicate successful reset.
  */
 function clear() {

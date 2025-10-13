@@ -43,7 +43,6 @@ const INVALID_LAST_NAME = 'Zahid123';
 
 // Test suite for the adminAuthRegister function
 describe('adminAuthRegister', () => {
-
   // Reset the state of the application before each test
   beforeEach(() => {
     clear();
@@ -151,7 +150,7 @@ describe('adminAuthRegister', () => {
   // Ensure an email that is already in use cannot be registered again
   test('Returns error for already registered email', () => {
     // First, register the user successfully
-    adminAuthRegister(VALID_EMAIL_USER1, VALID_PASSWORD, VALID_FIRST_NAME_USER1, VALID_LAST_NAME_USER1)
+    adminAuthRegister(VALID_EMAIL_USER1, VALID_PASSWORD, VALID_FIRST_NAME_USER1, VALID_LAST_NAME_USER1);
     // Then, attempt to register again with the same email
     const result = adminAuthRegister(
       VALID_EMAIL_USER1,
