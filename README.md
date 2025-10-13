@@ -1008,7 +1008,351 @@ Please see section 7.5 for information on **teamwork evaluation**.
 
 ## 🐝 4. Iteration 2: Building a Web Server
 
-Coming soon.
+
+### 🐝 4.1. Task
+
+In this iteration, we will add more features to our project, and the focus has been changed to HTTP endpoints. Most of the theory surrounding iteration 2 is covered in week 4-5 lectures.
+
+Iteration 2 both reuses a lot of work from iteration 1, as well as has new work.
+
+In this iteration, you are expected to:
+
+1. Make adjustments to your existing code as per any feedback given by your tutor for iteration 1.
+2. Migrate your Javascript files to Typescript.
+3. Implement and test the HTTP Express server according to the [interface provided in the specification](swagger.yaml).
+
+    * Your implementation should build upon your work in iteration 1, and ideally your HTTP layer is just a wrapper for underlying functions you've written that handle the logic, see week 4&5 content.
+
+    * Introduce user sessions for your login system (see 4.9).
+
+    * You can structure your tests inside a `/tests` folder, as long as they are appended with `.test.ts`. For this iteration and iteration 3 we will only be testing your HTTP layer of tests. You may still wish to use your iteration 1 tests and simply wrap up them - that is a design choice up to you. An example of an HTTP test can be found in section 4.4.
+
+    * At least one new iteration 2 route per group member must be completed.
+
+    * You should not change the provided tsconfig.json file, as this configuration is also used by the automarker.
+
+4. Ensure your code is linted to the provided style guide.
+
+    * `eslint` should be added to your repo via `npm` and then added to your `package.json` file to run when the command `npm run lint` is run. The provided `.eslintrc.json` file and files scanned by `npm run lint` is *very* lenient, so there is no reason you should have to disable any additional checks. This is the exact configuration used by the automarking, so you should not change it.
+
+    * You need to edit the `gitlab-ci.yml` file, as per section 4.6 to add linting to the code on `master`. **You must do this BEFORE merging anything from iteration 2 into `master`**, so that you ensure `master` is always stable. See section 4.6 below for instructions on adding linting to your pipeline.
+
+5. Continue demonstrating effective project management and effective git usage.
+
+    * This includes thoughtful project management and use of git effectively, including working effectively with your team.
+
+    * All task tracking and management will need to be done via the GitLab Issue Board (see section 7.8).
+
+    * Regular group meetings must be documented with meeting minutes which should be stored at a timestamped location in your repo (e.g. uploading a word doc/pdf or writing in the GitLab repo wiki after each meeting). These minutes should **at least** contain the time and date, attendance, any discussion topics and their resolutions, as well as the assigning/reassigning of any tasks if discussed. 
+
+    * You need to demonstrate evidence of regular standup messages (at least 2 per week).
+
+    * You need to regularly and thoughtfully make merge requests for the smallest reasonable units, and merge them into `master`. 
+
+    * You need to thoughtfully review your teammate's merge requests. A code review gives you the power to help improve and catch out any bugs in other peoples code code early.
+
+    * Complete weekly individual reflections alongside an end-of-iteration group reflection.
+
+6.  Remove any type errors in your code
+
+    * Run `npm run tsc` and incrementally fix all type errors.
+
+    * Either choose to change one file at a time, or change all file extensions and use `// @ts-nocheck` at the beginning of select files to disable checking on that specific file, omitting errors.
+
+    * You will receive automarks for typescript compliance in iteration 3. We recommend you begin in iteration 2 since groups who ensure their code are type-safe tend to perform much better in the automarker.
+
+    * You need to edit the `gitlab-ci.yml` file, as per section 4.6 to add typechecking to the code on `master`.
+
+**As part of this iteration it is required that your backend code can correctly power the frontend**. Note that an incomplete backend will mean the frontend cannot work. You should conduct acceptance tests (run your backend, run the frontend and check that it works) prior to submission.
+
+In this iteration we also expect for you to improve on any feedback left by tutors in iteration 1.
+
+### 🐝 4.2. Running the server
+
+To run the server you can use the following command from the root directory of your project:
+
+```bash
+npm start
+```
+
+This will start the server on the port in the src/server.ts file, using `tsx`.
+
+If you get an error stating that the address is already in use, you can change the port number in `config.json` to any number from `49152` to `65535`. It is likely that another student is using your original port number.
+
+Do **NOT** move the location of either `config.json` or `server.ts`. You must utilise the host/port combination from the `config.json` for the server, and any auxilliary calls to routes within your test files. You may edit the port/host field within the `config.json` file, but be sure to dynamically import the port from this file for all your tests and do **NOT** hard-code its value since this may result in automarking failures.
+
+You can also start your server in "dev mode", meaning it will automatically restart when any project files are modified.
+
+```bash
+npm run dev
+```
+
+### 🐝 4.3. Implementing and testing features
+
+You should first approach this project by considering its distinct "features". Each feature should add some meaningful functionality to the project, but still be as small as possible. You should aim to size features as the smallest amount of functionality that adds value without making the project more unstable. For each feature you should:
+
+1. Create a new branch.
+2. Write function stub/s for your feature.
+3. Write tests for that feature and commit them to the branch. These will fail as you have not yet implemented the feature.
+4. Implement that feature.
+5. Make any changes to the tests such that they pass with the given implementation. You should not have to do a lot here. If you find that you are, you're not spending enough time on your tests.
+6. Create a merge request for the branch.
+7. Get someone in your team who **did not** work on the feature to review the merge request.
+8. Fix any issues identified in the review.
+9. After merge request is **approved** by a different team member, merge the merge request into `master`.
+
+For this project, a feature is typically sized somewhere between a single function, and a whole file of functions (e.g. `auth.ts`). It is up to you and your team to decide what each feature is.
+
+There is no requirement that each feature be implemented by only one person. In fact, we encourage you to work together closely on features, especially to help those who may still be coming to grips with Javascript.
+
+Please pay careful attention to the following:
+
+* You should have black-box tests for all tests required (i.e. testing each function/endpoint).
+* Merging requests with failing pipelines can lead to issues and should be avoided to maintain code quality and stability. Not only does this interfere with your teams ability to work on different features at the same time, and thus slow down development, it is something you will be penalised for in marking.
+* Similarly, you need to only merge in branches with tested features.
+* Direct pushes to `master` are restricted in this repository. The only way to get code into `master` is via a merge request. If you discover you have a bug in `master` that got through testing, create a bugfix branch and merge that in via a merge request.
+* As is the case with any system or functionality, there will be some things that you can test extensively, some things that you can test sparsely/fleetingly, and some things that you can't meaningfully test at all. You should aim to test as extensively as you can, and make judgements as to what things fall into what categories.
+* We encourage you to **write some tests before writing the implementation**. This practice helps ensure your implementation is comprehensively thought out, and will assist you in future iterations.
+
+### 🐝 4.4. Testing the interface
+
+In this iteration, **the layer of abstraction has changed to the HTTP level**, meaning that you are only required to write integration tests that check the HTTP endpoints, rather than the style of tests you wrote in iteration 1 where the behaviour of the Javascript functions themselves was tested.
+
+You will need to check as appropriate for each success/error condition:
+* The return value of the endpoint;
+* The behaviour (side effects) of the endpoint; and
+* The status code of the response.
+* The `error` field in the response error object (if applicable). 
+
+#### 🐝 4.4.1 Black Box Testing with Error Objects
+
+To recall from way back in section 3.4.2:
+
+> Black box means (tests) should not depend on your specific implementation, but rather work with *any* faithful implementation of the project interface specification. I.e. you should design your tests such that if they were run against another group's backend they would still pass.
+
+As the interface only specifies strict values for the `error` field and NOT the `message` field, a black box test should only check for these specific error types and NOT check for specific `message` strings. 
+This allows the freedom for *any faithful implementor* of the interface to be descriptive with their error `message` fields, whilst letting a consumer of the API rely on the static and strictly defined `error` type field. 
+
+An example of how you would now test the echo interface is in `newecho.test.ts`.
+
+### 🐝 4.5. Testing time-based properties
+
+Some routes will have timestamps as properties. The tricky thing about timestamps is that the client makes a request at a known time, but there is a delay between when the client sends the request and when the server processes it. E.G. You might send an HTTP request to create a quiz, but the server takes 0.3 seconds until it actually creates the object, which means that the timestamp is 0.3 seconds out of sync with what you'd expect.
+
+To solve this, when checking if timestamps are what you would expect, just check that they are within a 1 second range.
+
+E.G. If I create a quiz at 12:22:21pm I will then check in my tests if the timestamp is somewhere between 12:22:21pm and 12:22:22pm.
+
+### 🐝 4.6. Continuous Integration
+
+You will need to manually edit the `gitlab-ci.yml` file to lint and typecheck code within the pipeline. This will require the following:
+ * Addition of `npm run lint` as a script under a custom `linting` variable, a part of `stage: checks`.
+ * Addition of `npm run tsc` as a script under a custom `typechecking` variable, as part of `stage: checks`.
+ * You must ensure these checks are run on every new merge request for this iteration.
+
+Refer to the lecture slides on continuous integration to find exactly how you should add these.
+
+### 🐝 4.7. Versioning
+
+You might notice that some routes are prefixed with `v1`. Why is this? When you make changes to specifications, it's usually good practice to give the new function/capability/route a different unique name. This way, if people are using older versions of the specification they can't accidentally call the updated function/route with the wrong data input. If we make changes to these routes in iteration 3, we will increment the version to `v2`.
+
+Hint: Yes, your `v1` routes can use the functions you had in iteration 1, regardless of whether you rename the functions or not. The layer of abstraction in iteration 2 has changed from the function interface to the HTTP interface, and therefore your 'functions' from iteration 1 are essentially now just implementation details, and therefore are completely modifiable by you.
+
+### 🐝 4.8. User Sessions
+
+#### The problem with Iteration 1 `userId`
+
+In iteration 1, a problem we have with the `userId` is that there is no way to "log-out" a user - because all the user needs to identify themselves is just their user ID.
+
+In iteration 2, we want to issue something that abstracts their user ID into the idea of a session - this way a single user can log in, log out, or maybe log in from multiple places at the same time.
+
+If you're not following the issue with the `userId`, imagine it like trying to board a plane flight but your boarding pass IS your passport. Your passport is (effectively) a permanent thing - it is just "always you". That wouldn't allow staff to check if you should or shouldn't be on that plane, which is why airlines issue out boarding passes - to essentially grant you a "session" on a plane. And your boarding pass is linked to your passport. In this same way, a session is associated with an `userId`!
+
+#### How we adapt in Iteration 2 - User Sessions
+
+In iteration 2, instead of passing in `userId` into functions, we will instead pass in a session. Then on our server we look up the session information (which we've stored) to:
+* Identify if the session is valid.
+* Identify which user this session belongs to.
+
+Then in this way, we can now allow for things like the ability to meaningfully log someone out, as well as to have multiple sessions at the same time for multiple users (e.g. imagine being logged in on two computers but only wanting to log one out).
+
+How you generate unique identifiers for sessions is up to you.
+
+#### Avoiding sessions being exposed in the URL
+
+In this iteration, you will utilize a `session` HTTP header when dealing with requests/routes only. You shouldn't remove `userId` parameters from backend functions, as they must perform the validity checks.
+
+You can access HTTP headers like so:
+```javascript
+const session = req.header('session');
+```
+
+#### In summary
+
+Implementation details are up to you, though the key things to ensure that you comply with are that:
+* Session values must be passed via HTTP headers.
+* Your system allows multiple sessions to be able to be logged in and logged out at the same time.
+
+### 🐝 4.9. Error returning
+
+Either a `400 (Bad Request)` or `401 (Unauthorised)` or `403 (Forbidden)` is returned when something goes wrong. A `400` error refers to issues with user input; a `401` error refers to when someone does not attempt to authenticate properly, and a `403` error refers to issues with authorisation. Most of the routes in the API interface provided throw types of these errors under various conditions.
+
+To return one of these errors, simply use the code `res.status(400).send(JSON.stringify({ error: 'ERROR_TYPE', message: 'Descriptive error message here' }))` or `res.status(400).json({ error: 'ERROR_TYPE', message: 'Descriptive error message here' })` in your server where 400 is the error.
+
+Errors are returned in the following order: 401, then 403, then 400. How you determine which status code to return is up to you, but remember the principles of modularity and maintainability.
+
+### 🐝 4.10. Using the Provided Frontend to Support Your Backend Development
+
+Your main task in this assignment is to build a backend. To help you test and understand how your backend functions in a real-world scenario, we are providing a frontend that interacts with it.
+
+
+There is a SINGLE repository available for all students at
+<https://nw-syd-gitlab.cseunsw.tech/COMP1531/25T3/project-frontend>.
+You can clone this frontend locally. Please remember to pull regularly as we continue to work on the frontend. If you run the frontend at the same time as your express server is running on the backend, then you can power the frontend via your backend.
+
+However, this frontend is not perfect—it's a tool to assist you, not a flawless product. It may have limitations and won't cover every possible edge case. That said, it should still be useful for:
+* Visualizing how your backend responds to real interactions
+* Testing and debugging your backend in a practical way
+
+Please note: The frontend may have very slight inconsistencies with expected behaviour outlined in the specification. Our automarkers will be running against your compliance to the specification.
+
+
+#### 🐝 4.10.1. Example implementation
+
+A working example of the Toohak application can be used at <https://project-frontend-cs1531.vercel.app/>. This is not a strict reference implementation that dictates exact behavior in all scenarios. Just as you will need to make reasonable assumptions in your own implementation, we have made ours—some of which may differ from yours, and that's completely fine. However, if you encounter ambiguities in the specification, you can use this implementation as a guide to help clarify expected behavior, or check with us on the forum. 
+
+The data is reset occasionally, but you can use this link to play around and get a feel for how the application should behave.
+
+Please note: This example application is experimental. It will not be perfect and is always under development.
+
+### 🐝 4.11. Recommended approach
+
+Our recommendation with this iteration is that you start out trying to implement the new functions similarly to how you did in iteration 1.
+
+1. Write HTTP tests. These will fail as you have not yet implemented the feature.
+  * ‼️‼️ HINT: To improve the marks you get and speed at which you get work done, consider trying to avoid re-writing your tests for iteration 2 and instead tweak your iteration 1 tests that they can be "used" by the HTTP server.
+2. Implement the feature and write the Express route/endpoint for that feature too.
+  * ‼️‼️ HINT: make sure GET and DELETE requests utilise query parameters, whereas POST and PUT requests utilise JSONified bodies.
+3. Run the tests and continue following 4.3. as necessary.
+
+**Please note, when you have a single route (e.g. `/my/route/name`) alongside a wildcard route (e.g. `/my/route/{variable}`) you need to define the single route before the variable route.**
+
+### 🐝 4.12. Marking Criteria
+
+<table>
+  <tr>
+    <th>Section</th>
+    <th>Weighting</th>
+    <th>Criteria</th>
+  </tr>
+  <tr>
+    <td>Automarking (Testing & Implementation)</td>
+    <td>40%</td>
+    <td>
+      <ul>
+      <li>Correct implementation of specified functions.</li>
+      <li>Correctly written tests based on the specification requirements.</li>
+      <li>Correctly linted code.</li>
+    </ul>
+    Whilst we look at your group's work as a whole, if we feel that materially unequal contributions occurred between group members we will assess your individual contribution against this criteria.
+    </td>
+  </tr>
+  <tr>
+    <td>Test Quality</td>
+    <td>15%</td>
+    <td>
+      <ul>
+        <li>Good test <b>coverage</b> - covering the use cases extensively (no need to run a coverage checker in this iteration).</li>
+        <li>Good test  <b>clarity</b> in communicating the purpose of tests and code. This includes logical commenting and good variable naming.</li>
+        <li>Good test <b>design</b> - thoughtful, clear, and modular layout that follows course examples (black-box testing), with little repetition.</li>
+      </ul>
+      Whilst we look at your group's work as a whole, if we feel that materially unequal contributions occurred between group members we will assess your individual contribution against this criteria.
+    </td>
+  </tr>
+  <tr>
+    <td>General Code Quality</td>
+    <td>10%</td>
+    <td>
+      <ul>
+        <li>Appropriate use of Javascript data structures (arrays, objects, etc.).</li>
+        <li>Appropriate style and documentation as described in section 7.4. and all lecture material</li>
+        <li>Appropriate layout of files and use of modularity to reduce repetition and improve readability.</li>
+        <li>Through comments/naming it is clear what the code is doing via human reading. Error messages aren't marked for quality.</li>
+        <li>Appropriate application of good software design practices.</li>
+      </ul>
+      Whilst we look at your group's work as a whole, if we feel that materially unequal contributions occurred between group members we will assess your individual contribution against this criteria.
+    </td>
+  </tr>
+  <tr>
+    <td>Git Practices, Project Management, Teamwork</td>
+    <td>25%</td>
+    <td>
+      As an individual, in terms of git:
+      <ul>
+        <li>Your git commit messages are meaningful, clear, and informative.</li>
+        <li>You contribute at least 2 meaningful merge requests (approved by another team member) that merge your branch code to master. Merge requests must have clear titles and descriptions, and include links to related issues/tasks.</li>
+      </ul>
+      As an individual, in terms of project management and teamwork:
+      <ul>
+        <li>Attendance to group check-ins every week.</li>
+        <li>Effective and regular use of course-provided MS Teams for communication, demonstrating an ability to competently manage teamwork online.</li>
+        <li>Effective use of Gitlab issue board for task tracking. Individual tasks are assigned to group members and in the correct final state at the conclusion of the iteration. Task summary and description is logical, and the iteration's requirements are accurately represented.</li>
+        <li>For particular features, issue acceptance criteria have been written prior to your implementation.</li>
+        <li>Attendance and contributions at your teams meetings and standups, including at least one scenario where you were the leader of the meeting and took the minutes/notes for that meeting.</li>
+        <li>Weekly individual reflection is completed (assessed during project check-ins)</li>
+      </ul>
+      As a group, in terms of project management and teamwork:
+      <ul>
+        <li>Group contract is followed or revised to reflect the team's evolving work patterns.</l1>
+        <li>Iteration reflection is completed, with actionable steps to improve in following iterations</li>
+      </ul>
+     </td>
+  </tr>
+  <tr>
+    <td>Feature Demonstration</td>
+    <td>10%</td>
+    <td><ul>
+      <li>Demonstrated successful connection of the supplied frontend to the backend code.</li>
+      <li>Correct implementation of section 5.7. Safer User Sessions and Secure Passwords</li>
+    </ul>
+    </ul>
+    </td>
+  </tr>
+</table>
+
+For this and for all future milestones, you should consider the other expectations as outlined in section 7 below.
+
+The formula used for automarking in this iteration is:
+
+`Automark = 95*(t * i) + 5*e`
+(Mark equals 95% of `t` multiplied by `i` plus 5% of `e`). This formula produces a value between 0 and 1.
+
+Where:
+ * `t` is the mark between 0-1 you receive for your tests running against your code (100% = your implementation passes all of your tests).
+ * `i` is the mark between 0-1 you receive for our course tests (hidden) running against your code (100% = your implementation passes all of our tests).
+ * `e` is the score between 0-1 achieved by running eslint against your code with the provided configuration. You may find a mark of 0 if you have used eslint disable comments in your code.
+
+
+### 🐝 4.13. Dryrun
+
+The dryrun checks the format of your return types and simple expected behaviour for a few basic routes. Do not rely on these as an indicator for the correctness of your implementation or tests.
+
+To run the dryrun, you should be in the root directory of your project (e.g. `/project-backend`) and use the command:
+
+```bash
+1531 dryrun 2
+```
+
+To view the dryrun tests, you can run the following command on CSE machines:
+```bash
+cat ~cs1531/bin/iter2.test.js
+```
+
+### 🐝 4.14. Submission & teamwork evaluation
+
+Please see section 6 for information on **due date** and on how you will **demonstrate this iteration**.
+
+Please see section 7.5 for information on **teamwork evaluation**.
 
 ## 🦆 5. Iteration 3: Completing the Lifecycle
 
