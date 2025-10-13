@@ -1,32 +1,31 @@
-import { adminAuthRegister, adminUserDetailsUpdate, adminUserDetails } from "../auth.js";
-import { clear } from "../other.js";
-
+import { adminAuthRegister, adminUserDetailsUpdate, adminUserDetails } from '../auth.js';
+import { clear } from '../other.js';
 
 // Define valid user data for testing
-const VALID_EMAIL = "test@example.com";
-const VALID_PASSWORD = "Password123";
-const VALID_NAME_FIRST = "John";
-const VALID_NAME_LAST = "Smith";
+const VALID_EMAIL = 'test@example.com';
+const VALID_PASSWORD = 'Password123';
+const VALID_NAME_FIRST = 'John';
+const VALID_NAME_LAST = 'Smith';
 
 // Define valid data for a second user
-const VALID_EMAIL2 = "imcool@example.com";
-const VALID_PASSWORD2 = "Coolboys123";
-const VALID_NAME_FIRST2 = "Bryan";
-const VALID_NAME_LAST2 = "Thaseues";
+const VALID_EMAIL2 = 'imcool@example.com';
+const VALID_PASSWORD2 = 'Coolboys123';
+const VALID_NAME_FIRST2 = 'Bryan';
+const VALID_NAME_LAST2 = 'Thaseues';
 
 // Define edge case data for error testing
 // A user ID that is guaranteed not to exist
 const WRONG_ID = 999;
 // An email with an incorrect format
-const INVALID_EMAIL_FORMAT = "not-an-email";
+const INVALID_EMAIL_FORMAT = 'not-an-email';
 
 // Names that violate length constraints
-const TOO_SHORT_NAME = "A";
-const TOO_LONG_NAME = "ThisNameIsCoolButTooLongForWinningAndEatingApples";
+const TOO_SHORT_NAME = 'A';
+const TOO_LONG_NAME = 'ThisNameIsCoolButTooLongForWinningAndEatingApples';
 
 // Names that contain invalid characters
-const INVALID_FIRST_NAME = "J@hn";
-const INVALID_LAST_NAME = "Br0wn";
+const INVALID_FIRST_NAME = 'J@hn';
+const INVALID_LAST_NAME = 'Br0wn';
 
 // Clear all data before each test to ensure a clean state
 beforeEach(() => {
@@ -34,11 +33,10 @@ beforeEach(() => {
 });
 
 // Test suite for the adminUserDetailsUpdate function
-describe("adminUserDetailsUpdate", () => {
-
-  describe("Success cases", () => {
+describe('adminUserDetailsUpdate', () => {
+  describe('Success cases', () => {
     // Test that a user's details can be successfully updated
-    test("Successfully updates user details", () => {
+    test('Successfully updates user details', () => {
       // Register a new user
       const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
       expect(user).toStrictEqual({ userId: expect.any(Number) });
@@ -60,9 +58,9 @@ describe("adminUserDetailsUpdate", () => {
     });
   });
 
-  describe("Error Cases", () => {
+  describe('Error Cases', () => {
     // Test for an error when the provided user ID does not exist
-    test("Fails when userId does not exist", () => {
+    test('Fails when userId does not exist', () => {
       const result = adminUserDetailsUpdate(
         WRONG_ID,
         VALID_EMAIL,
@@ -70,13 +68,13 @@ describe("adminUserDetailsUpdate", () => {
         VALID_NAME_LAST
       );
       expect(result).toStrictEqual({
-        error: "UNAUTHORISED",
+        error: 'UNAUTHORISED',
         message: expect.any(String),
       });
     });
 
     // Test for an error when the new email has an invalid format
-    test("Email is wrong format", () => {
+    test('Email is wrong format', () => {
       const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
       const result = adminUserDetailsUpdate(
         user.userId,
@@ -85,13 +83,13 @@ describe("adminUserDetailsUpdate", () => {
         VALID_NAME_LAST
       );
       expect(result).toStrictEqual({
-        error: "INVALID_EMAIL",
+        error: 'INVALID_EMAIL',
         message: expect.any(String),
       });
     });
 
     // Test for an error when the new email is already in use by another user
-    test("This fails when email is already used by another user", () => {
+    test('This fails when email is already used by another user', () => {
       // Register two users
       adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
       const user2 = adminAuthRegister(VALID_EMAIL2, VALID_PASSWORD2, VALID_NAME_FIRST2, VALID_NAME_LAST2);
@@ -104,13 +102,13 @@ describe("adminUserDetailsUpdate", () => {
         VALID_NAME_LAST2
       );
       expect(result).toStrictEqual({
-        error: "INVALID_EMAIL",
+        error: 'INVALID_EMAIL',
         message: expect.any(String),
       });
     });
 
     // Test for an error when the first name is too short
-    test("This fails when first name length is too short", () => {
+    test('This fails when first name length is too short', () => {
       const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
       const result = adminUserDetailsUpdate(
         user.userId,
@@ -119,13 +117,13 @@ describe("adminUserDetailsUpdate", () => {
         VALID_NAME_LAST
       );
       expect(result).toStrictEqual({
-        error: "INVALID_FIRST_NAME",
+        error: 'INVALID_FIRST_NAME',
         message: expect.any(String),
       });
     });
 
     // Test for an error when the first name is too long
-    test("This fails when first name length is too long", () => {
+    test('This fails when first name length is too long', () => {
       const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
       const result = adminUserDetailsUpdate(
         user.userId,
@@ -134,13 +132,13 @@ describe("adminUserDetailsUpdate", () => {
         VALID_NAME_LAST
       );
       expect(result).toStrictEqual({
-        error: "INVALID_FIRST_NAME",
+        error: 'INVALID_FIRST_NAME',
         message: expect.any(String),
       });
     });
 
     // Test for an error when the first name contains invalid characters
-    test("This test fails when first name contains invalid characters", () => {
+    test('This test fails when first name contains invalid characters', () => {
       const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
       const result = adminUserDetailsUpdate(
         user.userId,
@@ -149,13 +147,13 @@ describe("adminUserDetailsUpdate", () => {
         VALID_NAME_LAST
       );
       expect(result).toStrictEqual({
-        error: "INVALID_FIRST_NAME",
+        error: 'INVALID_FIRST_NAME',
         message: expect.any(String),
       });
     });
 
     // Test for an error when the last name is too short
-    test("This test fails when last name length is too short", () => {
+    test('This test fails when last name length is too short', () => {
       const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
       const result = adminUserDetailsUpdate(
         user.userId,
@@ -164,13 +162,13 @@ describe("adminUserDetailsUpdate", () => {
         TOO_SHORT_NAME
       );
       expect(result).toStrictEqual({
-        error: "INVALID_LAST_NAME",
+        error: 'INVALID_LAST_NAME',
         message: expect.any(String),
       });
     });
 
     // Test for an error when the last name is too long
-    test("Fails when last name length is too long", () => {
+    test('Fails when last name length is too long', () => {
       const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
       const result = adminUserDetailsUpdate(
         user.userId,
@@ -179,13 +177,13 @@ describe("adminUserDetailsUpdate", () => {
         TOO_LONG_NAME
       );
       expect(result).toStrictEqual({
-        error: "INVALID_LAST_NAME",
+        error: 'INVALID_LAST_NAME',
         message: expect.any(String),
       });
     });
 
     // Test for an error when the last name contains invalid characters
-    test("This test fails when last name contains invalid characters", () => {
+    test('This test fails when last name contains invalid characters', () => {
       const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
       const result = adminUserDetailsUpdate(
         user.userId,
@@ -194,7 +192,7 @@ describe("adminUserDetailsUpdate", () => {
         INVALID_LAST_NAME
       );
       expect(result).toStrictEqual({
-        error: "INVALID_LAST_NAME",
+        error: 'INVALID_LAST_NAME',
         message: expect.any(String),
       });
     });

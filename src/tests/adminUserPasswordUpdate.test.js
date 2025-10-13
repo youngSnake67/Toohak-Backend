@@ -33,7 +33,7 @@ describe('Success Case Tests', () => {
   // adminAuthLogin returns userId on success
   test('User is able to login after successfully updating their password', () => {
     const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST);
-    const update = adminUserPasswordUpdate(user.userId, USER_PASSWORD, NEW_USER_PASSWORD);
+    adminUserPasswordUpdate(user.userId, USER_PASSWORD, NEW_USER_PASSWORD);
     const login = adminAuthLogin(USER_EMAIL, NEW_USER_PASSWORD);
 
     expect(login).toStrictEqual({ userId: user.userId });
@@ -43,7 +43,7 @@ describe('Success Case Tests', () => {
   // adminAuthLogin returns an error INVALID_CREDENTIALS
   test('User is unable to login with their old password after successfully updating their password', () => {
     const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST);
-    const update = adminUserPasswordUpdate(user.userId, USER_PASSWORD, NEW_USER_PASSWORD);
+    adminUserPasswordUpdate(user.userId, USER_PASSWORD, NEW_USER_PASSWORD);
     const login = adminAuthLogin(USER_EMAIL, USER_PASSWORD);
 
     expect(login).toStrictEqual({

@@ -1,6 +1,6 @@
-import { adminQuizRemove, adminQuizList, adminQuizCreate } from "../quiz.js"
-import { adminAuthRegister } from "../auth.js"
-import { clear } from "../other.js"
+import { adminQuizRemove, adminQuizList, adminQuizCreate } from '../quiz.js';
+import { adminAuthRegister } from '../auth.js';
+import { clear } from '../other.js';
 
 // Test constants for users and quizzes
 const VALID_EMAIL = 'funky.email@gmail.com';

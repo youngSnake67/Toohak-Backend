@@ -2,7 +2,6 @@ import { adminAuthRegister } from '../auth.js';
 import { clear } from '../other.js';
 import { adminQuizCreate, adminQuizDescriptionUpdate, adminQuizInfo } from '../quiz.js';
 
-
 // Reusable variables for test data
 // User A's details for registration and ownership tests
 const USER_A = {
@@ -35,7 +34,6 @@ const INVALID_LONG_DESCRIPTION = 'a'.repeat(101); // Boundary case: invalid leng
 
 // Test cases for adminQuizDescriptionUpdate
 describe('adminQuizDescriptionUpdate', () => {
-
   // State variables to hold the user and quiz IDs created in beforeEach
   let userId;
   let quizId;
@@ -130,7 +128,7 @@ describe('adminQuizDescriptionUpdate', () => {
     });
 
     // INVALID_QUIZ_ID: User B updates User A's quiz
-    test(`Returns an INVALID_QUIZ_ID error when USER_B updates description of USER_A's quiz`, () => {
+    test('Returns an INVALID_QUIZ_ID error when USER_B updates description of USER_A\'s quiz', () => {
       // Register a new, second user
       const registeredUserB = adminAuthRegister(
         USER_B.email,
