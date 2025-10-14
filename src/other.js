@@ -1,4 +1,4 @@
-import { getData } from './dataStore.js';
+import { getData } from './dataStore';
 
 /**
  * Resets the application state back to its initial state.
