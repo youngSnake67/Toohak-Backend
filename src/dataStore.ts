@@ -1,5 +1,7 @@
+import { DataStore } from "./interfaces";
+
 // YOU MAY MODIFY THIS OBJECT BELOW
-const data = {
+const data: DataStore = {
   users: [],
   quizzes: [],
   sessions: [],
@@ -63,7 +65,7 @@ Example usage
  *
  * @returns {DataStore} - The application's data object.
  */
-function getData() {
+function getData(): DataStore {
   return data;
 }
 
