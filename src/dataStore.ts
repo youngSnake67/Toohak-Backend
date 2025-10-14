@@ -1,4 +1,4 @@
-import { DataStore } from "./interfaces";
+import { DataStore } from './interfaces';
 
 // YOU MAY MODIFY THIS OBJECT BELOW
 const data: DataStore = {
