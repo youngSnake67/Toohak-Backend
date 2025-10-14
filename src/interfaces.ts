@@ -12,8 +12,9 @@ export interface ErrorObject {
  * Represents an empty object, commonly returned on successful
  * operations that don't need to send back any data (e.g., update, delete).
  */
-export interface EmptyObject {}
-
+export interface EmptyObject {
+  [key: string]: never;
+}
 
 // Internal Data Structures
 
@@ -51,7 +52,7 @@ export interface StoredQuiz {
  */
 export interface Session {
   sessionId: string; // A unique session token
-  uId: number;       // The user ID this session belongs to
+  uId: number; // The user ID this session belongs to
 }
 
 /**
@@ -64,7 +65,6 @@ export interface DataStore {
   sessions: Session[];
   quizIdCounter: number;
 }
-
 
 // API Return Types
 
