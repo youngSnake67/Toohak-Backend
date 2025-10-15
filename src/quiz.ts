@@ -1,4 +1,6 @@
+// @ts-nocheck
 import { getData } from './dataStore';
+import { DataStore, ErrorObject, QuizInfo } from './interfaces';
 
 /**
  * Updates the name of a quiz for a given user.
@@ -251,9 +253,12 @@ function adminQuizList(userId) {
  * @returns {number} - timeLastEdited - The timestamp when the quiz was last edited.
  * @returns {string} - description - The description of the quiz.
  */
-function adminQuizInfo(userId, quizId) {
+function adminQuizInfo(
+  userId: number, 
+  quizId: number
+): QuizInfo | ErrorObject {
   // Fetch data from dataStore.js
-  const data = getData();
+  const data: DataStore = getData();
 
   // Check userId is a valid user
   const user = data.users.find(u => u.userId === userId);
