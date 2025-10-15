@@ -1,5 +1,5 @@
 import { adminAuthRegister } from '../auth.js';
-import { adminQuizCreate } from '../quiz.js';
+import { adminQuizCreate } from '../quiz.ts';
 import { clear } from '../other.js';
 
 // Main user variables
