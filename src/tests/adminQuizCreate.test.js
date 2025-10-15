@@ -1,10 +1,5 @@
-<<<<<<< HEAD
 import { adminAuthRegister } from '../auth.ts';
-import { adminQuizCreate } from '../quiz.js';
-=======
-import { adminAuthRegister } from '../auth.js';
 import { adminQuizCreate } from '../quiz.ts';
->>>>>>> master
 import { clear } from '../other.js';
 
 // Main user variables
