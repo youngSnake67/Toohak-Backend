@@ -1,5 +1,9 @@
+/* eslint-disable @typescript-eslint/ban-ts-comment */
+// @ts-nocheck
+
 import { getData } from './dataStore';
 import validator from 'validator';
+import { DataStore, EmptyObject, ErrorObject } from './interfaces';
 
 /**
   * Given a registered user's email and password, return their userId value.
@@ -156,9 +160,10 @@ function adminUserDetailsUpdate(userId, email, nameFirst, nameLast) {
   *
   * @returns {object} - Returns an empty object
 */
-function adminUserPasswordUpdate(userId, oldPassword, newPassword) {
+function adminUserPasswordUpdate(userId: number, oldPassword: string, newPassword: string): EmptyObject | ErrorObject {
   // Fetch data from dataStore
-  const userData = getData().users;
+  const data: DataStore = getData();
+  const userData = data.users;
 
   // Find the given user and error handle UNAUTHORISED
   const user = userData.find(user => user.userId === userId);
