@@ -1,4 +1,4 @@
-import { adminAuthRegister, adminAuthLogin } from '../auth.js';
+import { adminAuthRegister, adminAuthLogin } from '../auth.ts';
 import { clear } from '../other.js';
 
 // Define valid user details for registration and successful login tests
