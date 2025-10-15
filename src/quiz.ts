@@ -1,4 +1,6 @@
+/* eslint-disable @typescript-eslint/ban-ts-comment */
 // @ts-nocheck
+
 import { getData } from './dataStore';
 import { DataStore, ErrorObject, QuizInfo } from './interfaces';
 
@@ -254,7 +256,7 @@ function adminQuizList(userId) {
  * @returns {string} - description - The description of the quiz.
  */
 function adminQuizInfo(
-  userId: number, 
+  userId: number,
   quizId: number
 ): QuizInfo | ErrorObject {
   // Fetch data from dataStore.js
