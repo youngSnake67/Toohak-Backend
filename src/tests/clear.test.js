@@ -1,5 +1,5 @@
 import { adminAuthRegister } from '../auth.ts';
-import { adminQuizCreate, adminQuizList } from '../quiz.js';
+import { adminQuizCreate, adminQuizList } from '../quiz.ts';
 import { clear } from '../other.js';
 
 // Test variables
