@@ -1,4 +1,4 @@
-import { adminAuthRegister, adminUserDetailsUpdate, adminUserDetails } from '../auth.js';
+import { adminAuthRegister, adminUserDetailsUpdate, adminUserDetails } from '../auth.ts';
 import { clear } from '../other.js';
 
 // Define valid user data for testing

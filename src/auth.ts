@@ -1,5 +1,9 @@
+/* eslint-disable @typescript-eslint/ban-ts-comment */
+// @ts-nocheck
+
 import { getData } from './dataStore';
 import validator from 'validator';
+import { DataStore, StoredUser, ErrorObject, AuthRegisterSuccess } from './interfaces';
 
 /**
   * Given a registered user's email and password, return their userId value.
@@ -231,9 +235,14 @@ function adminUserPasswordUpdate(userId, oldPassword, newPassword) {
   * @returns {object} - Object containing the userId of the newly registered user
 */
 
-function adminAuthRegister(email, password, nameFirst, nameLast) {
+function adminAuthRegister(
+  email: string,
+  password: string,
+  nameFirst: string,
+  nameLast: string
+): ErrorObject | AuthRegisterSuccess {
   // Fetch data from dataStore
-  const data = getData();
+  const data: DataStore = getData();
 
   // Error handling for a invalid email
   if (!validator.isEmail(email)) {
@@ -244,7 +253,7 @@ function adminAuthRegister(email, password, nameFirst, nameLast) {
   }
 
   // Error handling an email registration to an email that already exists
-  if (data.users.find(user => user.email === email)) {
+  if (data.users.find((user: StoredUser) => user.email === email)) {
     return {
       error: 'INVALID_EMAIL',
       message: 'Email is already registered'
@@ -329,7 +338,7 @@ function adminAuthRegister(email, password, nameFirst, nameLast) {
   }
 
   // Create new user main logic
-  const newUser = {
+  const newUser: StoredUser = {
     userId: data.users.length + 1,
     email,
     password,

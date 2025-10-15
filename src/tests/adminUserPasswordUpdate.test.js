@@ -1,4 +1,4 @@
-import { adminAuthRegister, adminUserPasswordUpdate, adminAuthLogin } from '../auth.js';
+import { adminAuthRegister, adminUserPasswordUpdate, adminAuthLogin } from '../auth.ts';
 import { clear } from '../other.js';
 
 // Main user variables

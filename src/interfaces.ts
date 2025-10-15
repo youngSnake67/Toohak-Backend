@@ -121,3 +121,10 @@ export interface QuizInfo {
   timeLastEdited: number;
   description: string;
 }
+
+/**
+ * Returned object for a successful registration.
+ */
+export interface AuthRegisterSuccess {
+  userId: number;
+}

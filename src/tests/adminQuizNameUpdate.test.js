@@ -1,5 +1,5 @@
 import { adminQuizNameUpdate, adminQuizInfo, adminQuizCreate } from '../quiz.ts';
-import { adminAuthRegister } from '../auth.js';
+import { adminAuthRegister } from '../auth.ts';
 import { clear } from '../other.js';
 
 // Reusable Test Data
