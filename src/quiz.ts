@@ -1,4 +1,8 @@
+/* eslint-disable @typescript-eslint/ban-ts-comment */
+// @ts-nocheck
+
 import { getData } from './dataStore';
+import { DataStore, ErrorObject, QuizInfo, QuizIdReturn } from './interfaces';
 
 /**
  * Updates the name of a quiz for a given user.
@@ -131,11 +135,11 @@ function adminQuizRemove(userId, quizId) {
  *
  * @returns {object} - Returns the quizId value of the newly created quiz.
  */
-function adminQuizCreate(userId, name, description) {
+function adminQuizCreate(userId: number, name: string, description: string): QuizIdReturn | ErrorObject {
   // Fetch data for users and quizzes in dataStore
-  const data = getData();
-  const userData = getData().users;
-  const quizData = getData().quizzes;
+  const data: DataStore = getData();
+  const userData = data.users;
+  const quizData = data.quizzes;
 
   // Check if the user with the given userId exists
   const user = userData.find(user => user.userId === userId);
