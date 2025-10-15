@@ -259,7 +259,7 @@ function adminQuizInfo(
   userId: number,
   quizId: number
 ): QuizInfo | ErrorObject {
-  // Fetch data from dataStore.js
+  // Fetch data from dataStore.ts
   const data: DataStore = getData();
 
   // Check userId is a valid user
