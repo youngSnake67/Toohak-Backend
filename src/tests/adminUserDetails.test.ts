@@ -1,5 +1,9 @@
 import { adminUserDetails, adminAuthRegister, adminAuthLogin } from '../auth';
+import { UserDetails } from '../interfaces';
 import { clear } from '../other';
+
+// Type alias for success object
+type AuthSuccessV1 = { userId: number };
 
 // Test data variables
 const USER_ONE = {
@@ -41,10 +45,10 @@ describe('adminUserDetails', () => {
         USER_ONE.password,
         USER_ONE.nameFirst,
         USER_ONE.nameLast
-      );
+      ) as AuthSuccessV1;
 
       // Pass the userId to adminUserDetails
-      const details = adminUserDetails(registrationResult.userId);
+      const details = adminUserDetails(registrationResult.userId) as UserDetails;
 
       // Check that result is what we expect
       expect(details).toStrictEqual({
@@ -66,10 +70,10 @@ describe('adminUserDetails', () => {
         USER_ONE.password,
         USER_ONE.nameFirst,
         USER_ONE.nameLast
-      );
+      ) as AuthSuccessV1;
 
       // Fetch user details
-      let details = adminUserDetails(registrationResult.userId);
+      let details = adminUserDetails(registrationResult.userId) as UserDetails;
       expect(details.user.numSuccessfulLogins).toStrictEqual(1);
 
       // Call adminAuthLogin() twice
@@ -77,7 +81,7 @@ describe('adminUserDetails', () => {
       adminAuthLogin(USER_ONE.email, USER_ONE.password);
 
       // Get new details after login attempts
-      details = adminUserDetails(registrationResult.userId);
+      details = adminUserDetails(registrationResult.userId) as UserDetails;
 
       // Total should be 1 (from registration) + 2 (from logins) = 3
       expect(details.user.numSuccessfulLogins).toStrictEqual(3);
@@ -91,10 +95,10 @@ describe('adminUserDetails', () => {
         USER_ONE.password,
         USER_ONE.nameFirst,
         USER_ONE.nameLast
-      );
+      ) as AuthSuccessV1;
 
       // Fetch user details
-      let details = adminUserDetails(registrationResult.userId);
+      let details = adminUserDetails(registrationResult.userId) as UserDetails;
       expect(details.user.numFailedPasswordsSinceLastLogin).toStrictEqual(0);
 
       // Fail to log in twice with correct email, wrong password
@@ -102,14 +106,14 @@ describe('adminUserDetails', () => {
       adminAuthLogin(USER_ONE.email, INCORRECT_PASSWORD2);
 
       // Fetch details after incorrect logins
-      details = adminUserDetails(registrationResult.userId);
+      details = adminUserDetails(registrationResult.userId) as UserDetails;
       expect(details.user.numFailedPasswordsSinceLastLogin).toStrictEqual(2);
 
       // Attempt successful login
       adminAuthLogin(USER_ONE.email, USER_ONE.password);
 
       // Fetch details after successful login
-      details = adminUserDetails(registrationResult.userId);
+      details = adminUserDetails(registrationResult.userId) as UserDetails;
       expect(details.user.numFailedPasswordsSinceLastLogin).toStrictEqual(0);
     });
 
@@ -121,14 +125,14 @@ describe('adminUserDetails', () => {
         USER_ONE.password,
         USER_ONE.nameFirst,
         USER_ONE.nameLast
-      );
+      ) as AuthSuccessV1;
 
       const registrationResultTwo = adminAuthRegister(
         USER_TWO.email,
         USER_TWO.password,
         USER_TWO.nameFirst,
         USER_TWO.nameLast
-      );
+      ) as AuthSuccessV1;
 
       // Do a failed login attempt for User One
       adminAuthLogin(USER_ONE.email, GENERIC_WRONG_PASSWORD);
@@ -170,7 +174,7 @@ describe('adminUserDetails', () => {
         USER_ONE.password,
         USER_ONE.nameFirst,
         USER_ONE.nameLast
-      );
+      ) as AuthSuccessV1;
 
       // Create Id that is guaranteed to be invalid
       const invalidUserId = registrationResult.userId + 1;
@@ -190,7 +194,7 @@ describe('adminUserDetails', () => {
         USER_ONE.password,
         USER_ONE.nameFirst,
         USER_ONE.nameLast
-      );
+      ) as AuthSuccessV1;
 
       // Invalidate all data
       clear();
