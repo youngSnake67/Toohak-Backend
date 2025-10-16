@@ -1,5 +1,5 @@
 import { adminAuthRegister } from '../auth';
-import { QuizIdReturn, QuizInfo } from '../interfaces';
+import { ErrorObject, QuizIdReturn, QuizInfo } from '../interfaces';
 import { clear } from '../other';
 import { adminQuizCreate, adminQuizDescriptionUpdate, adminQuizInfo } from '../quiz';
 
@@ -65,8 +65,10 @@ describe('adminQuizDescriptionUpdate', () => {
   describe('Success Case Tests', () => {
     // Basic case: Registered user creates quiz & updates description
     test('Successfully updates a quiz description', () => {
+      const initialInfo = adminQuizInfo(userId, quizId) as QuizInfo;
+
       // Get the initial timestamp before making changes
-      const initialTime = (adminQuizInfo(userId, quizId) as QuizInfo).timeLastEdited;
+      const initialTime = initialInfo.timeLastEdited;
 
       // Update with a new description
       const result = adminQuizDescriptionUpdate(userId, quizId, NEW_VALID_DESCRIPTION);
@@ -113,10 +115,10 @@ describe('adminQuizDescriptionUpdate', () => {
       const invalidUserId = userId + 1;
 
       // Attempt to update description with an invalid user ID
-      const result = adminQuizDescriptionUpdate(invalidUserId, quizId, GENERIC_DESCRIPTION);
+      const result = adminQuizDescriptionUpdate(invalidUserId, quizId, GENERIC_DESCRIPTION) as ErrorObject;
 
       // Check if it returns an UNAUTHORISED error
-      expect(result).toHaveProperty('error', 'UNAUTHORISED');
+      expect(result.error).toBe('UNAUTHORISED');
     });
 
     // INVALID_QUIZ_ID: Updating a quiz with invalid quizId
@@ -125,10 +127,10 @@ describe('adminQuizDescriptionUpdate', () => {
       const invalidQuizId = quizId + 1;
 
       // Attempt to update description with an invalid quiz ID
-      const result = adminQuizDescriptionUpdate(userId, invalidQuizId, GENERIC_DESCRIPTION);
+      const result = adminQuizDescriptionUpdate(userId, invalidQuizId, GENERIC_DESCRIPTION) as ErrorObject;
 
       // Check if it returns an INVALID_QUIZ_ID error
-      expect(result).toHaveProperty('error', 'INVALID_QUIZ_ID');
+      expect(result.error).toBe('INVALID_QUIZ_ID');
     });
 
     // INVALID_QUIZ_ID: User B updates User A's quiz
@@ -142,19 +144,19 @@ describe('adminQuizDescriptionUpdate', () => {
       ) as AuthSuccessV1;
 
       // User B attempts to update the description of User A's quiz
-      const result = adminQuizDescriptionUpdate(registeredUserB.userId, quizId, GENERIC_DESCRIPTION);
+      const result = adminQuizDescriptionUpdate(registeredUserB.userId, quizId, GENERIC_DESCRIPTION) as ErrorObject;
 
       // Check if it returns an INVALID_QUIZ_ID error due to ownership mismatch
-      expect(result).toHaveProperty('error', 'INVALID_QUIZ_ID');
+      expect(result.error).toBe('INVALID_QUIZ_ID');
     });
 
     // INVALID_DESCRIPTION: User updates quiz with description over 100 characters long
     test('Returns an INVALID_DESCRIPTION error when updating with description over 100 characters long', () => {
       // Attempt to update with a description that is too long
-      const result = adminQuizDescriptionUpdate(userId, quizId, INVALID_LONG_DESCRIPTION);
+      const result = adminQuizDescriptionUpdate(userId, quizId, INVALID_LONG_DESCRIPTION) as ErrorObject;
 
       // Should return an INVALID_DESCRIPTION error
-      expect(result).toHaveProperty('error', 'INVALID_DESCRIPTION');
+      expect(result.error).toBe('INVALID_DESCRIPTION');
     });
 
     // UNAUTHORISED: Updating quiz description after running clear()
@@ -163,10 +165,10 @@ describe('adminQuizDescriptionUpdate', () => {
       clear();
 
       // Attempt to update with previously correct but now invalid IDs
-      const result = adminQuizDescriptionUpdate(userId, quizId, GENERIC_DESCRIPTION);
+      const result = adminQuizDescriptionUpdate(userId, quizId, GENERIC_DESCRIPTION) as ErrorObject;
 
       // Should return an UNAUTHORISED error as the user session is no longer valid
-      expect(result).toHaveProperty('error', 'UNAUTHORISED');
+      expect(result.error).toBe('UNAUTHORISED');
     });
   });
 });
