@@ -14,7 +14,7 @@ import { DataStore, ErrorObject, QuizInfo, EmptyObject, StoredQuiz, StoredUser }
  * @returns {object} - Returns an empty object if successful, otherwise an error object.
  */
 function adminQuizNameUpdate(userId, quizId, name) {
-  // Fetch data from dataStore.js
+  // Fetch data from dataStore.ts
   const data = getData();
 
   // Check if the user exists
@@ -90,7 +90,7 @@ function adminQuizNameUpdate(userId, quizId, name) {
  * @returns {object} - Returns an empty object if successful, otherwise an error object.
  */
 function adminQuizRemove(userId: number, quizId: number): EmptyObject {
-  // Fetch data from dataStore.js
+  // Fetch data from dataStore.ts
   const data: DataStore = getData();
 
   // Check if the user exists
@@ -216,7 +216,7 @@ function adminQuizCreate(userId, name, description) {
  * @returns {object} - An object which contains the list of quizzes of the user, each including the quizId and name.
  */
 function adminQuizList(userId) {
-  // Fetch data from dataStore.js
+  // Fetch data from dataStore.ts
   const data = getData();
 
   // Checks if the user exists
