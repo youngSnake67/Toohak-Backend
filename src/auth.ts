@@ -3,7 +3,7 @@
 
 import { getData } from './dataStore';
 import validator from 'validator';
-import { DataStore, EmptyObject, ErrorObject, UserDetails } from './interfaces';
+import { DataStore, EmptyObject, ErrorObject, UserDetails, AuthSuccessV1} from './interfaces';
 
 /**
   * Given a registered user's email and password, return their userId value.
@@ -13,9 +13,9 @@ import { DataStore, EmptyObject, ErrorObject, UserDetails } from './interfaces';
   *
   * @returns {object} - Returns the object containing the user's userId value
 */
-function adminAuthLogin(email, password) {
-  // Fetch data from dataStore.js
-  const data = getData();
+function adminAuthLogin(email: string, password: string): ErrorObject | AuthSuccessV1 {
+  // Fetch data from dataStore.ts
+  const data: DataStore = getData();
 
   // Find the relevant user in dataStore using the email and error handling
   const user = data.users.find(userName => userName.email === email);
@@ -44,6 +44,7 @@ function adminAuthLogin(email, password) {
     userId: user.userId
   };
 }
+
 
 /**
   * Given an admin user's userId and a set of properties, update the properties of this logged in admin user.
