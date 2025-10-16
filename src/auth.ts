@@ -3,7 +3,7 @@
 
 import { getData } from './dataStore';
 import validator from 'validator';
-import { DataStore, StoredUser, ErrorObject, AuthRegisterSuccess } from './interfaces';
+import { DataStore, StoredUser, ErrorObject, AuthSuccessV1 } from './interfaces';
 
 /**
   * Given a registered user's email and password, return their userId value.
@@ -240,7 +240,7 @@ function adminAuthRegister(
   password: string,
   nameFirst: string,
   nameLast: string
-): ErrorObject | AuthRegisterSuccess {
+): ErrorObject | AuthSuccessV1 {
   // Fetch data from dataStore
   const data: DataStore = getData();
 

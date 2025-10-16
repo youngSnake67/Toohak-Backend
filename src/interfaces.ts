@@ -125,6 +125,6 @@ export interface QuizInfo {
 /**
  * Returned object for a successful registration.
  */
-export interface AuthRegisterSuccess {
+export interface AuthSuccessV1 {
   userId: number;
 }
