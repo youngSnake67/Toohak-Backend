@@ -1,5 +1,5 @@
-import { adminUserDetails, adminAuthRegister, adminAuthLogin } from '../auth.ts';
-import { clear } from '../other.js';
+import { adminUserDetails, adminAuthRegister, adminAuthLogin } from '../auth';
+import { clear } from '../other';
 
 // Test data variables
 const USER_ONE = {
