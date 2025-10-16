@@ -1,5 +1,5 @@
-import { adminQuizRemove, adminQuizList, adminQuizCreate } from '../quiz.js';
-import { adminAuthRegister } from '../auth.js';
+import { adminQuizRemove, adminQuizList, adminQuizCreate } from '../quiz.ts';
+import { adminAuthRegister } from '../auth.ts';
 import { clear } from '../other.js';
 
 // Test constants for users and quizzes
