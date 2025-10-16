@@ -2,7 +2,7 @@
 // @ts-nocheck
 
 import { getData } from './dataStore';
-import { DataStore, ErrorObject, QuizInfo } from './interfaces';
+import { DataStore, EmptyObject, ErrorObject, QuizInfo, StoredQuiz, StoredUser } from './interfaces';
 
 /**
  * Updates the name of a quiz for a given user.
@@ -13,12 +13,12 @@ import { DataStore, ErrorObject, QuizInfo } from './interfaces';
  *
  * @returns {object} - Returns an empty object if successful, otherwise an error object.
  */
-function adminQuizNameUpdate(userId, quizId, name) {
+function adminQuizNameUpdate(userId: number, quizId: number, name: string): EmptyObject {
   // Fetch data from dataStore.js
-  const data = getData();
+  const data: DataStore = getData();
 
   // Check if the user exists
-  const user = data.users.find(currUser => currUser.userId === userId);
+  const user: StoredUser = data.users.find(currUser => currUser.userId === userId);
   if (!user) {
     return {
       error: 'UNAUTHORISED',
@@ -27,7 +27,7 @@ function adminQuizNameUpdate(userId, quizId, name) {
   }
 
   // Check if the quiz name has any special characters
-  const hasInvalidChar = /[^a-zA-Z0-9 ]/.test(name);
+  const hasInvalidChar: boolean = /[^a-zA-Z0-9 ]/.test(name);
   if (hasInvalidChar) {
     return {
       error: 'INVALID_QUIZ_NAME',
@@ -36,7 +36,7 @@ function adminQuizNameUpdate(userId, quizId, name) {
   }
 
   // Ensure quiz exists
-  const quiz = data.quizzes.find(currQuiz => currQuiz.quizId === quizId);
+  const quiz: StoredUser = data.quizzes.find(currQuiz => currQuiz.quizId === quizId);
   if (!quiz) {
     return {
       error: 'INVALID_QUIZ_ID',
@@ -53,7 +53,7 @@ function adminQuizNameUpdate(userId, quizId, name) {
   };
 
   // Check that the new quiz name does not already exist in the user's quizzes
-  const existingName = data.quizzes.find(
+  const existingName: StoredQuiz = data.quizzes.find(
     aQuiz => aQuiz.name === name
       && aQuiz.ownerId === userId
       && aQuiz.quizId !== quizId
