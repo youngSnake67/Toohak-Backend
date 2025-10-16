@@ -1,6 +1,6 @@
-import { adminAuthRegister } from '../auth.ts';
-import { clear } from '../other.js';
-import { adminQuizCreate, adminQuizDescriptionUpdate, adminQuizInfo } from '../quiz.ts';
+import { adminAuthRegister } from '../auth';
+import { clear } from '../other';
+import { adminQuizCreate, adminQuizDescriptionUpdate, adminQuizInfo } from '../quiz';
 
 // Reusable variables for test data
 // User A's details for registration and ownership tests

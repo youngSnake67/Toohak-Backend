@@ -1,5 +1,5 @@
-import { adminAuthRegister, adminUserDetailsUpdate, adminUserDetails } from '../auth.ts';
-import { clear } from '../other.js';
+import { adminAuthRegister, adminUserDetailsUpdate, adminUserDetails } from '../auth';
+import { clear } from '../other';
 
 // Define valid user data for testing
 const VALID_EMAIL = 'test@example.com';

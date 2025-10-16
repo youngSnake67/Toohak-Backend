@@ -1,5 +1,5 @@
-import { adminAuthRegister, adminAuthLogin } from '../auth.ts';
-import { clear } from '../other.js';
+import { adminAuthRegister, adminAuthLogin } from '../auth';
+import { clear } from '../other';
 
 // Define valid user details for registration and successful login tests
 const VALID_EMAIL = 'test@example.com';

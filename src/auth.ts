@@ -3,7 +3,7 @@
 
 import { getData } from './dataStore';
 import validator from 'validator';
-import { DataStore, EmptyObject, ErrorObject } from './interfaces';
+import { DataStore, EmptyObject, ErrorObject, UserDetails } from './interfaces';
 
 /**
   * Given a registered user's email and password, return their userId value.
@@ -368,12 +368,12 @@ function adminAuthRegister(email, password, nameFirst, nameLast) {
   * @property {number} user.numFailedPasswordsSinceLastLogin - Number of failed attempts since last login.
 */
 
-function adminUserDetails(userId) {
+function adminUserDetails(userId: number): UserDetails | ErrorObject {
   // Fetch current data for users
-  const userData = getData().users;
+  const data: DataStore = getData();
 
   // Check if the user with the given userId exists
-  const user = userData.find(user => user.userId === userId);
+  const user = data.users.find(user => user.userId === userId);
 
   // Handle invalid userId
   if (!user) {
