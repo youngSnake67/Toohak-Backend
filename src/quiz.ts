@@ -2,7 +2,7 @@
 // @ts-nocheck
 
 import { getData } from './dataStore';
-import { DataStore, EmptyObject, ErrorObject, QuizInfo, StoredQuiz, StoredUser } from './interfaces';
+import { DataStore, ErrorObject, QuizInfo, EmptyObject, StoredQuiz, StoredUser } from './interfaces';
 
 /**
  * Updates the name of a quiz for a given user.
@@ -89,12 +89,12 @@ function adminQuizNameUpdate(userId: number, quizId: number, name: string): Empt
  *
  * @returns {object} - Returns an empty object if successful, otherwise an error object.
  */
-function adminQuizRemove(userId, quizId) {
+function adminQuizRemove(userId: number, quizId: number): EmptyObject {
   // Fetch data from dataStore.ts
-  const data = getData();
+  const data: DataStore = getData();
 
   // Check if the user exists
-  const user = data.users.find(currUser => currUser.userId === userId);
+  const user: StoredUser = data.users.find(currUser => currUser.userId === userId);
   if (!user) {
     return {
       error: 'UNAUTHORISED',
@@ -103,7 +103,7 @@ function adminQuizRemove(userId, quizId) {
   }
 
   // Ensure quiz exists
-  const quiz = data.quizzes.find(currQuiz => currQuiz.quizId === quizId);
+  const quiz: StoredQuiz = data.quizzes.find(currQuiz => currQuiz.quizId === quizId);
   if (!quiz) {
     return {
       error: 'INVALID_QUIZ_ID',
@@ -120,7 +120,7 @@ function adminQuizRemove(userId, quizId) {
   };
 
   // Find the quiz index and remove it from the array of quizzes in data
-  const quizIndex = data.quizzes.findIndex(quiz => quiz.quizId === quizId);
+  const quizIndex: number = data.quizzes.findIndex(quiz => quiz.quizId === quizId);
   data.quizzes.splice(quizIndex, 1);
 
   return {};
