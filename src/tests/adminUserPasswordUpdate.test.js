@@ -1,5 +1,5 @@
-import { adminAuthRegister, adminUserPasswordUpdate, adminAuthLogin } from '../auth.ts';
-import { clear } from '../other.js';
+import { adminAuthRegister, adminUserPasswordUpdate, adminAuthLogin } from '../auth';
+import { clear } from '../other';
 
 // Main user variables
 const USER_EMAIL = 'z5476687@unsw.edu.au';

@@ -3,7 +3,7 @@
 
 import { getData } from './dataStore';
 import validator from 'validator';
-import { DataStore, StoredUser, ErrorObject, AuthSuccessV1 } from './interfaces';
+import { DataStore, StoredUser, EmptyObject, ErrorObject, AuthSuccessV1, UserDetails } from './interfaces';
 
 /**
   * Given a registered user's email and password, return their userId value.
@@ -160,9 +160,10 @@ function adminUserDetailsUpdate(userId, email, nameFirst, nameLast) {
   *
   * @returns {object} - Returns an empty object
 */
-function adminUserPasswordUpdate(userId, oldPassword, newPassword) {
+function adminUserPasswordUpdate(userId: number, oldPassword: string, newPassword: string): EmptyObject | ErrorObject {
   // Fetch data from dataStore
-  const userData = getData().users;
+  const data: DataStore = getData();
+  const userData = data.users;
 
   // Find the given user and error handle UNAUTHORISED
   const user = userData.find(user => user.userId === userId);
@@ -372,12 +373,12 @@ function adminAuthRegister(
   * @property {number} user.numFailedPasswordsSinceLastLogin - Number of failed attempts since last login.
 */
 
-function adminUserDetails(userId) {
+function adminUserDetails(userId: number): UserDetails | ErrorObject {
   // Fetch current data for users
-  const userData = getData().users;
+  const data: DataStore = getData();
 
   // Check if the user with the given userId exists
-  const user = userData.find(user => user.userId === userId);
+  const user = data.users.find(user => user.userId === userId);
 
   // Handle invalid userId
   if (!user) {
