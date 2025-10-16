@@ -14,7 +14,7 @@ import { DataStore, EmptyObject, ErrorObject, QuizInfo, StoredQuiz, StoredUser }
  * @returns {object} - Returns an empty object if successful, otherwise an error object.
  */
 function adminQuizNameUpdate(userId: number, quizId: number, name: string): EmptyObject {
-  // Fetch data from dataStore.js
+  // Fetch data from dataStore.ts
   const data: DataStore = getData();
 
   // Check if the user exists
