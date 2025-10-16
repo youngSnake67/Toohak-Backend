@@ -1,5 +1,5 @@
 import { adminUserDetails, adminAuthRegister, adminAuthLogin } from '../auth';
-import { UserDetails } from '../interfaces';
+import { ErrorObject, UserDetails } from '../interfaces';
 import { clear } from '../other';
 
 // Type alias for success object
@@ -137,8 +137,8 @@ describe('adminUserDetails', () => {
       // Do a failed login attempt for User One
       adminAuthLogin(USER_ONE.email, GENERIC_WRONG_PASSWORD);
 
-      const detailsOne = adminUserDetails(registrationResultOne.userId);
-      const detailsTwo = adminUserDetails(registrationResultTwo.userId);
+      const detailsOne = adminUserDetails(registrationResultOne.userId) as UserDetails;
+      const detailsTwo = adminUserDetails(registrationResultTwo.userId) as UserDetails;
 
       // Check that User One's failed login count is 1
       expect(detailsOne).toStrictEqual({
@@ -180,10 +180,10 @@ describe('adminUserDetails', () => {
       const invalidUserId = registrationResult.userId + 1;
 
       // Get details for this invalid id
-      const details = adminUserDetails(invalidUserId);
+      const details = adminUserDetails(invalidUserId) as ErrorObject;
 
       // Check error type is correct
-      expect(details).toHaveProperty('error', 'UNAUTHORISED');
+      expect(details.error).toBe('UNAUTHORISED');
     });
 
     // UNAUTHORISED error for userId used after calling clear()
@@ -200,9 +200,9 @@ describe('adminUserDetails', () => {
       clear();
 
       // Try to use id that was once valid
-      const details = adminUserDetails(registrationResult.userId);
+      const details = adminUserDetails(registrationResult.userId) as ErrorObject;
 
-      expect(details).toHaveProperty('error', 'UNAUTHORISED');
+      expect(details.error).toBe('UNAUTHORISED');
     });
   });
 });
