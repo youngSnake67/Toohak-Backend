@@ -2,7 +2,7 @@
 // @ts-nocheck
 
 import { getData } from './dataStore';
-import { DataStore, ErrorObject, QuizInfo, QuizListReturn, StoredQuiz, StoredUser } from './interfaces';
+import { DataStore, ErrorObject, QuizInfo, QuizListReturn, StoredUser } from './interfaces';
 
 /**
  * Updates the name of a quiz for a given user.
