@@ -19,7 +19,7 @@ function adminAuthLogin(email: string, password: string): ErrorObject | AuthSucc
 
   // Find the relevant user in dataStore using the email and error handling
   const user = data.users.find(userName => userName.email === email);
-  
+
   if (!user) {
     return {
       error: 'INVALID_CREDENTIALS',
@@ -45,7 +45,6 @@ function adminAuthLogin(email: string, password: string): ErrorObject | AuthSucc
     userId: user.userId
   };
 }
-
 
 /**
   * Given an admin user's userId and a set of properties, update the properties of this logged in admin user.
