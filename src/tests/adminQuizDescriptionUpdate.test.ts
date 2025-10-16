@@ -1,6 +1,10 @@
 import { adminAuthRegister } from '../auth';
+import { QuizIdReturn, QuizInfo } from '../interfaces';
 import { clear } from '../other';
 import { adminQuizCreate, adminQuizDescriptionUpdate, adminQuizInfo } from '../quiz';
+
+// Type alias for success object
+type AuthSuccessV1 = { userId: number };
 
 // Reusable variables for test data
 // User A's details for registration and ownership tests
@@ -35,8 +39,8 @@ const INVALID_LONG_DESCRIPTION = 'a'.repeat(101); // Boundary case: invalid leng
 // Test cases for adminQuizDescriptionUpdate
 describe('adminQuizDescriptionUpdate', () => {
   // State variables to hold the user and quiz IDs created in beforeEach
-  let userId;
-  let quizId;
+  let userId: number;
+  let quizId: number;
 
   // Reset the state of the application before each test
   beforeEach(() => {
@@ -47,10 +51,10 @@ describe('adminQuizDescriptionUpdate', () => {
       USER_A.password,
       USER_A.nameFirst,
       USER_A.nameLast
-    );
+    ) as AuthSuccessV1;
 
     // User creates a new quiz
-    const quiz = adminQuizCreate(user.userId, INITIAL_QUIZ.name, INITIAL_QUIZ.description);
+    const quiz = adminQuizCreate(user.userId, INITIAL_QUIZ.name, INITIAL_QUIZ.description) as QuizIdReturn;
 
     // Store the new IDs for use in the test cases
     userId = user.userId;
@@ -62,7 +66,7 @@ describe('adminQuizDescriptionUpdate', () => {
     // Basic case: Registered user creates quiz & updates description
     test('Successfully updates a quiz description', () => {
       // Get the initial timestamp before making changes
-      const initialTime = adminQuizInfo(userId, quizId).timeLastEdited;
+      const initialTime = (adminQuizInfo(userId, quizId) as QuizInfo).timeLastEdited;
 
       // Update with a new description
       const result = adminQuizDescriptionUpdate(userId, quizId, NEW_VALID_DESCRIPTION);
@@ -71,14 +75,14 @@ describe('adminQuizDescriptionUpdate', () => {
       expect(result).toStrictEqual({});
 
       // Verify the new updated data
-      const updatedInfo = adminQuizInfo(userId, quizId);
+      const updatedInfo = adminQuizInfo(userId, quizId) as QuizInfo;
       expect(updatedInfo.description).toBe(NEW_VALID_DESCRIPTION);
       expect(updatedInfo.timeLastEdited).toBeGreaterThanOrEqual(initialTime);
     });
 
     // Updates quiz description to an empty string
     test('Successfully updates quiz with an empty description', () => {
-      const initialTime = adminQuizInfo(userId, quizId).timeLastEdited;
+      const initialTime = (adminQuizInfo(userId, quizId) as QuizInfo).timeLastEdited;
 
       // Update with an empty description
       const result = adminQuizDescriptionUpdate(userId, quizId, EMPTY_DESCRIPTION);
@@ -87,7 +91,7 @@ describe('adminQuizDescriptionUpdate', () => {
       expect(result).toStrictEqual({});
 
       // Verify the new updated data
-      const updatedInfo = adminQuizInfo(userId, quizId);
+      const updatedInfo = adminQuizInfo(userId, quizId) as QuizInfo;
       expect(updatedInfo.description).toBe(EMPTY_DESCRIPTION);
       expect(updatedInfo.timeLastEdited).toBeGreaterThanOrEqual(initialTime);
     });
@@ -135,7 +139,7 @@ describe('adminQuizDescriptionUpdate', () => {
         USER_B.password,
         USER_B.nameFirst,
         USER_B.nameLast
-      );
+      ) as AuthSuccessV1;
 
       // User B attempts to update the description of User A's quiz
       const result = adminQuizDescriptionUpdate(registeredUserB.userId, quizId, GENERIC_DESCRIPTION);
