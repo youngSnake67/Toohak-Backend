@@ -13,12 +13,13 @@ import { DataStore, StoredUser, EmptyObject, ErrorObject, AuthSuccessV1, UserDet
   *
   * @returns {object} - Returns the object containing the user's userId value
 */
-function adminAuthLogin(email, password) {
-  // Fetch data from dataStore.js
-  const data = getData();
+function adminAuthLogin(email: string, password: string): ErrorObject | AuthSuccessV1 {
+  // Fetch data from dataStore.ts
+  const data: DataStore = getData();
 
   // Find the relevant user in dataStore using the email and error handling
   const user = data.users.find(userName => userName.email === email);
+
   if (!user) {
     return {
       error: 'INVALID_CREDENTIALS',
