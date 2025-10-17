@@ -1,5 +1,6 @@
 import { adminAuthRegister, adminUserPasswordUpdate, adminAuthLogin } from '../auth';
 import { clear } from '../other';
+import { AuthSuccessV1, ErrorObject, EmptyObject } from '../interfaces';
 
 // Main user variables
 const USER_EMAIL = 'z5476687@unsw.edu.au';
@@ -23,7 +24,7 @@ describe('Success Case Tests', () => {
   // A valid user successfully updates their password with correct inputs
   // Function returns empty object on success
   test('User successfully updates their password', () => {
-    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST);
+    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST) as AuthSuccessV1;
     const update = adminUserPasswordUpdate(user.userId, USER_PASSWORD, NEW_USER_PASSWORD);
 
     expect(update).toStrictEqual({});
@@ -32,7 +33,7 @@ describe('Success Case Tests', () => {
   // After a successful password update, verify that the user can log in with the new password.
   // adminAuthLogin returns userId on success
   test('User is able to login after successfully updating their password', () => {
-    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST);
+    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST) as AuthSuccessV1;
     adminUserPasswordUpdate(user.userId, USER_PASSWORD, NEW_USER_PASSWORD);
     const login = adminAuthLogin(USER_EMAIL, NEW_USER_PASSWORD);
 
@@ -42,7 +43,7 @@ describe('Success Case Tests', () => {
   // After a successful password update, verify that the user can not log in with the old password.
   // adminAuthLogin returns an error INVALID_CREDENTIALS
   test('User is unable to login with their old password after successfully updating their password', () => {
-    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST);
+    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST) as AuthSuccessV1;
     adminUserPasswordUpdate(user.userId, USER_PASSWORD, NEW_USER_PASSWORD);
     const login = adminAuthLogin(USER_EMAIL, USER_PASSWORD);
 
@@ -73,7 +74,7 @@ describe('Error case tests', () => {
 
   // Error handling for if the user tries to update their password with the incorrect old password
   test('Fails to update passwords if the given old password is incorrect', () => {
-    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST);
+    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST) as AuthSuccessV1;
     const update = adminUserPasswordUpdate(user.userId, WRONG_USER_PASSWORD, NEW_USER_PASSWORD);
 
     expect(update).toStrictEqual({
@@ -84,7 +85,7 @@ describe('Error case tests', () => {
 
   // Error handling for if the user attempts to update the new password as the same as the old password
   test('Fails when newPassword is the same as oldPassword', () => {
-    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST);
+    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST) as AuthSuccessV1;
     const update = adminUserPasswordUpdate(user.userId, USER_PASSWORD, USER_PASSWORD);
 
     expect(update).toStrictEqual({
@@ -95,7 +96,7 @@ describe('Error case tests', () => {
 
   // Error handling for if the user attempts to update the new password to a password they've used previously
   test('Fails when newPassword has been used before (INVALID_NEW_PASSWORD)', () => {
-    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST);
+    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST) as AuthSuccessV1;
 
     adminUserPasswordUpdate(user.userId, USER_PASSWORD, NEW_USER_PASSWORD);
     const update = adminUserPasswordUpdate(user.userId, NEW_USER_PASSWORD, USER_PASSWORD);
@@ -108,7 +109,7 @@ describe('Error case tests', () => {
 
   // Error handling for if the user attempts to update to a new password that is less than 8 characters long
   test('Fails when newPassword is less than 8 characters', () => {
-    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST);
+    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST) as AuthSuccessV1;
     const update = adminUserPasswordUpdate(user.userId, USER_PASSWORD, SHORT_PASSWORD);
 
     expect(update).toStrictEqual({
@@ -119,7 +120,7 @@ describe('Error case tests', () => {
 
   // Error handling for if the user attempts to update to a new password that does not have at least one letter
   test('Fails when newPassword does not contain a letter', () => {
-    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST);
+    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST) as AuthSuccessV1;
     const update = adminUserPasswordUpdate(user.userId, USER_PASSWORD, NUMBERS_ONLY);
 
     expect(update).toStrictEqual({
@@ -130,7 +131,7 @@ describe('Error case tests', () => {
 
   // Error handling for if the user attempts to update to a new password that does not have at least one number
   test('Fails when newPassword does not contain a number', () => {
-    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST);
+    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST) as AuthSuccessV1;
     const update = adminUserPasswordUpdate(user.userId, USER_PASSWORD, LETTERS_ONLY);
 
     expect(update).toStrictEqual({
