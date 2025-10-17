@@ -1,6 +1,6 @@
-import { adminAuthRegister } from '../auth.ts';
-import { adminQuizCreate, adminQuizList } from '../quiz.ts';
-import { clear } from '../other.js';
+import { adminAuthRegister } from '../auth';
+import { adminQuizCreate, adminQuizList } from '../quiz';
+import { clear } from '../other';
 
 // Test variables
 const VALID_EMAIL = 'test@example.com';

@@ -1,6 +1,6 @@
-import { adminAuthRegister } from '../auth.ts';
-import { adminQuizCreate } from '../quiz.ts';
-import { clear } from '../other.js';
+import { adminAuthRegister } from '../auth';
+import { adminQuizCreate } from '../quiz';
+import { clear } from '../other';
 
 // Main user variables
 const USER_EMAIL = 'z5476687@unsw.edu.au';
