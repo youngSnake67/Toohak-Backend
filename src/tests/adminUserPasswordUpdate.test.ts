@@ -1,6 +1,6 @@
 import { adminAuthRegister, adminUserPasswordUpdate, adminAuthLogin } from '../auth';
 import { clear } from '../other';
-import { AuthSuccessV1, ErrorObject, EmptyObject } from '../interfaces';
+import { AuthSuccessV1, ErrorObject } from '../interfaces';
 
 // Main user variables
 const USER_EMAIL = 'z5476687@unsw.edu.au';
@@ -25,7 +25,7 @@ describe('Success Case Tests', () => {
   // Function returns empty object on success
   test('User successfully updates their password', () => {
     const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST) as AuthSuccessV1;
-    const update = adminUserPasswordUpdate(user.userId, USER_PASSWORD, NEW_USER_PASSWORD) as EmptyObject;
+    const update = adminUserPasswordUpdate(user.userId, USER_PASSWORD, NEW_USER_PASSWORD);
 
     expect(update).toStrictEqual({});
   });
