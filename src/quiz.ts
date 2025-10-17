@@ -2,7 +2,7 @@
 // @ts-nocheck
 
 import { getData } from './dataStore';
-import { DataStore, EmptyObject, ErrorObject, QuizInfo } from './interfaces';
+import { DataStore, ErrorObject, QuizInfo, EmptyObject, StoredQuiz, StoredUser } from './interfaces';
 
 /**
  * Updates the name of a quiz for a given user.
@@ -13,12 +13,12 @@ import { DataStore, EmptyObject, ErrorObject, QuizInfo } from './interfaces';
  *
  * @returns {object} - Returns an empty object if successful, otherwise an error object.
  */
-function adminQuizNameUpdate(userId, quizId, name) {
-  // Fetch data from dataStore.js
-  const data = getData();
+function adminQuizNameUpdate(userId: number, quizId: number, name: string): EmptyObject {
+  // Fetch data from dataStore.ts
+  const data: DataStore = getData();
 
   // Check if the user exists
-  const user = data.users.find(currUser => currUser.userId === userId);
+  const user: StoredUser = data.users.find(currUser => currUser.userId === userId);
   if (!user) {
     return {
       error: 'UNAUTHORISED',
@@ -27,7 +27,7 @@ function adminQuizNameUpdate(userId, quizId, name) {
   }
 
   // Check if the quiz name has any special characters
-  const hasInvalidChar = /[^a-zA-Z0-9 ]/.test(name);
+  const hasInvalidChar: boolean = /[^a-zA-Z0-9 ]/.test(name);
   if (hasInvalidChar) {
     return {
       error: 'INVALID_QUIZ_NAME',
@@ -36,7 +36,7 @@ function adminQuizNameUpdate(userId, quizId, name) {
   }
 
   // Ensure quiz exists
-  const quiz = data.quizzes.find(currQuiz => currQuiz.quizId === quizId);
+  const quiz: StoredUser = data.quizzes.find(currQuiz => currQuiz.quizId === quizId);
   if (!quiz) {
     return {
       error: 'INVALID_QUIZ_ID',
@@ -53,7 +53,7 @@ function adminQuizNameUpdate(userId, quizId, name) {
   };
 
   // Check that the new quiz name does not already exist in the user's quizzes
-  const existingName = data.quizzes.find(
+  const existingName: StoredQuiz = data.quizzes.find(
     aQuiz => aQuiz.name === name
       && aQuiz.ownerId === userId
       && aQuiz.quizId !== quizId
@@ -89,12 +89,12 @@ function adminQuizNameUpdate(userId, quizId, name) {
  *
  * @returns {object} - Returns an empty object if successful, otherwise an error object.
  */
-function adminQuizRemove(userId, quizId) {
-  // Fetch data from dataStore.js
-  const data = getData();
+function adminQuizRemove(userId: number, quizId: number): EmptyObject {
+  // Fetch data from dataStore.ts
+  const data: DataStore = getData();
 
   // Check if the user exists
-  const user = data.users.find(currUser => currUser.userId === userId);
+  const user: StoredUser = data.users.find(currUser => currUser.userId === userId);
   if (!user) {
     return {
       error: 'UNAUTHORISED',
@@ -103,7 +103,7 @@ function adminQuizRemove(userId, quizId) {
   }
 
   // Ensure quiz exists
-  const quiz = data.quizzes.find(currQuiz => currQuiz.quizId === quizId);
+  const quiz: StoredQuiz = data.quizzes.find(currQuiz => currQuiz.quizId === quizId);
   if (!quiz) {
     return {
       error: 'INVALID_QUIZ_ID',
@@ -120,7 +120,7 @@ function adminQuizRemove(userId, quizId) {
   };
 
   // Find the quiz index and remove it from the array of quizzes in data
-  const quizIndex = data.quizzes.findIndex(quiz => quiz.quizId === quizId);
+  const quizIndex: number = data.quizzes.findIndex(quiz => quiz.quizId === quizId);
   data.quizzes.splice(quizIndex, 1);
 
   return {};
@@ -215,12 +215,12 @@ function adminQuizCreate(userId, name, description) {
  *
  * @returns {object} - An object which contains the list of quizzes of the user, each including the quizId and name.
  */
-function adminQuizList(userId) {
-  // Fetch data from dataStore.js
-  const data = getData();
+function adminQuizList(userId: number): QuizListReturn {
+  // Fetch data from dataStore.ts
+  const data: DataStore = getData();
 
   // Checks if the user exists
-  const user = data.users.find(currUser => currUser.userId === userId);
+  const user: StoredUser = data.users.find(currUser => currUser.userId === userId);
   if (!user) {
     return {
       error: 'UNAUTHORISED',
@@ -229,7 +229,7 @@ function adminQuizList(userId) {
   }
 
   // Adds each quiz that the owner owns to the quiz list
-  const quizList = { quizzes: [] };
+  const quizList: QuizListReturn = { quizzes: [] };
   for (const quiz of data.quizzes) {
     if (quiz.ownerId === userId) {
       quizList.quizzes.push({
