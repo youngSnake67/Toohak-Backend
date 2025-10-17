@@ -255,9 +255,12 @@ function adminQuizList(userId) {
  * @returns {number} - timeLastEdited - The timestamp when the quiz was last edited.
  * @returns {string} - description - The description of the quiz.
  */
-function adminQuizInfo(userId, quizId) {
-  // Fetch data from dataStore.js
-  const data = getData();
+function adminQuizInfo(
+  userId: number,
+  quizId: number
+): QuizInfo | ErrorObject {
+  // Fetch data from dataStore.ts
+  const data: DataStore = getData();
 
   // Check userId is a valid user
   const user = data.users.find(u => u.userId === userId);

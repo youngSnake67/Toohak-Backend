@@ -2,7 +2,8 @@
     "compilerOptions": {
       "esModuleInterop": true,
       "allowSyntheticDefaultImports": true,
-      "noImplicitAny": true,
+      "noImplicitAny": false,
+      "checkJs": false,
       "noEmit": true,
       "resolveJsonModule": true,
       "allowJs": true,

@@ -1,4 +1,4 @@
-import { adminQuizNameUpdate, adminQuizInfo, adminQuizCreate } from '../quiz.js';
+import { adminQuizNameUpdate, adminQuizInfo, adminQuizCreate } from '../quiz.ts';
 import { adminAuthRegister } from '../auth.js';
 import { clear } from '../other.js';
 
