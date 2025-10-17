@@ -1,7 +1,6 @@
 import { adminQuizRemove, adminQuizList, adminQuizCreate } from '../quiz';
 import { adminAuthRegister } from '../auth';
 import { clear } from '../other';
-import { type } from 'os';
 
 // Test constants for users and quizzes
 const VALID_EMAIL = 'funky.email@gmail.com';
@@ -17,7 +16,7 @@ const QUIZ_NAME2 = 'Yuva quiz2';
 const VALID_DESCRIPTION = 'a very nice description';
 const NON_EXISTENT_QUIZ_ID = 1234431342;
 
-type adminAuthRegisterReturn = { userId: number};
+type adminAuthRegisterReturn = { userId: number };
 type adminQuizCreateReturn = { quizId: number };
 describe('Tests for adminQuizRemove', () => {
   let newUserId: number, newUserQuiz: number, newUserQuiz2: number, secondUserId: number, secondUserQuiz: number;

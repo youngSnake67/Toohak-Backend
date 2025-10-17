@@ -1,5 +1,5 @@
-import { adminAuthRegister } from '../auth.ts';
-import { clear } from '../other.js';
+import { adminAuthRegister } from '../auth';
+import { clear } from '../other';
 
 // Reusable test data variables
 
