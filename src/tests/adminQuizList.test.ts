@@ -1,6 +1,6 @@
-import { adminQuizList, adminQuizRemove, adminQuizCreate } from '../quiz.ts';
-import { adminAuthRegister } from '../auth.ts';
-import { clear } from '../other.js';
+import { adminQuizList, adminQuizRemove, adminQuizCreate } from '../quiz';
+import { adminAuthRegister } from '../auth';
+import { clear } from '../other';
 
 // Reusable Test Data
 
@@ -19,40 +19,43 @@ const VALID_DESCRIPTION = 'a very nice description';
 // An arbitrary ID guaranteed not to exist for error testing
 const NON_EXISTENT_USER_ID = 1231231324;
 
+type adminAuthRegisterReturn = { userId: number };
+type adminQuizCreateReturn = { quizId: number };
+
 // Test suite for the adminQuizList function
 describe('Tests for adminQuizList', () => {
   // Define state variables to be used across tests
-  let newUserId, newQuizId, secondQuizId, emptyUserId;
+  let newUserId: number, newQuizId: number, secondQuizId: number, emptyUserId: number;
 
   // This block runs before each test to set up a consistent state
   beforeEach(() => {
     clear();
     // Register a primary user who will own quizzes
-    newUserId = adminAuthRegister(
+    newUserId = (adminAuthRegister(
       VALID_EMAIL,
       VALID_PASSWORD,
       VALID_USER_NAME,
       VALID_USER_LAST_NAME
-    ).userId;
+    ) as adminAuthRegisterReturn).userId;
     // Create a first quiz for the primary user
-    newQuizId = adminQuizCreate(
+    newQuizId = (adminQuizCreate(
       newUserId,
       QUIZ_NAME,
       VALID_DESCRIPTION
-    ).quizId;
+    ) as adminQuizCreateReturn).quizId;
     // Create a second quiz for the primary user
-    secondQuizId = adminQuizCreate(
+    secondQuizId = (adminQuizCreate(
       newUserId,
       QUIZ_NAME2,
       VALID_DESCRIPTION
-    ).quizId;
+    ) as adminQuizCreateReturn).quizId;
     // Register a second user who will have no quizzes
-    emptyUserId = adminAuthRegister(
+    emptyUserId = (adminAuthRegister(
       EMPTY_EMAIL,
       VALID_PASSWORD,
       VALID_USER_NAME,
       VALID_USER_LAST_NAME
-    ).userId;
+    ) as adminAuthRegisterReturn).userId;
 
     // At this point:
     // newUserId has two quizzes: newQuizId and secondQuizId
