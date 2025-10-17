@@ -1,5 +1,6 @@
 import { adminAuthRegister } from '../auth';
 import { clear } from '../other';
+import { AuthSuccessV1, ErrorObject } from '../interfaces';
 
 // Reusable test data variables
 
@@ -57,7 +58,8 @@ describe('adminAuthRegister', () => {
       VALID_PASSWORD,
       VALID_FIRST_NAME,
       VALID_LAST_NAME
-    );
+    ) as AuthSuccessV1;
+
     expect(result).toStrictEqual({
       userId: expect.any(Number),
     });
@@ -70,13 +72,15 @@ describe('adminAuthRegister', () => {
       VALID_PASSWORD,
       VALID_FIRST_NAME_USER1,
       VALID_LAST_NAME_USER1
-    );
+    ) as AuthSuccessV1;
+
     const user2 = adminAuthRegister(
       VALID_EMAIL_USER2,
       VALID_PASSWORD,
       VALID_FIRST_NAME_USER2,
       VALID_LAST_NAME_USER2
-    );
+    ) as AuthSuccessV1;
+
     expect(user1.userId).not.toBe(user2.userId);
   });
 
@@ -87,7 +91,8 @@ describe('adminAuthRegister', () => {
       VALID_PASSWORD,
       FIRST_NAME_WITH_SPECIALS,
       LAST_NAME_WITH_SPECIALS
-    );
+    ) as AuthSuccessV1;
+
     expect(result).toStrictEqual({
       userId: expect.any(Number),
     });
@@ -101,14 +106,16 @@ describe('adminAuthRegister', () => {
       VALID_PASSWORD,
       MIN_LENGTH_FIRST_NAME,
       MIN_LENGTH_LAST_NAME
-    );
+    ) as AuthSuccessV1;
+
     // Test maximum length boundary
     const result2 = adminAuthRegister(
       VALID_EMAIL_USER2,
       VALID_PASSWORD,
       MAX_LENGTH_FIRST_NAME,
       MAX_LENGTH_LAST_NAME
-    );
+    ) as AuthSuccessV1;
+
     expect(result1).toStrictEqual({
       userId: expect.any(Number)
     });
@@ -124,7 +131,8 @@ describe('adminAuthRegister', () => {
       PASSWORD_EIGHT_CHAR,
       VALID_FIRST_NAME,
       VALID_LAST_NAME
-    );
+    ) as AuthSuccessV1;
+
     expect(result).toStrictEqual({
       userId: expect.any(Number),
     });
@@ -140,7 +148,8 @@ describe('adminAuthRegister', () => {
       VALID_PASSWORD,
       VALID_FIRST_NAME,
       VALID_LAST_NAME
-    );
+    ) as ErrorObject;
+
     expect(result).toStrictEqual({
       error: 'INVALID_EMAIL',
       message: expect.any(String),
@@ -150,14 +159,21 @@ describe('adminAuthRegister', () => {
   // Ensure an email that is already in use cannot be registered again
   test('Returns error for already registered email', () => {
     // First, register the user successfully
-    adminAuthRegister(VALID_EMAIL_USER1, VALID_PASSWORD, VALID_FIRST_NAME_USER1, VALID_LAST_NAME_USER1);
+    adminAuthRegister(
+      VALID_EMAIL_USER1,
+      VALID_PASSWORD,
+      VALID_FIRST_NAME_USER1,
+      VALID_LAST_NAME_USER1
+    );
+
     // Then, attempt to register again with the same email
     const result = adminAuthRegister(
       VALID_EMAIL_USER1,
       VALID_PASSWORD,
       VALID_FIRST_NAME_USER2,
       VALID_LAST_NAME_USER2
-    );
+    ) as ErrorObject;
+
     expect(result).toStrictEqual({
       error: 'INVALID_EMAIL',
       message: expect.any(String),
@@ -172,7 +188,8 @@ describe('adminAuthRegister', () => {
       PASSWORD_SHORT,
       VALID_FIRST_NAME,
       VALID_LAST_NAME
-    );
+    ) as ErrorObject;
+
     expect(result).toStrictEqual({
       error: 'INVALID_PASSWORD',
       message: expect.any(String),
@@ -186,7 +203,8 @@ describe('adminAuthRegister', () => {
       PASSWORD_NO_NUMBER,
       VALID_FIRST_NAME,
       VALID_LAST_NAME
-    );
+    ) as ErrorObject;
+
     expect(result).toStrictEqual({
       error: 'INVALID_PASSWORD',
       message: expect.any(String),
@@ -200,7 +218,8 @@ describe('adminAuthRegister', () => {
       PASSWORD_NO_LETTER,
       VALID_FIRST_NAME,
       VALID_LAST_NAME
-    );
+    ) as ErrorObject;
+
     expect(result).toStrictEqual({
       error: 'INVALID_PASSWORD',
       message: expect.any(String),
@@ -214,7 +233,8 @@ describe('adminAuthRegister', () => {
       PASSWORD_SPECIAL_ONLY,
       VALID_FIRST_NAME,
       VALID_LAST_NAME
-    );
+    ) as ErrorObject;
+
     expect(result).toStrictEqual({
       error: 'INVALID_PASSWORD',
       message: expect.any(String),
@@ -229,7 +249,8 @@ describe('adminAuthRegister', () => {
       VALID_PASSWORD,
       INVALID_FIRST_NAME,
       VALID_LAST_NAME
-    );
+    ) as ErrorObject;
+
     expect(result).toStrictEqual({
       error: 'INVALID_FIRST_NAME',
       message: expect.any(String),
@@ -243,7 +264,8 @@ describe('adminAuthRegister', () => {
       VALID_PASSWORD,
       SHORT_FIRST_NAME,
       VALID_LAST_NAME
-    );
+    ) as ErrorObject;
+
     expect(result).toStrictEqual({
       error: 'INVALID_FIRST_NAME',
       message: expect.any(String),
@@ -257,7 +279,8 @@ describe('adminAuthRegister', () => {
       VALID_PASSWORD,
       LONG_FIRST_NAME,
       VALID_LAST_NAME
-    );
+    ) as ErrorObject;
+
     expect(result).toStrictEqual({
       error: 'INVALID_FIRST_NAME',
       message: expect.any(String),
@@ -272,7 +295,8 @@ describe('adminAuthRegister', () => {
       VALID_PASSWORD,
       VALID_FIRST_NAME,
       INVALID_LAST_NAME
-    );
+    ) as ErrorObject;
+
     expect(result).toStrictEqual({
       error: 'INVALID_LAST_NAME',
       message: expect.any(String),
@@ -286,7 +310,8 @@ describe('adminAuthRegister', () => {
       VALID_PASSWORD,
       VALID_FIRST_NAME,
       SHORT_LAST_NAME
-    );
+    ) as ErrorObject;
+
     expect(result).toStrictEqual({
       error: 'INVALID_LAST_NAME',
       message: expect.any(String),
@@ -300,7 +325,8 @@ describe('adminAuthRegister', () => {
       VALID_PASSWORD,
       VALID_FIRST_NAME,
       LONG_LAST_NAME
-    );
+    ) as ErrorObject;
+
     expect(result).toStrictEqual({
       error: 'INVALID_LAST_NAME',
       message: expect.any(String),
