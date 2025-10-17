@@ -1,4 +1,5 @@
 import { adminAuthRegister, adminAuthLogin } from '../auth';
+import { AuthSuccessV1 } from '../interfaces';
 import { clear } from '../other';
 
 // Define valid user details for registration and successful login tests
@@ -14,14 +15,14 @@ const RANDOM_PASSWORD = 'diffyPassword123';
 // Test suite for the adminAuthLogin function
 describe('This tests the adminAuthLogin function', () => {
   // A variable to hold the registered user's details
-  let user;
+  let user: AuthSuccessV1;
 
   beforeEach(() => {
     // Clear any existing data to ensure a clean slate for each test
     clear();
 
     // Register a new user so we have a valid account to test login against
-    user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
+    user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST) as AuthSuccessV1;
   });
 
   // Grouping tests for successful login scenarios
