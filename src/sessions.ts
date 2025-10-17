@@ -1,5 +1,10 @@
 import { getData } from './dataStore';
 import { DataStore } from './interfaces';
+import crypto from 'crypto';
+
+// Constants for token generation for readability and easy modification
+const TOKEN_NUM_BYTES = 16;
+const TOKEN_ENCODING = 'hex';
 
 /**
   * Validates a session token and returns the associated user ID if the session is active
@@ -24,4 +29,18 @@ function getUserIdFromToken(token: string): number | null {
   return session.userId;
 }
 
-export { getUserIdFromToken };
+/**
+  * A private helper function that generates a cryptographically secure, random string
+  * to be used as a session token. The properties of the token are controlled by
+  * the TOKEN_NUM_BYTES and TOKEN_ENCODING constants.
+  *
+  * @private
+  *
+  * @returns {string} - A unique, hexadecimal string to be used as a session token.
+*/
+function generateSessionToken(): string {
+  return crypto.randomBytes(TOKEN_NUM_BYTES).toString(TOKEN_ENCODING);
+}
+
+export { getUserIdFromToken, generateSessionToken };
+
