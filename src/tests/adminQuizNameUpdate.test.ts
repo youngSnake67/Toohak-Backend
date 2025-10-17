@@ -1,6 +1,6 @@
-import { adminQuizNameUpdate, adminQuizInfo, adminQuizCreate } from '../quiz.ts';
-import { adminAuthRegister } from '../auth.ts';
-import { clear } from '../other.js';
+import { adminQuizNameUpdate, adminQuizInfo, adminQuizCreate } from '../quiz';
+import { adminAuthRegister } from '../auth';
+import { clear } from '../other';
 
 // Reusable Test Data
 
@@ -30,40 +30,49 @@ const TOO_SHORT_NAME = 'ha';
 const INVALID_QUIZ_NAME = '#21 %31w';
 const INVALID_QUIZ_NAME2 = '543@!*';
 
+type adminAuthRegisterReturn = { userId: number };
+type adminQuizCreateReturn = { quizId: number };
+interface QuizInfo {
+  quizId: number;
+  name: string;
+  timeCreated: number;
+  timeLastEdited: number;
+  description: string;
+};
 // Test suite for the adminQuizNameUpdate function
 describe('Tests for adminQuizNameUpdate', () => {
   // Define state variables to hold IDs created in the setup
-  let newUserId, newQuizId, secondQuizId, secondUserId;
+  let newUserId: number, newQuizId: number, secondQuizId: number, secondUserId: number;
 
   // This block runs before each test to set up a consistent initial state
   beforeEach(() => {
     clear();
     // Register a primary user
-    newUserId = adminAuthRegister(
+    newUserId = (adminAuthRegister(
       VALID_EMAIL,
       VALID_PASSWORD,
       VALID_USER_NAME,
       VALID_USER_LAST_NAME
-    ).userId;
+    ) as adminAuthRegisterReturn).userId;
     // Create one quiz for the primary user
-    newQuizId = adminQuizCreate(
+    newQuizId = (adminQuizCreate(
       newUserId,
       QUIZ_NAME,
       VALID_DESCRIPTION
-    ).quizId;
+    ) as adminQuizCreateReturn).quizId;
     // Register a secondary user for ownership tests
-    secondUserId = adminAuthRegister(
+    secondUserId = (adminAuthRegister(
       ANOTHER_VALID_EMAIL,
       VALID_PASSWORD,
       VALID_USER_NAME,
       VALID_USER_LAST_NAME
-    ).userId;
+    ) as adminAuthRegisterReturn).userId;
     // Create two quizzes for the secondary user to test for name duplication
-    secondQuizId = adminQuizCreate(
+    secondQuizId = (adminQuizCreate(
       secondUserId,
       QUIZ_NAME2,
       VALID_DESCRIPTION
-    ).quizId;
+    ) as adminQuizCreateReturn).quizId;
     adminQuizCreate(
       secondUserId,
       QUIZ_NAME3,
@@ -86,7 +95,7 @@ describe('Tests for adminQuizNameUpdate', () => {
     test('Updated name to "a better name"', () => {
       const BEFORE_UPDATE = Math.floor(Date.now() / 1000);
       adminQuizNameUpdate(newUserId, newQuizId, NEW_NAME);
-      const quizInfo = adminQuizInfo(newUserId, newQuizId);
+      const quizInfo = adminQuizInfo(newUserId, newQuizId) as QuizInfo;
       // Verify the name and other details are correct
       expect(quizInfo).toStrictEqual({
         quizId: newQuizId,
@@ -103,11 +112,13 @@ describe('Tests for adminQuizNameUpdate', () => {
     test('Updated to new name, then updated back to old name', () => {
       // First update: change the quiz to the new name
       adminQuizNameUpdate(newUserId, newQuizId, NEW_NAME);
-      expect(adminQuizInfo(newUserId, newQuizId).name).toBe(NEW_NAME);
+      const updatedName = adminQuizInfo(newUserId, newQuizId) as QuizInfo;
+      expect(updatedName.name).toBe(NEW_NAME);
 
       // Second update: change the quiz back to the original name
       adminQuizNameUpdate(newUserId, newQuizId, QUIZ_NAME);
-      expect(adminQuizInfo(newUserId, newQuizId).name).toBe(QUIZ_NAME);
+      const backName = adminQuizInfo(newUserId, newQuizId) as QuizInfo;
+      expect(backName.name).toBe(QUIZ_NAME);
     });
 
     // Checks that updating a quiz to its current name is a valid operation
