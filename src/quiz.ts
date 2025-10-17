@@ -307,9 +307,9 @@ function adminQuizInfo(
  *
  * @returns {object} - Returns an empty object.
 */
-function adminQuizDescriptionUpdate(userId, quizId, description) {
+function adminQuizDescriptionUpdate(userId: number, quizId: number, description: string): ErrorObject | EmptyObject {
   // Fetch latest user and quiz data
-  const data = getData();
+  const data: DataStore = getData();
 
   // Get user object that matches the userId parameter
   const user = data.users.find(user => user.userId === userId);
