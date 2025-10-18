@@ -1,6 +1,7 @@
 import { adminAuthRegister } from '../auth';
 import { adminQuizCreate, adminQuizList } from '../quiz';
 import { clear } from '../other';
+import { AuthSuccessV1 } from '../interfaces';
 
 // Test variables
 const VALID_EMAIL = 'test@example.com';
@@ -18,7 +19,7 @@ describe('Tests for clear function', () => {
 
     // Test that clear works as expected after data has been added to the system
     test('Clear works successfully after registering user and creating quiz', () => {
-      const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
+      const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST) as AuthSuccessV1;
       expect(user).toStrictEqual({ userId: expect.any(Number) });
 
       const quiz = adminQuizCreate(user.userId, 'Test', 'Do we got this?');
@@ -39,14 +40,14 @@ describe('Tests for clear function', () => {
     // Test the primary side effect of clear() by checking if user data is actually removed
     test('After clear, quizzes list is empty for user', () => {
       // Create a user and a quiz
-      const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
+      const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST) as AuthSuccessV1;
       adminQuizCreate(user.userId, 'Test', 'Do we got this?');
 
       // Clear all data from the application
       clear();
 
       // Re-register the same user, as the original was deleted by clear()
-      const newUser = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
+      const newUser = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST) as AuthSuccessV1;
 
       // Check that the re-registered user has no quizzes associated with them
       const quizzes = adminQuizList(newUser.userId);
