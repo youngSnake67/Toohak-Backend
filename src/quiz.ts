@@ -58,9 +58,9 @@ function adminQuizNameUpdate(token: string, quizId: number, name: string): Empty
 
   // Check that the new quiz name does not already exist in the user's quizzes
   const existingName: StoredQuiz | undefined = data.quizzes.find(
-    aQuiz => aQuiz.name === name &&
-      aQuiz.ownerId === userId &&
-      aQuiz.quizId !== quizId
+    aQuiz => aQuiz.name === name
+      && aQuiz.ownerId === userId
+      && aQuiz.quizId !== quizId
   );
 
   if (existingName) {

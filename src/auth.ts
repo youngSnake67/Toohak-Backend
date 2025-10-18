@@ -116,11 +116,11 @@ function adminUserDetailsUpdate(token: string, email: string, nameFirst: string,
   // - Apostrophes
   for (const letter of nameFirst) {
     if (
-      !(letter >= 'a' && letter <= 'z') &&
-      !(letter >= 'A' && letter <= 'Z') &&
-      letter !== ' ' &&
-      letter !== '-' &&
-      letter !== '\''
+      !(letter >= 'a' && letter <= 'z')
+      && !(letter >= 'A' && letter <= 'Z')
+      && letter !== ' '
+      && letter !== '-'
+      && letter !== '\''
     ) {
       return {
         error: 'INVALID_FIRST_NAME',
@@ -145,11 +145,11 @@ function adminUserDetailsUpdate(token: string, email: string, nameFirst: string,
   // - Apostrophes
   for (const letter of nameLast) {
     if (
-      !(letter >= 'a' && letter <= 'z') &&
-      !(letter >= 'A' && letter <= 'Z') &&
-      letter !== ' ' &&
-      letter !== '-' &&
-      letter !== '\''
+      !(letter >= 'a' && letter <= 'z')
+      && !(letter >= 'A' && letter <= 'Z')
+      && letter !== ' '
+      && letter !== '-'
+      && letter !== '\''
     ) {
       return {
         error: 'INVALID_LAST_NAME',
@@ -317,11 +317,11 @@ function adminAuthRegister(
   // - Apostrophes
   for (const letter of nameFirst) {
     if (
-      !(letter >= 'a' && letter <= 'z') &&
-      !(letter >= 'A' && letter <= 'Z') &&
-      letter !== ' ' &&
-      letter !== '-' &&
-      letter !== '\''
+      !(letter >= 'a' && letter <= 'z')
+      && !(letter >= 'A' && letter <= 'Z')
+      && letter !== ' '
+      && letter !== '-'
+      && letter !== '\''
     ) {
       return {
         error: 'INVALID_FIRST_NAME',
@@ -346,11 +346,11 @@ function adminAuthRegister(
   // - Apostrophes
   for (const letter of nameLast) {
     if (
-      !(letter >= 'a' && letter <= 'z') &&
-      !(letter >= 'A' && letter <= 'Z') &&
-      letter !== ' ' &&
-      letter !== '-' &&
-      letter !== '\''
+      !(letter >= 'a' && letter <= 'z')
+      && !(letter >= 'A' && letter <= 'Z')
+      && letter !== ' '
+      && letter !== '-'
+      && letter !== '\''
     ) {
       return {
         error: 'INVALID_LAST_NAME',
