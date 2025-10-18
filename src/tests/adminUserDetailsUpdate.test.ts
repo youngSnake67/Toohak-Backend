@@ -1,4 +1,5 @@
 import { adminAuthRegister, adminUserDetailsUpdate, adminUserDetails } from '../auth';
+import { AuthSuccessV1, UserDetails } from '../interfaces';
 import { clear } from '../other';
 
 // Define valid user data for testing
@@ -38,8 +39,13 @@ describe('adminUserDetailsUpdate', () => {
     // Test that a user's details can be successfully updated
     test('Successfully updates user details', () => {
       // Register a new user
+<<<<<<< HEAD:src/tests/adminUserDetailsUpdate.test.js
       const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
       expect(user).toStrictEqual({ token: expect.any(String) });
+=======
+      const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST) as AuthSuccessV1;
+      expect(user).toStrictEqual({ userId: expect.any(Number) });
+>>>>>>> master:src/tests/adminUserDetailsUpdate.test.ts
 
       // Update the user's details
       const result = adminUserDetailsUpdate(user.token, VALID_EMAIL2, VALID_NAME_FIRST2, VALID_NAME_LAST2);
@@ -47,7 +53,11 @@ describe('adminUserDetailsUpdate', () => {
       expect(result).toStrictEqual({});
 
       // Fetch the updated details to confirm the changes
+<<<<<<< HEAD:src/tests/adminUserDetailsUpdate.test.js
       const updatedDetails = adminUserDetails(user.token);
+=======
+      const updatedDetails = adminUserDetails(user.userId) as UserDetails;
+>>>>>>> master:src/tests/adminUserDetailsUpdate.test.ts
       expect(updatedDetails.user).toStrictEqual({
         userId: user.userId,
         email: VALID_EMAIL2,
@@ -75,7 +85,7 @@ describe('adminUserDetailsUpdate', () => {
 
     // Test for an error when the new email has an invalid format
     test('Email is wrong format', () => {
-      const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
+      const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST) as AuthSuccessV1;
       const result = adminUserDetailsUpdate(
         user.token,
         INVALID_EMAIL_FORMAT,
@@ -91,8 +101,8 @@ describe('adminUserDetailsUpdate', () => {
     // Test for an error when the new email is already in use by another user
     test('This fails when email is already used by another user', () => {
       // Register two users
-      adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
-      const user2 = adminAuthRegister(VALID_EMAIL2, VALID_PASSWORD2, VALID_NAME_FIRST2, VALID_NAME_LAST2);
+      adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST) as AuthSuccessV1;
+      const user2 = adminAuthRegister(VALID_EMAIL2, VALID_PASSWORD2, VALID_NAME_FIRST2, VALID_NAME_LAST2) as AuthSuccessV1;
 
       // Attempt to update user2's email to user1's email
       const result = adminUserDetailsUpdate(
@@ -109,7 +119,7 @@ describe('adminUserDetailsUpdate', () => {
 
     // Test for an error when the first name is too short
     test('This fails when first name length is too short', () => {
-      const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
+      const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST) as AuthSuccessV1;
       const result = adminUserDetailsUpdate(
         user.token,
         VALID_EMAIL,
@@ -124,7 +134,7 @@ describe('adminUserDetailsUpdate', () => {
 
     // Test for an error when the first name is too long
     test('This fails when first name length is too long', () => {
-      const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
+      const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST) as AuthSuccessV1;
       const result = adminUserDetailsUpdate(
         user.token,
         VALID_EMAIL,
@@ -139,7 +149,7 @@ describe('adminUserDetailsUpdate', () => {
 
     // Test for an error when the first name contains invalid characters
     test('This test fails when first name contains invalid characters', () => {
-      const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
+      const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST) as AuthSuccessV1;
       const result = adminUserDetailsUpdate(
         user.token,
         VALID_EMAIL,
@@ -154,7 +164,7 @@ describe('adminUserDetailsUpdate', () => {
 
     // Test for an error when the last name is too short
     test('This test fails when last name length is too short', () => {
-      const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
+      const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST) as AuthSuccessV1;
       const result = adminUserDetailsUpdate(
         user.token,
         VALID_EMAIL,
@@ -169,7 +179,7 @@ describe('adminUserDetailsUpdate', () => {
 
     // Test for an error when the last name is too long
     test('Fails when last name length is too long', () => {
-      const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
+      const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST) as AuthSuccessV1;
       const result = adminUserDetailsUpdate(
         user.token,
         VALID_EMAIL,
@@ -184,7 +194,7 @@ describe('adminUserDetailsUpdate', () => {
 
     // Test for an error when the last name contains invalid characters
     test('This test fails when last name contains invalid characters', () => {
-      const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
+      const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST) as AuthSuccessV1;
       const result = adminUserDetailsUpdate(
         user.token,
         VALID_EMAIL,

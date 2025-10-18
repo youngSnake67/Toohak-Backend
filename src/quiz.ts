@@ -1,8 +1,5 @@
-/* eslint-disable @typescript-eslint/ban-ts-comment */
-// @ts-nocheck
-
 import { getData } from './dataStore';
-import { DataStore, ErrorObject, QuizInfo, EmptyObject, StoredQuiz, StoredUser } from './interfaces';
+import { DataStore, ErrorObject, QuizInfo, QuizIdReturn, EmptyObject, StoredQuiz, StoredUser, QuizListItem, QuizListReturn } from './interfaces';
 import { getUserIdFromToken } from './sessions';
 
 /**
@@ -25,7 +22,7 @@ function adminQuizNameUpdate(token: string, quizId: number, name: string): Empty
   const data: DataStore = getData();
 
   // Check if the user exists
-  const user: StoredUser = data.users.find(currUser => currUser.userId === userId);
+  const user: StoredUser | undefined = data.users.find(currUser => currUser.userId === userId);
   if (!user) {
     return {
       error: 'UNAUTHORISED',
@@ -43,7 +40,7 @@ function adminQuizNameUpdate(token: string, quizId: number, name: string): Empty
   }
 
   // Ensure quiz exists
-  const quiz: StoredUser = data.quizzes.find(currQuiz => currQuiz.quizId === quizId);
+  const quiz: StoredQuiz | undefined = data.quizzes.find(currQuiz => currQuiz.quizId === quizId);
   if (!quiz) {
     return {
       error: 'INVALID_QUIZ_ID',
@@ -60,7 +57,7 @@ function adminQuizNameUpdate(token: string, quizId: number, name: string): Empty
   };
 
   // Check that the new quiz name does not already exist in the user's quizzes
-  const existingName: StoredQuiz = data.quizzes.find(
+  const existingName: StoredQuiz | undefined = data.quizzes.find(
     aQuiz => aQuiz.name === name
       && aQuiz.ownerId === userId
       && aQuiz.quizId !== quizId
@@ -96,7 +93,7 @@ function adminQuizNameUpdate(token: string, quizId: number, name: string): Empty
  *
  * @returns {object} - Returns an empty object if successful, otherwise an error object.
  */
-function adminQuizRemove(token: string, quizId: number): EmptyObject {
+function adminQuizRemove(token: string, quizId: number): EmptyObject | ErrorObject {
   // Authorise the user
   const userId = getUserIdFromToken(token);
   if (userId === null) {
@@ -107,7 +104,7 @@ function adminQuizRemove(token: string, quizId: number): EmptyObject {
   const data: DataStore = getData();
 
   // Check if the user exists
-  const user: StoredUser = data.users.find(currUser => currUser.userId === userId);
+  const user: StoredUser | undefined = data.users.find(currUser => currUser.userId === userId);
   if (!user) {
     return {
       error: 'UNAUTHORISED',
@@ -116,7 +113,7 @@ function adminQuizRemove(token: string, quizId: number): EmptyObject {
   }
 
   // Ensure quiz exists
-  const quiz: StoredQuiz = data.quizzes.find(currQuiz => currQuiz.quizId === quizId);
+  const quiz: StoredQuiz | undefined = data.quizzes.find(currQuiz => currQuiz.quizId === quizId);
   if (!quiz) {
     return {
       error: 'INVALID_QUIZ_ID',
@@ -148,7 +145,7 @@ function adminQuizRemove(token: string, quizId: number): EmptyObject {
  *
  * @returns {object} - Returns the quizId value of the newly created quiz.
  */
-function adminQuizCreate(token: string, name, description) {
+function adminQuizCreate(token: string, name: string, description: string): QuizIdReturn | ErrorObject {
   // Authorise the user
   const userId = getUserIdFromToken(token);
   if (userId === null) {
@@ -156,9 +153,9 @@ function adminQuizCreate(token: string, name, description) {
   }
 
   // Fetch data for users and quizzes in dataStore
-  const data = getData();
-  const userData = getData().users;
-  const quizData = getData().quizzes;
+  const data: DataStore = getData();
+  const userData = data.users;
+  const quizData = data.quizzes;
 
   // Check if the user with the given userId exists
   const user = userData.find(user => user.userId === userId);
@@ -234,7 +231,7 @@ function adminQuizCreate(token: string, name, description) {
  *
  * @returns {object} - An object which contains the list of quizzes of the user, each including the quizId and name.
  */
-function adminQuizList(token: string): QuizListReturn {
+function adminQuizList(token: string): QuizListReturn | ErrorObject {
   // Authorise the user
   const userId = getUserIdFromToken(token);
   if (userId === null) {
@@ -245,7 +242,7 @@ function adminQuizList(token: string): QuizListReturn {
   const data: DataStore = getData();
 
   // Checks if the user exists
-  const user: StoredUser = data.users.find(currUser => currUser.userId === userId);
+  const user: StoredUser | undefined = data.users.find(currUser => currUser.userId === userId);
   if (!user) {
     return {
       error: 'UNAUTHORISED',
@@ -254,17 +251,17 @@ function adminQuizList(token: string): QuizListReturn {
   }
 
   // Adds each quiz that the owner owns to the quiz list
-  const quizList: QuizListReturn = { quizzes: [] };
+  const quizList: Array<QuizListItem> = [];
   for (const quiz of data.quizzes) {
     if (quiz.ownerId === userId) {
-      quizList.quizzes.push({
+      quizList.push({
         quizId: quiz.quizId,
         name: quiz.name
       });
     }
   }
 
-  return quizList;
+  return { quizzes: quizList  };
 }
 
 /**

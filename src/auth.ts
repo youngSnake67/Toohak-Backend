@@ -1,6 +1,3 @@
-/* eslint-disable @typescript-eslint/ban-ts-comment */
-// @ts-nocheck
-
 import { getData } from './dataStore';
 import validator from 'validator';
 import { DataStore, StoredUser, EmptyObject, ErrorObject, AuthSuccess, UserDetails } from './interfaces';
@@ -67,9 +64,9 @@ function adminAuthLogin(email: string, password: string): ErrorObject | AuthSucc
   *
   * @returns {object} - returns empty object on success
 */
-function adminUserDetailsUpdate(token: string, email, nameFirst, nameLast) {
+function adminUserDetailsUpdate(token: string, email: string, nameFirst: string, nameLast: string): EmptyObject | ErrorObject {
   // Fetch data from dataStore.js
-  const data = getData();
+  const data: DataStore = getData();
   const userId = getUserIdFromToken(token);
 
   // Find the relevant user in dataStore using the userId and error handling
