@@ -3,9 +3,9 @@ import { DataStore, ErrorObject, QuizInfo, QuizIdReturn, EmptyObject, StoredQuiz
 import { getUserIdFromToken } from './sessions';
 
 /**
- * Updates the name of a quiz for a given user.
+ * Updates the name of a quiz for an authenticated user.
  *
- * @param {number} userId - The numeric identifier of the user.
+ * @param {string} token - The session token of the authenticated user.
  * @param {number} quizId - The numeric identifier of the quiz.
  * @param {string} name - The new name of the quiz.
  *
@@ -58,9 +58,9 @@ function adminQuizNameUpdate(token: string, quizId: number, name: string): Empty
 
   // Check that the new quiz name does not already exist in the user's quizzes
   const existingName: StoredQuiz | undefined = data.quizzes.find(
-    aQuiz => aQuiz.name === name
-      && aQuiz.ownerId === userId
-      && aQuiz.quizId !== quizId
+    aQuiz => aQuiz.name === name &&
+      aQuiz.ownerId === userId &&
+      aQuiz.quizId !== quizId
   );
 
   if (existingName) {
@@ -86,9 +86,9 @@ function adminQuizNameUpdate(token: string, quizId: number, name: string): Empty
 }
 
 /**
- * Deletes a quiz permanently for a given user.
+ * Deletes a quiz permanently for an authenticated user.
  *
- * @param {number} userId - The user indentifier.
+ * @param {string} token - The session token of the authenticated user.
  * @param {number} quizId - The quiz indentifier.
  *
  * @returns {object} - Returns an empty object if successful, otherwise an error object.
@@ -137,9 +137,9 @@ function adminQuizRemove(token: string, quizId: number): EmptyObject | ErrorObje
 }
 
 /**
- * Given basic details about a new quiz, create one for the logged in user.
+ * Given basic details about a new quiz, creates one for the authenticated user.
  *
- * @param {number} userId - The unique identifier of the logged in user.
+ * @param {string} token - The session token of the authenticated user.
  * @param {string} name - The name of the quiz.
  * @param {string} description - The description of the quiz.
  *
@@ -225,9 +225,9 @@ function adminQuizCreate(token: string, name: string, description: string): Quiz
 }
 
 /**
- * Returns a list of all the quizzes the current user owns.
+ * Returns a list of all the quizzes the authenticated user owns.
  *
- * @param {number} userId - A numeric identifier for the user.
+ * @param {string} token - The session token of the authenticated user.
  *
  * @returns {object} - An object which contains the list of quizzes of the user, each including the quizId and name.
  */
@@ -265,9 +265,9 @@ function adminQuizList(token: string): QuizListReturn | ErrorObject {
 }
 
 /**
- * Retrieves all relevant information about a quiz for a given user.
+ * Retrieves all relevant information about a quiz for an authenticated user.
  *
- * @param {number} userId - The unique ID of the user requesting the quiz info.
+ * @param {string} token - The session token of the authenticated user.
  * @param {number} quizId - The unique ID of the quiz.
  *
  * @returns {object} - Object containing quiz details:
@@ -327,9 +327,9 @@ function adminQuizInfo(
 }
 
 /**
- * Updates the description of the relevant quiz.
+ * Updates the description of a quiz for an authenticated user.
  *
- * @param {number} userId - The unique identifier for the user.
+ * @param {string} token - The session token of the authenticated user.
  * @param {number} quizId - The unique identifier for the quiz.
  * @param {string} description - The new description for the quiz.
  *

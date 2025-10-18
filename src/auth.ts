@@ -4,13 +4,13 @@ import { DataStore, StoredUser, EmptyObject, ErrorObject, AuthSuccess, UserDetai
 import { getUserIdFromToken, generateSessionToken } from './sessions';
 
 /**
-  * Given a registered user's email and password, return their userId value.
-  *
-  * @param {string} email - A string containing the user's email
-  * @param {string} password - A string containing the user's password
-  *
-  * @returns {object} - Returns the object containing the user's userId value
-*/
+ * Given a registered user's email and password, returns their session token.
+ *
+ * @param {string} email - A string containing the user's email.
+ * @param {string} password - A string containing the user's password.
+ *
+ * @returns {object} - Returns an object containing the user's session token.
+ */
 function adminAuthLogin(email: string, password: string): ErrorObject | AuthSuccess {
   // Fetch data from dataStore.ts
   const data: DataStore = getData();
@@ -55,15 +55,16 @@ function adminAuthLogin(email: string, password: string): ErrorObject | AuthSucc
 }
 
 /**
-  * Given an admin user's userId and a set of properties, update the properties of this logged in admin user.
-  *
-  * @param {number} userId - The admin user's user ID
-  * @param {string} email - The admin user's email
-  * @param {string} nameFirst - The admin user's first name
-  * @param {string} nameLast - The admin user's last name
-  *
-  * @returns {object} - returns empty object on success
-*/
+ * Given a valid session token for an admin user and a set of properties,
+ * updates the properties of this logged in admin user.
+ *
+ * @param {string} token - The session token of the authenticated user.
+ * @param {string} email - The new email for the user.
+ * @param {string} nameFirst - The new first name for the user.
+ * @param {string} nameLast - The new last name for the user.
+ *
+ * @returns {object} - Returns an empty object on success.
+ */
 function adminUserDetailsUpdate(token: string, email: string, nameFirst: string, nameLast: string): EmptyObject | ErrorObject {
   // Fetch data from dataStore.js
   const data: DataStore = getData();
@@ -115,11 +116,11 @@ function adminUserDetailsUpdate(token: string, email: string, nameFirst: string,
   // - Apostrophes
   for (const letter of nameFirst) {
     if (
-      !(letter >= 'a' && letter <= 'z')
-      && !(letter >= 'A' && letter <= 'Z')
-      && letter !== ' '
-      && letter !== '-'
-      && letter !== '\''
+      !(letter >= 'a' && letter <= 'z') &&
+      !(letter >= 'A' && letter <= 'Z') &&
+      letter !== ' ' &&
+      letter !== '-' &&
+      letter !== '\''
     ) {
       return {
         error: 'INVALID_FIRST_NAME',
@@ -144,11 +145,11 @@ function adminUserDetailsUpdate(token: string, email: string, nameFirst: string,
   // - Apostrophes
   for (const letter of nameLast) {
     if (
-      !(letter >= 'a' && letter <= 'z')
-      && !(letter >= 'A' && letter <= 'Z')
-      && letter !== ' '
-      && letter !== '-'
-      && letter !== '\''
+      !(letter >= 'a' && letter <= 'z') &&
+      !(letter >= 'A' && letter <= 'Z') &&
+      letter !== ' ' &&
+      letter !== '-' &&
+      letter !== '\''
     ) {
       return {
         error: 'INVALID_LAST_NAME',
@@ -166,14 +167,15 @@ function adminUserDetailsUpdate(token: string, email: string, nameFirst: string,
 }
 
 /**
-  * Given details relating to a password change, update the password of a logged in user.
-  *
-  * @param {number} userId - Unique identifier for the logged in user
-  * @param {string} oldPassword - The user's current password they wish to change
-  * @param {string} newPassword - The user's new updated password they wish to change to
-  *
-  * @returns {object} - Returns an empty object
-*/
+ * Given a valid session token and details relating to a password change,
+ * updates the password of the logged in user.
+ *
+ * @param {string} token - The session token of the authenticated user.
+ * @param {string} oldPassword - The user's current password they wish to change.
+ * @param {string} newPassword - The user's new password.
+ *
+ * @returns {object} - Returns an empty object on success.
+ */
 function adminUserPasswordUpdate(token: string, oldPassword: string, newPassword: string): EmptyObject | ErrorObject {
   // Fetch data from dataStore
   const data: DataStore = getData();
@@ -245,16 +247,16 @@ function adminUserPasswordUpdate(token: string, oldPassword: string, newPassword
 }
 
 /**
-  * Registers a new user with the given email, password, first name and last name
-  *
-  * @param {string} email - The email of the user to register
-  * @param {string} password - The password of the user to register
-  * @param {string} nameFirst - The first name of the user
-  * @param {string} nameLast - The last name of the user
-  *
-  * @returns {object} - Object containing the userId of the newly registered user
-*/
-
+ * Registers a new user with the given email, password, first name and last name,
+ * and returns a session token.
+ *
+ * @param {string} email - The email of the user to register.
+ * @param {string} password - The password of the user to register.
+ * @param {string} nameFirst - The first name of the user.
+ * @param {string} nameLast - The last name of the user.
+ *
+ * @returns {object} - Object containing the session token of the newly registered user.
+ */
 function adminAuthRegister(
   email: string,
   password: string,
@@ -315,11 +317,11 @@ function adminAuthRegister(
   // - Apostrophes
   for (const letter of nameFirst) {
     if (
-      !(letter >= 'a' && letter <= 'z')
-      && !(letter >= 'A' && letter <= 'Z')
-      && letter !== ' '
-      && letter !== '-'
-      && letter !== '\''
+      !(letter >= 'a' && letter <= 'z') &&
+      !(letter >= 'A' && letter <= 'Z') &&
+      letter !== ' ' &&
+      letter !== '-' &&
+      letter !== '\''
     ) {
       return {
         error: 'INVALID_FIRST_NAME',
@@ -344,11 +346,11 @@ function adminAuthRegister(
   // - Apostrophes
   for (const letter of nameLast) {
     if (
-      !(letter >= 'a' && letter <= 'z')
-      && !(letter >= 'A' && letter <= 'Z')
-      && letter !== ' '
-      && letter !== '-'
-      && letter !== '\''
+      !(letter >= 'a' && letter <= 'z') &&
+      !(letter >= 'A' && letter <= 'Z') &&
+      letter !== ' ' &&
+      letter !== '-' &&
+      letter !== '\''
     ) {
       return {
         error: 'INVALID_LAST_NAME',
@@ -388,19 +390,18 @@ function adminAuthRegister(
 }
 
 /**
-  * Returns details about a user given their userId.
-  *
-  * @param {number} userId - The unique ID of the user.
-  *
-  * @returns {{user: object}|{error: string}} - On success, an object containing the user's details.
-  *                                             On failure, an object containing an error message.
-  * @property {number} user.userId - The user's ID.
-  * @property {string} user.name - The user's full name (first and last).
-  * @property {string} user.email - The user's email.
-  * @property {number} user.numSuccessfulLogins - Number of successful logins.
-  * @property {number} user.numFailedPasswordsSinceLastLogin - Number of failed attempts since last login.
-*/
-
+ * Returns details about the user associated with the given session token.
+ *
+ * @param {string} token - The session token of the authenticated user.
+ *
+ * @returns {{user: object}|{error: string}} - On success, an object containing the user's details.
+ *                                             On failure, an object containing an error message.
+ * @property {number} user.userId - The user's ID.
+ * @property {string} user.name - The user's full name (first and last).
+ * @property {string} user.email - The user's email.
+ * @property {number} user.numSuccessfulLogins - Number of successful logins.
+ * @property {number} user.numFailedPasswordsSinceLastLogin - Number of failed attempts since last login.
+ */
 function adminUserDetails(token: string): UserDetails | ErrorObject {
   // Fetch current data for users
   const data: DataStore = getData();
