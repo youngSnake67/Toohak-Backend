@@ -3,7 +3,8 @@
 
 import { getData } from './dataStore';
 import validator from 'validator';
-import { DataStore, StoredUser, EmptyObject, ErrorObject, AuthSuccessV1, UserDetails } from './interfaces';
+import { DataStore, StoredUser, EmptyObject, ErrorObject, AuthSuccess, UserDetails } from './interfaces';
+import { getUserIdFromToken, generateSessionToken } from './sessions';
 
 /**
   * Given a registered user's email and password, return their userId value.
@@ -13,7 +14,7 @@ import { DataStore, StoredUser, EmptyObject, ErrorObject, AuthSuccessV1, UserDet
   *
   * @returns {object} - Returns the object containing the user's userId value
 */
-function adminAuthLogin(email: string, password: string): ErrorObject | AuthSuccessV1 {
+function adminAuthLogin(email: string, password: string): ErrorObject | AuthSuccess {
   // Fetch data from dataStore.ts
   const data: DataStore = getData();
 
@@ -41,8 +42,18 @@ function adminAuthLogin(email: string, password: string): ErrorObject | AuthSucc
   user.numSuccessfulLogins++;
   user.numFailedPasswordsSinceLastLogin = 0;
 
-  return {
+  // Generate new, random session token
+  const token = generateSessionToken();
+
+  // Store the new session in the dataStore
+  data.sessions.push({
+    sessionId: token,
     userId: user.userId
+  });
+
+  // Return the token to the user
+  return {
+    token: token
   };
 }
 
@@ -56,9 +67,10 @@ function adminAuthLogin(email: string, password: string): ErrorObject | AuthSucc
   *
   * @returns {object} - returns empty object on success
 */
-function adminUserDetailsUpdate(userId, email, nameFirst, nameLast) {
+function adminUserDetailsUpdate(token: string, email, nameFirst, nameLast) {
   // Fetch data from dataStore.js
   const data = getData();
+  const userId = getUserIdFromToken(token);
 
   // Find the relevant user in dataStore using the userId and error handling
   const user = data.users.find(user => user.userId === userId);
@@ -161,10 +173,11 @@ function adminUserDetailsUpdate(userId, email, nameFirst, nameLast) {
   *
   * @returns {object} - Returns an empty object
 */
-function adminUserPasswordUpdate(userId: number, oldPassword: string, newPassword: string): EmptyObject | ErrorObject {
+function adminUserPasswordUpdate(token: string, oldPassword: string, newPassword: string): EmptyObject | ErrorObject {
   // Fetch data from dataStore
   const data: DataStore = getData();
   const userData = data.users;
+  const userId = getUserIdFromToken(token);
 
   // Find the given user and error handle UNAUTHORISED
   const user = userData.find(user => user.userId === userId);
@@ -242,7 +255,7 @@ function adminAuthRegister(
   password: string,
   nameFirst: string,
   nameLast: string
-): ErrorObject | AuthSuccessV1 {
+): ErrorObject | AuthSuccess {
   // Fetch data from dataStore
   const data: DataStore = getData();
 
@@ -354,9 +367,18 @@ function adminAuthRegister(
   // Add new user to users array
   data.users.push(newUser);
 
-  // Return userId
-  return {
+  // Generate new, random session token
+  const token = generateSessionToken();
+
+  // Store the new session in the dataStore
+  data.sessions.push({
+    sessionId: token,
     userId: newUser.userId
+  });
+
+  // Return the token to the user
+  return {
+    token: token
   };
 }
 
@@ -374,9 +396,10 @@ function adminAuthRegister(
   * @property {number} user.numFailedPasswordsSinceLastLogin - Number of failed attempts since last login.
 */
 
-function adminUserDetails(userId: number): UserDetails | ErrorObject {
+function adminUserDetails(token: string): UserDetails | ErrorObject {
   // Fetch current data for users
   const data: DataStore = getData();
+  const userId = getUserIdFromToken(token);
 
   // Check if the user with the given userId exists
   const user = data.users.find(user => user.userId === userId);

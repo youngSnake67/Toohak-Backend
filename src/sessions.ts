@@ -30,11 +30,9 @@ function getUserIdFromToken(token: string): number | null {
 }
 
 /**
-  * A private helper function that generates a cryptographically secure, random string
+  * A helper function that generates a cryptographically secure, random string
   * to be used as a session token. The properties of the token are controlled by
   * the TOKEN_NUM_BYTES and TOKEN_ENCODING constants.
-  *
-  * @private
   *
   * @returns {string} - A unique, hexadecimal string to be used as a session token.
 */
@@ -43,4 +41,3 @@ function generateSessionToken(): string {
 }
 
 export { getUserIdFromToken, generateSessionToken };
-

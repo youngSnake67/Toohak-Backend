@@ -39,15 +39,15 @@ describe('adminUserDetailsUpdate', () => {
     test('Successfully updates user details', () => {
       // Register a new user
       const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
-      expect(user).toStrictEqual({ userId: expect.any(Number) });
+      expect(user).toStrictEqual({ token: expect.any(String) });
 
       // Update the user's details
-      const result = adminUserDetailsUpdate(user.userId, VALID_EMAIL2, VALID_NAME_FIRST2, VALID_NAME_LAST2);
+      const result = adminUserDetailsUpdate(user.token, VALID_EMAIL2, VALID_NAME_FIRST2, VALID_NAME_LAST2);
       // Check that the function returns an empty object on success
       expect(result).toStrictEqual({});
 
       // Fetch the updated details to confirm the changes
-      const updatedDetails = adminUserDetails(user.userId);
+      const updatedDetails = adminUserDetails(user.token);
       expect(updatedDetails.user).toStrictEqual({
         userId: user.userId,
         email: VALID_EMAIL2,
@@ -77,7 +77,7 @@ describe('adminUserDetailsUpdate', () => {
     test('Email is wrong format', () => {
       const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
       const result = adminUserDetailsUpdate(
-        user.userId,
+        user.token,
         INVALID_EMAIL_FORMAT,
         VALID_NAME_FIRST,
         VALID_NAME_LAST
@@ -96,7 +96,7 @@ describe('adminUserDetailsUpdate', () => {
 
       // Attempt to update user2's email to user1's email
       const result = adminUserDetailsUpdate(
-        user2.userId,
+        user2.token,
         VALID_EMAIL,
         VALID_NAME_FIRST2,
         VALID_NAME_LAST2
@@ -111,7 +111,7 @@ describe('adminUserDetailsUpdate', () => {
     test('This fails when first name length is too short', () => {
       const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
       const result = adminUserDetailsUpdate(
-        user.userId,
+        user.token,
         VALID_EMAIL,
         TOO_SHORT_NAME,
         VALID_NAME_LAST
@@ -126,7 +126,7 @@ describe('adminUserDetailsUpdate', () => {
     test('This fails when first name length is too long', () => {
       const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
       const result = adminUserDetailsUpdate(
-        user.userId,
+        user.token,
         VALID_EMAIL,
         TOO_LONG_NAME,
         VALID_NAME_LAST
@@ -141,7 +141,7 @@ describe('adminUserDetailsUpdate', () => {
     test('This test fails when first name contains invalid characters', () => {
       const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
       const result = adminUserDetailsUpdate(
-        user.userId,
+        user.token,
         VALID_EMAIL,
         INVALID_FIRST_NAME,
         VALID_NAME_LAST
@@ -156,7 +156,7 @@ describe('adminUserDetailsUpdate', () => {
     test('This test fails when last name length is too short', () => {
       const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
       const result = adminUserDetailsUpdate(
-        user.userId,
+        user.token,
         VALID_EMAIL,
         VALID_NAME_FIRST,
         TOO_SHORT_NAME
@@ -171,7 +171,7 @@ describe('adminUserDetailsUpdate', () => {
     test('Fails when last name length is too long', () => {
       const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
       const result = adminUserDetailsUpdate(
-        user.userId,
+        user.token,
         VALID_EMAIL,
         VALID_NAME_FIRST,
         TOO_LONG_NAME
@@ -186,7 +186,7 @@ describe('adminUserDetailsUpdate', () => {
     test('This test fails when last name contains invalid characters', () => {
       const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
       const result = adminUserDetailsUpdate(
-        user.userId,
+        user.token,
         VALID_EMAIL,
         VALID_NAME_FIRST,
         INVALID_LAST_NAME

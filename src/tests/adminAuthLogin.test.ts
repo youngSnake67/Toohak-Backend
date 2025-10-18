@@ -1,5 +1,5 @@
 import { adminAuthRegister, adminAuthLogin } from '../auth';
-import { AuthSuccessV1, ErrorObject } from '../interfaces';
+import { AuthSuccess, ErrorObject } from '../interfaces';
 import { clear } from '../other';
 
 // Define valid user details for registration and successful login tests
@@ -15,14 +15,14 @@ const RANDOM_PASSWORD = 'diffyPassword123';
 // Test suite for the adminAuthLogin function
 describe('This tests the adminAuthLogin function', () => {
   // A variable to hold the registered user's details
-  let user: AuthSuccessV1;
+  let user: AuthSuccess;
 
   beforeEach(() => {
     // Clear any existing data to ensure a clean slate for each test
     clear();
 
     // Register a new user so we have a valid account to test login against
-    user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST) as AuthSuccessV1;
+    user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST) as AuthSuccess;
   });
 
   // Grouping tests for successful login scenarios
@@ -30,10 +30,10 @@ describe('This tests the adminAuthLogin function', () => {
     // Test case: A user provides correct credentials
     test('Matching email and password given', () => {
       // Attempt to log in with the details of the user registered in beforeEach
-      const result: AuthSuccessV1 | ErrorObject = adminAuthLogin(VALID_EMAIL, VALID_PASSWORD);
+      const result: AuthSuccess | ErrorObject = adminAuthLogin(VALID_EMAIL, VALID_PASSWORD);
 
-      // Expect the login to be successful and return the correct userId
-      expect(result).toStrictEqual({ userId: user.userId });
+      // Expect the login to be successful and return a token
+      expect(result).toStrictEqual({ token: expect.any(String) });
     });
   });
 
@@ -42,7 +42,7 @@ describe('This tests the adminAuthLogin function', () => {
     // Test case: The provided email is not registered
     test('Email does not exist', () => {
       // Attempt to log in with an email that has not been registered
-      const result: AuthSuccessV1 | ErrorObject = adminAuthLogin(RANDOM_EMAIL, VALID_PASSWORD);
+      const result: AuthSuccess | ErrorObject = adminAuthLogin(RANDOM_EMAIL, VALID_PASSWORD);
 
       // Expect an error indicating invalid credentials
       expect(result).toStrictEqual({ error: 'INVALID_CREDENTIALS', message: expect.any(String) });
@@ -51,7 +51,7 @@ describe('This tests the adminAuthLogin function', () => {
     // Test case: The email is correct, but the password is not
     test('Password is not correct for given email', () => {
       // Use the correct email but an incorrect password
-      const result: AuthSuccessV1 | ErrorObject = adminAuthLogin(VALID_EMAIL, RANDOM_PASSWORD);
+      const result: AuthSuccess | ErrorObject = adminAuthLogin(VALID_EMAIL, RANDOM_PASSWORD);
 
       // Expect an error indicating invalid credentials
       expect(result).toStrictEqual({ error: 'INVALID_CREDENTIALS', message: expect.any(String) });
@@ -60,7 +60,7 @@ describe('This tests the adminAuthLogin function', () => {
     // Test case: Both the email and password are incorrect
     test('Both email and password are incorrect', () => {
       // Use an unregistered email and a random password
-      const result: AuthSuccessV1 | ErrorObject = adminAuthLogin(RANDOM_EMAIL, RANDOM_PASSWORD);
+      const result: AuthSuccess | ErrorObject = adminAuthLogin(RANDOM_EMAIL, RANDOM_PASSWORD);
 
       // Expect an error indicating invalid credentials
       expect(result).toStrictEqual({ error: 'INVALID_CREDENTIALS', message: expect.any(String) });

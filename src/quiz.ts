@@ -3,6 +3,7 @@
 
 import { getData } from './dataStore';
 import { DataStore, ErrorObject, QuizInfo, EmptyObject, StoredQuiz, StoredUser } from './interfaces';
+import { getUserIdFromToken } from './sessions';
 
 /**
  * Updates the name of a quiz for a given user.
@@ -13,7 +14,13 @@ import { DataStore, ErrorObject, QuizInfo, EmptyObject, StoredQuiz, StoredUser }
  *
  * @returns {object} - Returns an empty object if successful, otherwise an error object.
  */
-function adminQuizNameUpdate(userId: number, quizId: number, name: string): EmptyObject {
+function adminQuizNameUpdate(token: string, quizId: number, name: string): EmptyObject | ErrorObject {
+  // Authorise the user
+  const userId = getUserIdFromToken(token);
+  if (userId === null) {
+    return { error: 'UNAUTHORISED', message: 'Token is not valid for an active session.' };
+  }
+
   // Fetch data from dataStore.ts
   const data: DataStore = getData();
 
@@ -89,7 +96,13 @@ function adminQuizNameUpdate(userId: number, quizId: number, name: string): Empt
  *
  * @returns {object} - Returns an empty object if successful, otherwise an error object.
  */
-function adminQuizRemove(userId: number, quizId: number): EmptyObject {
+function adminQuizRemove(token: string, quizId: number): EmptyObject {
+  // Authorise the user
+  const userId = getUserIdFromToken(token);
+  if (userId === null) {
+    return { error: 'UNAUTHORISED', message: 'Token is not valid for an active session.' };
+  }
+
   // Fetch data from dataStore.ts
   const data: DataStore = getData();
 
@@ -135,7 +148,13 @@ function adminQuizRemove(userId: number, quizId: number): EmptyObject {
  *
  * @returns {object} - Returns the quizId value of the newly created quiz.
  */
-function adminQuizCreate(userId, name, description) {
+function adminQuizCreate(token: string, name, description) {
+  // Authorise the user
+  const userId = getUserIdFromToken(token);
+  if (userId === null) {
+    return { error: 'UNAUTHORISED', message: 'Token is not valid for an active session.' };
+  }
+
   // Fetch data for users and quizzes in dataStore
   const data = getData();
   const userData = getData().users;
@@ -215,7 +234,13 @@ function adminQuizCreate(userId, name, description) {
  *
  * @returns {object} - An object which contains the list of quizzes of the user, each including the quizId and name.
  */
-function adminQuizList(userId: number): QuizListReturn {
+function adminQuizList(token: string): QuizListReturn {
+  // Authorise the user
+  const userId = getUserIdFromToken(token);
+  if (userId === null) {
+    return { error: 'UNAUTHORISED', message: 'Token is not valid for an active session.' };
+  }
+
   // Fetch data from dataStore.ts
   const data: DataStore = getData();
 
@@ -256,9 +281,15 @@ function adminQuizList(userId: number): QuizListReturn {
  * @returns {string} - description - The description of the quiz.
  */
 function adminQuizInfo(
-  userId: number,
+  token: string,
   quizId: number
 ): QuizInfo | ErrorObject {
+  // Authorise the user
+  const userId = getUserIdFromToken(token);
+  if (userId === null) {
+    return { error: 'UNAUTHORISED', message: 'Token is not valid for an active session.' };
+  }
+
   // Fetch data from dataStore.ts
   const data: DataStore = getData();
 
@@ -307,7 +338,13 @@ function adminQuizInfo(
  *
  * @returns {object} - Returns an empty object.
 */
-function adminQuizDescriptionUpdate(userId: number, quizId: number, description: string): ErrorObject | EmptyObject {
+function adminQuizDescriptionUpdate(token: string, quizId: number, description: string): ErrorObject | EmptyObject {
+  // Authorise the user
+  const userId = getUserIdFromToken(token);
+  if (userId === null) {
+    return { error: 'UNAUTHORISED', message: 'Token is not valid for an active session.' };
+  }
+
   // Fetch latest user and quiz data
   const data: DataStore = getData();
 
