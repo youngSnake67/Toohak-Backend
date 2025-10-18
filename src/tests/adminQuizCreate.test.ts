@@ -1,6 +1,7 @@
 import { adminAuthRegister } from '../auth';
 import { adminQuizCreate } from '../quiz';
 import { clear } from '../other';
+import { AuthSuccessV1, ErrorObject, QuizIdReturn } from '../interfaces';
 
 // Main user variables
 const USER_EMAIL = 'z5476687@unsw.edu.au';
@@ -37,8 +38,8 @@ describe('Success test cases', () => {
   // A valid user can create a quiz with a valid name and description
   // Function is expected to return a unique quizId
   test('Valid user successfully creates a quiz with valid inputs', () => {
-    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST);
-    const quiz = adminQuizCreate(user.userId, VALID_NAME, VALID_DESC);
+    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST) as AuthSuccessV1;
+    const quiz = adminQuizCreate(user.userId, VALID_NAME, VALID_DESC) as QuizIdReturn;
 
     expect(quiz).toStrictEqual({
       quizId: expect.any(Number),
@@ -48,8 +49,8 @@ describe('Success test cases', () => {
   // A valid user can create a quiz of name that is exactly 3 characters
   // Function is expected to return a unique quizId
   test('Valid user successfully creates a quiz with a 3 character name', () => {
-    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST);
-    const quiz = adminQuizCreate(user.userId, THREE_CHAR_NAME, VALID_DESC);
+    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST) as AuthSuccessV1;
+    const quiz = adminQuizCreate(user.userId, THREE_CHAR_NAME, VALID_DESC) as QuizIdReturn;
 
     expect(quiz).toStrictEqual({
       quizId: expect.any(Number),
@@ -59,8 +60,8 @@ describe('Success test cases', () => {
   // A valid user can create a quiz of name that is exactly 30 characters
   // Function is expected to return a unique quizId
   test('Valid user successfully creates a quiz with a 30 character name', () => {
-    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST);
-    const quiz = adminQuizCreate(user.userId, THIRTY_CHAR_NAME, VALID_DESC);
+    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST) as AuthSuccessV1;
+    const quiz = adminQuizCreate(user.userId, THIRTY_CHAR_NAME, VALID_DESC) as QuizIdReturn;
 
     expect(quiz).toStrictEqual({
       quizId: expect.any(Number),
@@ -70,8 +71,8 @@ describe('Success test cases', () => {
   // A valid user can create a quiz with an empty description
   // Function is expected to return a unique quizId
   test('Valid user successfully creates a quiz with an empty description', () => {
-    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST);
-    const quiz = adminQuizCreate(user.userId, VALID_NAME, NO_DESC);
+    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST) as AuthSuccessV1;
+    const quiz = adminQuizCreate(user.userId, VALID_NAME, NO_DESC) as QuizIdReturn;
 
     expect(quiz).toStrictEqual({
       quizId: expect.any(Number),
@@ -81,8 +82,8 @@ describe('Success test cases', () => {
   // A valid user can create a quiz with a desciption that is exactly 100 characters long
   // Function is expected to return a unique quizId
   test('Valid user successfully creates a quiz with a 100 character long description', () => {
-    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST);
-    const quiz = adminQuizCreate(user.userId, VALID_NAME, HUNDRED_CHAR);
+    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST) as AuthSuccessV1;
+    const quiz = adminQuizCreate(user.userId, VALID_NAME, HUNDRED_CHAR) as QuizIdReturn;
 
     expect(quiz).toStrictEqual({
       quizId: expect.any(Number),
@@ -92,10 +93,10 @@ describe('Success test cases', () => {
   // A valid user can create a multiple unique quizzes
   // Functions are expected to return unique quizIds
   test('Valid user successfully creates more than one quiz that each have unique quizIds', () => {
-    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST);
+    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST) as AuthSuccessV1;
 
-    const quiz1 = adminQuizCreate(user.userId, VALID_NAME, VALID_DESC);
-    const quiz2 = adminQuizCreate(user.userId, SECOND_VALID_NAME, VALID_DESC);
+    const quiz1 = adminQuizCreate(user.userId, VALID_NAME, VALID_DESC) as QuizIdReturn;
+    const quiz2 = adminQuizCreate(user.userId, SECOND_VALID_NAME, VALID_DESC) as QuizIdReturn;
 
     expect(quiz1).toStrictEqual({
       quizId: expect.any(Number),
@@ -119,7 +120,7 @@ describe('Error test cases', () => {
   // i.e. Fails to create quiz with an invalid userId
   test('Invalid/non-existent user attempts to create a quiz', () => {
     const userInvalid = INVALID_USERID;
-    const quiz = adminQuizCreate(userInvalid, VALID_NAME, VALID_DESC);
+    const quiz = adminQuizCreate(userInvalid, VALID_NAME, VALID_DESC) as ErrorObject;
 
     expect(quiz).toStrictEqual({
       error: 'UNAUTHORISED',
@@ -130,8 +131,8 @@ describe('Error test cases', () => {
   // Error handling INVALID_QUIZ_NAME
   // i.e. Fails to create a quiz - name shorter than 3 characters
   test('User attempts to create a quiz with a name shorter than 3 characters', () => {
-    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST);
-    const quiz = adminQuizCreate(user.userId, SHORT_NAME, VALID_DESC);
+    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST) as AuthSuccessV1;
+    const quiz = adminQuizCreate(user.userId, SHORT_NAME, VALID_DESC) as ErrorObject;
 
     expect(quiz).toStrictEqual({
       error: 'INVALID_QUIZ_NAME',
@@ -142,8 +143,8 @@ describe('Error test cases', () => {
   // Error handling INVALID_QUIZ_NAME
   // i.e. Fails to create a quiz - name longer than 30 characters
   test('User attempts to create a quiz with a name longer than 30 characters', () => {
-    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST);
-    const quiz = adminQuizCreate(user.userId, LONG_NAME, VALID_DESC);
+    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST) as AuthSuccessV1;
+    const quiz = adminQuizCreate(user.userId, LONG_NAME, VALID_DESC) as ErrorObject;
 
     expect(quiz).toStrictEqual({
       error: 'INVALID_QUIZ_NAME',
@@ -154,8 +155,8 @@ describe('Error test cases', () => {
   // Error handling INVALID_QUIZ_NAME
   // i.e. Fails to create a quiz - name contains invalid characters
   test('User attempts to create a quiz with a name that has invalid characters', () => {
-    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST);
-    const quiz = adminQuizCreate(user.userId, INVALID_CHAR_NAME, VALID_DESC);
+    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST) as AuthSuccessV1;
+    const quiz = adminQuizCreate(user.userId, INVALID_CHAR_NAME, VALID_DESC) as ErrorObject;
 
     expect(quiz).toStrictEqual({
       error: 'INVALID_QUIZ_NAME',
@@ -166,12 +167,12 @@ describe('Error test cases', () => {
   // Error handling DUPLICATE_QUIZ_NAME
   // i.e. Fails to create a quiz with a name that another quiz already has
   test('User attempts to create a quiz with a duplicate name they used for a previously created quiz', () => {
-    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST);
+    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST) as AuthSuccessV1;
 
     // Create the first quiz
     adminQuizCreate(user.userId, VALID_NAME, VALID_DESC);
     // Attempt to create a second quiz with the same name
-    const quiz = adminQuizCreate(user.userId, VALID_NAME, VALID_DESC);
+    const quiz = adminQuizCreate(user.userId, VALID_NAME, VALID_DESC) as ErrorObject;
 
     expect(quiz).toStrictEqual({
       error: 'DUPLICATE_QUIZ_NAME',
@@ -182,8 +183,8 @@ describe('Error test cases', () => {
   // Error handling INVALID_DESCRIPTION
   // i.e. Fails to create a quiz with a description longer than 100 characters
   test('User attempts to create a quiz with a description longer than 100 characters', () => {
-    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST);
-    const quiz = adminQuizCreate(user.userId, VALID_NAME, OVER_HUNDRED_CHAR);
+    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST) as AuthSuccessV1;
+    const quiz = adminQuizCreate(user.userId, VALID_NAME, OVER_HUNDRED_CHAR) as ErrorObject;
 
     expect(quiz).toStrictEqual({
       error: 'INVALID_DESCRIPTION',

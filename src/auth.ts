@@ -3,7 +3,7 @@
 
 import { getData } from './dataStore';
 import validator from 'validator';
-import { DataStore, EmptyObject, ErrorObject, UserDetails } from './interfaces';
+import { DataStore, StoredUser, EmptyObject, ErrorObject, AuthSuccessV1, UserDetails } from './interfaces';
 
 /**
   * Given a registered user's email and password, return their userId value.
@@ -13,12 +13,13 @@ import { DataStore, EmptyObject, ErrorObject, UserDetails } from './interfaces';
   *
   * @returns {object} - Returns the object containing the user's userId value
 */
-function adminAuthLogin(email, password) {
-  // Fetch data from dataStore.js
-  const data = getData();
+function adminAuthLogin(email: string, password: string): ErrorObject | AuthSuccessV1 {
+  // Fetch data from dataStore.ts
+  const data: DataStore = getData();
 
   // Find the relevant user in dataStore using the email and error handling
   const user = data.users.find(userName => userName.email === email);
+
   if (!user) {
     return {
       error: 'INVALID_CREDENTIALS',
@@ -55,9 +56,9 @@ function adminAuthLogin(email, password) {
   *
   * @returns {object} - returns empty object on success
 */
-function adminUserDetailsUpdate(userId, email, nameFirst, nameLast) {
+function adminUserDetailsUpdate(userId: number, email: string, nameFirst: string, nameLast: string): EmptyObject | ErrorObject {
   // Fetch data from dataStore.js
-  const data = getData();
+  const data: DataStore = getData();
 
   // Find the relevant user in dataStore using the userId and error handling
   const user = data.users.find(user => user.userId === userId);
@@ -236,9 +237,14 @@ function adminUserPasswordUpdate(userId: number, oldPassword: string, newPasswor
   * @returns {object} - Object containing the userId of the newly registered user
 */
 
-function adminAuthRegister(email, password, nameFirst, nameLast) {
+function adminAuthRegister(
+  email: string,
+  password: string,
+  nameFirst: string,
+  nameLast: string
+): ErrorObject | AuthSuccessV1 {
   // Fetch data from dataStore
-  const data = getData();
+  const data: DataStore = getData();
 
   // Error handling for a invalid email
   if (!validator.isEmail(email)) {
@@ -249,7 +255,7 @@ function adminAuthRegister(email, password, nameFirst, nameLast) {
   }
 
   // Error handling an email registration to an email that already exists
-  if (data.users.find(user => user.email === email)) {
+  if (data.users.find((user: StoredUser) => user.email === email)) {
     return {
       error: 'INVALID_EMAIL',
       message: 'Email is already registered'
@@ -334,7 +340,7 @@ function adminAuthRegister(email, password, nameFirst, nameLast) {
   }
 
   // Create new user main logic
-  const newUser = {
+  const newUser: StoredUser = {
     userId: data.users.length + 1,
     email,
     password,

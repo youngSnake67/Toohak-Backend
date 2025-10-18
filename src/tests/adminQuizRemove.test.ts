@@ -16,43 +16,45 @@ const QUIZ_NAME2 = 'Yuva quiz2';
 const VALID_DESCRIPTION = 'a very nice description';
 const NON_EXISTENT_QUIZ_ID = 1234431342;
 
+type adminAuthRegisterReturn = { userId: number };
+type adminQuizCreateReturn = { quizId: number };
 describe('Tests for adminQuizRemove', () => {
-  let newUserId, newUserQuiz, newUserQuiz2, secondUserId, secondUserQuiz;
+  let newUserId: number, newUserQuiz: number, newUserQuiz2: number, secondUserId: number, secondUserQuiz: number;
 
   // Define the data that the tests will use
   beforeEach(() => {
     // Clear all existing data
     clear();
-    newUserId = adminAuthRegister(
+    newUserId = (adminAuthRegister(
       VALID_EMAIL,
       VALID_PASSWORD,
       VALID_USER_NAME,
       VALID_USER_LAST_NAME
-    ).userId;
+    ) as adminAuthRegisterReturn).userId;
 
-    newUserQuiz = adminQuizCreate(
+    newUserQuiz = (adminQuizCreate(
       newUserId,
       QUIZ_NAME,
       VALID_DESCRIPTION
-    ).quizId;
+    ) as adminQuizCreateReturn).quizId;
 
-    newUserQuiz2 = adminQuizCreate(
+    newUserQuiz2 = (adminQuizCreate(
       newUserId,
       ANOTHER_QUIZ_NAME,
       VALID_DESCRIPTION
-    ).quizId;
+    ) as adminQuizCreateReturn).quizId;
 
-    secondUserId = adminAuthRegister(
+    secondUserId = (adminAuthRegister(
       ANOTHER_VALID_EMAIL,
       VALID_PASSWORD,
       VALID_USER_NAME,
       VALID_USER_LAST_NAME
-    ).userId;
-    secondUserQuiz = adminQuizCreate(
+    ) as adminAuthRegisterReturn).userId;
+    secondUserQuiz = (adminQuizCreate(
       secondUserId,
       QUIZ_NAME2,
       VALID_DESCRIPTION
-    ).quizId;
+    ) as adminQuizCreateReturn).quizId;
 
     // newUserId has quizzes: newUserQuiz, newUserQuiz2
     // secondUserQuiz has quizzes: secondUserQuiz
