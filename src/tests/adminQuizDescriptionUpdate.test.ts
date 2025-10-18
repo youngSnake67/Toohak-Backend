@@ -1,10 +1,7 @@
 import { adminAuthRegister } from '../auth';
-import { ErrorObject, QuizIdReturn, QuizInfo } from '../interfaces';
+import { AuthSuccess, ErrorObject, QuizIdReturn, QuizInfo } from '../interfaces';
 import { clear } from '../other';
 import { adminQuizCreate, adminQuizDescriptionUpdate, adminQuizInfo } from '../quiz';
-
-// Type alias for success object
-type AuthSuccessV1 = { userId: number };
 
 // Reusable variables for test data
 // User A's details for registration and ownership tests
@@ -39,7 +36,7 @@ const INVALID_LONG_DESCRIPTION = 'a'.repeat(101); // Boundary case: invalid leng
 // Test cases for adminQuizDescriptionUpdate
 describe('adminQuizDescriptionUpdate', () => {
   // State variables to hold the user and quiz IDs created in beforeEach
-  let userId: number;
+  let token: string;
   let quizId: number;
 
   // Reset the state of the application before each test
@@ -51,13 +48,13 @@ describe('adminQuizDescriptionUpdate', () => {
       USER_A.password,
       USER_A.nameFirst,
       USER_A.nameLast
-    ) as AuthSuccessV1;
+    ) as AuthSuccess;
 
     // User creates a new quiz
-    const quiz = adminQuizCreate(user.userId, INITIAL_QUIZ.name, INITIAL_QUIZ.description) as QuizIdReturn;
+    const quiz = adminQuizCreate(user.token, INITIAL_QUIZ.name, INITIAL_QUIZ.description) as QuizIdReturn;
 
     // Store the new IDs for use in the test cases
-    userId = user.userId;
+    token = user.token;
     quizId = quiz.quizId;
   });
 
@@ -65,42 +62,42 @@ describe('adminQuizDescriptionUpdate', () => {
   describe('Success Case Tests', () => {
     // Basic case: Registered user creates quiz & updates description
     test('Successfully updates a quiz description', () => {
-      const initialInfo = adminQuizInfo(userId, quizId) as QuizInfo;
+      const initialInfo = adminQuizInfo(token, quizId) as QuizInfo;
 
       // Get the initial timestamp before making changes
       const initialTime = initialInfo.timeLastEdited;
 
       // Update with a new description
-      const result = adminQuizDescriptionUpdate(userId, quizId, NEW_VALID_DESCRIPTION);
+      const result = adminQuizDescriptionUpdate(token, quizId, NEW_VALID_DESCRIPTION);
 
       // Result should be an empty object on success
       expect(result).toStrictEqual({});
 
       // Verify the new updated data
-      const updatedInfo = adminQuizInfo(userId, quizId) as QuizInfo;
+      const updatedInfo = adminQuizInfo(token, quizId) as QuizInfo;
       expect(updatedInfo.description).toBe(NEW_VALID_DESCRIPTION);
       expect(updatedInfo.timeLastEdited).toBeGreaterThanOrEqual(initialTime);
     });
 
     // Updates quiz description to an empty string
     test('Successfully updates quiz with an empty description', () => {
-      const initialTime = (adminQuizInfo(userId, quizId) as QuizInfo).timeLastEdited;
+      const initialTime = (adminQuizInfo(token, quizId) as QuizInfo).timeLastEdited;
 
       // Update with an empty description
-      const result = adminQuizDescriptionUpdate(userId, quizId, EMPTY_DESCRIPTION);
+      const result = adminQuizDescriptionUpdate(token, quizId, EMPTY_DESCRIPTION);
 
       // Result should be an empty object on success
       expect(result).toStrictEqual({});
 
       // Verify the new updated data
-      const updatedInfo = adminQuizInfo(userId, quizId) as QuizInfo;
+      const updatedInfo = adminQuizInfo(token, quizId) as QuizInfo;
       expect(updatedInfo.description).toBe(EMPTY_DESCRIPTION);
       expect(updatedInfo.timeLastEdited).toBeGreaterThanOrEqual(initialTime);
     });
 
     // Valid edge case: description is exactly 100 characters
     test('Successfully updates description with exactly 100 characters', () => {
-      const result = adminQuizDescriptionUpdate(userId, quizId, VALID_LONG_DESCRIPTION);
+      const result = adminQuizDescriptionUpdate(token, quizId, VALID_LONG_DESCRIPTION);
 
       // On success, the 100-character description should pass and return {}
       expect(result).toStrictEqual({});
@@ -109,13 +106,13 @@ describe('adminQuizDescriptionUpdate', () => {
 
   // Grouping for failure scenarios
   describe('Error Case Tests', () => {
-    // UNAUTHORISED: Updating quiz description with invalid userId
-    test('Returns an UNAUTHORISED error for a non-existent userId', () => {
-      // Latest userId + 1 is guaranteed to be an invalid/non-existent ID
-      const invalidUserId = userId + 1;
+    // UNAUTHORISED: Updating quiz description with invalid token
+    test('Returns an UNAUTHORISED error for a non-existent token', () => {
+      // Random token
+      const invalidToken = 'abc';
 
       // Attempt to update description with an invalid user ID
-      const result = adminQuizDescriptionUpdate(invalidUserId, quizId, GENERIC_DESCRIPTION) as ErrorObject;
+      const result = adminQuizDescriptionUpdate(invalidToken, quizId, GENERIC_DESCRIPTION) as ErrorObject;
 
       // Check if it returns an UNAUTHORISED error
       expect(result.error).toBe('UNAUTHORISED');
@@ -127,7 +124,7 @@ describe('adminQuizDescriptionUpdate', () => {
       const invalidQuizId = quizId + 1;
 
       // Attempt to update description with an invalid quiz ID
-      const result = adminQuizDescriptionUpdate(userId, invalidQuizId, GENERIC_DESCRIPTION) as ErrorObject;
+      const result = adminQuizDescriptionUpdate(token, invalidQuizId, GENERIC_DESCRIPTION) as ErrorObject;
 
       // Check if it returns an INVALID_QUIZ_ID error
       expect(result.error).toBe('INVALID_QUIZ_ID');
@@ -141,10 +138,10 @@ describe('adminQuizDescriptionUpdate', () => {
         USER_B.password,
         USER_B.nameFirst,
         USER_B.nameLast
-      ) as AuthSuccessV1;
+      ) as AuthSuccess;
 
       // User B attempts to update the description of User A's quiz
-      const result = adminQuizDescriptionUpdate(registeredUserB.userId, quizId, GENERIC_DESCRIPTION) as ErrorObject;
+      const result = adminQuizDescriptionUpdate(registeredUserB.token, quizId, GENERIC_DESCRIPTION) as ErrorObject;
 
       // Check if it returns an INVALID_QUIZ_ID error due to ownership mismatch
       expect(result.error).toBe('INVALID_QUIZ_ID');
@@ -153,7 +150,7 @@ describe('adminQuizDescriptionUpdate', () => {
     // INVALID_DESCRIPTION: User updates quiz with description over 100 characters long
     test('Returns an INVALID_DESCRIPTION error when updating with description over 100 characters long', () => {
       // Attempt to update with a description that is too long
-      const result = adminQuizDescriptionUpdate(userId, quizId, INVALID_LONG_DESCRIPTION) as ErrorObject;
+      const result = adminQuizDescriptionUpdate(token, quizId, INVALID_LONG_DESCRIPTION) as ErrorObject;
 
       // Should return an INVALID_DESCRIPTION error
       expect(result.error).toBe('INVALID_DESCRIPTION');
@@ -165,7 +162,7 @@ describe('adminQuizDescriptionUpdate', () => {
       clear();
 
       // Attempt to update with previously correct but now invalid IDs
-      const result = adminQuizDescriptionUpdate(userId, quizId, GENERIC_DESCRIPTION) as ErrorObject;
+      const result = adminQuizDescriptionUpdate(token, quizId, GENERIC_DESCRIPTION) as ErrorObject;
 
       // Should return an UNAUTHORISED error as the user session is no longer valid
       expect(result.error).toBe('UNAUTHORISED');

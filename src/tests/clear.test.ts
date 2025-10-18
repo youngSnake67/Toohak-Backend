@@ -1,7 +1,7 @@
 import { adminAuthRegister } from '../auth';
 import { adminQuizCreate, adminQuizList } from '../quiz';
 import { clear } from '../other';
-import { AuthSuccessV1 } from '../interfaces';
+import { AuthSuccess } from '../interfaces';
 
 // Test variables
 const VALID_EMAIL = 'test@example.com';
@@ -19,10 +19,10 @@ describe('Tests for clear function', () => {
 
     // Test that clear works as expected after data has been added to the system
     test('Clear works successfully after registering user and creating quiz', () => {
-      const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST) as AuthSuccessV1;
-      expect(user).toStrictEqual({ userId: expect.any(Number) });
+      const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST) as AuthSuccess;
+      expect(user).toStrictEqual({ token: expect.any(String) });
 
-      const quiz = adminQuizCreate(user.userId, 'Test', 'Do we got this?');
+      const quiz = adminQuizCreate(user.token, 'Test', 'Do we got this?');
       expect(quiz).toStrictEqual({ quizId: expect.any(Number) });
 
       // The clear function should still return an empty object
@@ -40,17 +40,17 @@ describe('Tests for clear function', () => {
     // Test the primary side effect of clear() by checking if user data is actually removed
     test('After clear, quizzes list is empty for user', () => {
       // Create a user and a quiz
-      const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST) as AuthSuccessV1;
-      adminQuizCreate(user.userId, 'Test', 'Do we got this?');
+      const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST) as AuthSuccess;
+      adminQuizCreate(user.token, 'Test', 'Do we got this?');
 
       // Clear all data from the application
       clear();
 
       // Re-register the same user, as the original was deleted by clear()
-      const newUser = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST) as AuthSuccessV1;
+      const newUser = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST) as AuthSuccess;
 
       // Check that the re-registered user has no quizzes associated with them
-      const quizzes = adminQuizList(newUser.userId);
+      const quizzes = adminQuizList(newUser.token);
       expect(quizzes).toStrictEqual({ quizzes: [] });
     });
   });

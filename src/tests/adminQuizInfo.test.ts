@@ -1,7 +1,7 @@
 import { adminAuthRegister } from '../auth';
 import { adminQuizCreate, adminQuizInfo } from '../quiz';
 import { clear } from '../other';
-import { AuthSuccessV1, ErrorObject, QuizIdReturn, QuizInfo } from '../interfaces';
+import { AuthSuccess, ErrorObject, QuizIdReturn, QuizInfo } from '../interfaces';
 
 // Reusable test data variables
 
@@ -28,6 +28,10 @@ const QUIZ_NAME2 = 'Quiz 2';
 const QUIZ_DESCRIPTION2 = 'Sample quiz 2 description';
 const QUIZ_DESCRIPTION_EMPTY = '';
 
+// Invalid data
+const INVALID_TOKEN = 'abc';
+const INVALID_QUIZ_ID = 1;
+
 // Test suite for the adminQuizInfo function
 describe('adminQuizInfo', () => {
   // Reset the state of the application before each test
@@ -44,15 +48,15 @@ describe('adminQuizInfo', () => {
       VALID_PASSWORD,
       VALID_FIRST_NAME,
       VALID_LAST_NAME
-    ) as AuthSuccessV1;
+    ) as AuthSuccess;
 
     const quiz = adminQuizCreate(
-      user.userId,
+      user.token,
       QUIZ_NAME,
       QUIZ_DESCRIPTION
     ) as QuizIdReturn;
 
-    const result = adminQuizInfo(user.userId, quiz.quizId) as QuizInfo;
+    const result = adminQuizInfo(user.token, quiz.quizId) as QuizInfo;
 
     // Verify that all returned details match the created quiz
     expect(result).toStrictEqual({
@@ -71,15 +75,15 @@ describe('adminQuizInfo', () => {
       VALID_PASSWORD,
       VALID_FIRST_NAME,
       VALID_LAST_NAME
-    ) as AuthSuccessV1;
+    ) as AuthSuccess;
 
     const quiz = adminQuizCreate(
-      user.userId,
+      user.token,
       QUIZ_NAME,
       QUIZ_DESCRIPTION_EMPTY
     ) as QuizIdReturn;
 
-    const result = adminQuizInfo(user.userId, quiz.quizId) as QuizInfo;
+    const result = adminQuizInfo(user.token, quiz.quizId) as QuizInfo;
 
     // Check that the empty description is handled correctly
     expect(result).toStrictEqual({
@@ -98,23 +102,23 @@ describe('adminQuizInfo', () => {
       VALID_PASSWORD,
       VALID_FIRST_NAME,
       VALID_LAST_NAME
-    ) as AuthSuccessV1;
+    ) as AuthSuccess;
 
     const quiz1 = adminQuizCreate(
-      user.userId,
+      user.token,
       QUIZ_NAME1,
       QUIZ_DESCRIPTION1
     ) as QuizIdReturn;
 
     const quiz2 = adminQuizCreate(
-      user.userId,
+      user.token,
       QUIZ_NAME2,
       QUIZ_DESCRIPTION2
     ) as QuizIdReturn;
 
     // Retrieve info for both quizzes
-    const result1 = adminQuizInfo(user.userId, quiz1.quizId) as QuizInfo;
-    const result2 = adminQuizInfo(user.userId, quiz2.quizId) as QuizInfo;
+    const result1 = adminQuizInfo(user.token, quiz1.quizId) as QuizInfo;
+    const result2 = adminQuizInfo(user.token, quiz2.quizId) as QuizInfo;
 
     // Verify the first quiz's data
     expect(result1).toStrictEqual({
@@ -138,9 +142,9 @@ describe('adminQuizInfo', () => {
   // Error cases
 
   // Test for UNAUTHORISED error when the user ID does not exist
-  test('Returns error if userId is invalid/DNE', () => {
+  test('Returns error if token is invalid/DNE', () => {
     // Use an arbitrary, non-existent user ID
-    const result = adminQuizInfo(9999, 1) as ErrorObject;
+    const result = adminQuizInfo(INVALID_TOKEN, INVALID_QUIZ_ID) as ErrorObject;
 
     expect(result).toStrictEqual({
       error: 'UNAUTHORISED',
@@ -155,10 +159,10 @@ describe('adminQuizInfo', () => {
       VALID_PASSWORD,
       VALID_FIRST_NAME,
       VALID_LAST_NAME
-    ) as AuthSuccessV1;
+    ) as AuthSuccess;
 
     // Use a valid user but an arbitrary, non-existent quiz ID
-    const result = adminQuizInfo(user.userId, 9999) as ErrorObject;
+    const result = adminQuizInfo(user.token, 9999) as ErrorObject;
 
     expect(result).toStrictEqual({
       error: 'INVALID_QUIZ_ID',
@@ -173,23 +177,23 @@ describe('adminQuizInfo', () => {
       VALID_PASSWORD,
       VALID_FIRST_NAME_USER1,
       VALID_LAST_NAME_USER1
-    ) as AuthSuccessV1;
+    ) as AuthSuccess;
 
     const user2 = adminAuthRegister(
       VALID_EMAIL_USER2,
       VALID_PASSWORD,
       VALID_FIRST_NAME_USER2,
       VALID_LAST_NAME_USER2
-    ) as AuthSuccessV1;
+    ) as AuthSuccess;
 
     const quiz = adminQuizCreate(
-      user1.userId,
+      user1.token,
       QUIZ_NAME,
       QUIZ_DESCRIPTION
     ) as QuizIdReturn;
 
     // User 2 attempts to get info for User 1's quiz
-    const result = adminQuizInfo(user2.userId, quiz.quizId) as ErrorObject;
+    const result = adminQuizInfo(user2.token, quiz.quizId) as ErrorObject;
 
     expect(result).toStrictEqual({
       error: 'INVALID_QUIZ_ID',

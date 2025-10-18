@@ -52,7 +52,7 @@ export interface StoredQuiz {
  */
 export interface Session {
   sessionId: string; // A unique session token
-  uId: number; // The user ID this session belongs to
+  userId: number; // The user ID this session belongs to
 }
 
 /**
@@ -120,11 +120,4 @@ export interface QuizInfo {
   timeCreated: number;
   timeLastEdited: number;
   description: string;
-}
-
-/**
- * Returned object for a successful registration.
- */
-export interface AuthSuccessV1 {
-  userId: number;
 }

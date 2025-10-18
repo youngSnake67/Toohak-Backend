@@ -1,6 +1,6 @@
 import { adminAuthRegister } from '../auth';
 import { clear } from '../other';
-import { AuthSuccessV1, ErrorObject } from '../interfaces';
+import { AuthSuccess, ErrorObject } from '../interfaces';
 
 // Reusable test data variables
 
@@ -58,10 +58,10 @@ describe('adminAuthRegister', () => {
       VALID_PASSWORD,
       VALID_FIRST_NAME,
       VALID_LAST_NAME
-    ) as AuthSuccessV1;
+    ) as AuthSuccess;
 
     expect(result).toStrictEqual({
-      userId: expect.any(Number),
+      token: expect.any(String),
     });
   });
 
@@ -72,16 +72,16 @@ describe('adminAuthRegister', () => {
       VALID_PASSWORD,
       VALID_FIRST_NAME_USER1,
       VALID_LAST_NAME_USER1
-    ) as AuthSuccessV1;
+    ) as AuthSuccess;
 
     const user2 = adminAuthRegister(
       VALID_EMAIL_USER2,
       VALID_PASSWORD,
       VALID_FIRST_NAME_USER2,
       VALID_LAST_NAME_USER2
-    ) as AuthSuccessV1;
+    ) as AuthSuccess;
 
-    expect(user1.userId).not.toBe(user2.userId);
+    expect(user1.token).not.toBe(user2.token);
   });
 
   // Check if names with hyphens, apostrophes, and spaces are valid
@@ -91,10 +91,10 @@ describe('adminAuthRegister', () => {
       VALID_PASSWORD,
       FIRST_NAME_WITH_SPECIALS,
       LAST_NAME_WITH_SPECIALS
-    ) as AuthSuccessV1;
+    ) as AuthSuccess;
 
     expect(result).toStrictEqual({
-      userId: expect.any(Number),
+      token: expect.any(String),
     });
   });
 
@@ -106,7 +106,7 @@ describe('adminAuthRegister', () => {
       VALID_PASSWORD,
       MIN_LENGTH_FIRST_NAME,
       MIN_LENGTH_LAST_NAME
-    ) as AuthSuccessV1;
+    ) as AuthSuccess;
 
     // Test maximum length boundary
     const result2 = adminAuthRegister(
@@ -114,13 +114,13 @@ describe('adminAuthRegister', () => {
       VALID_PASSWORD,
       MAX_LENGTH_FIRST_NAME,
       MAX_LENGTH_LAST_NAME
-    ) as AuthSuccessV1;
+    ) as AuthSuccess;
 
     expect(result1).toStrictEqual({
-      userId: expect.any(Number)
+      token: expect.any(String)
     });
     expect(result2).toStrictEqual({
-      userId: expect.any(Number)
+      token: expect.any(String)
     });
   });
 
@@ -131,10 +131,10 @@ describe('adminAuthRegister', () => {
       PASSWORD_EIGHT_CHAR,
       VALID_FIRST_NAME,
       VALID_LAST_NAME
-    ) as AuthSuccessV1;
+    ) as AuthSuccess;
 
     expect(result).toStrictEqual({
-      userId: expect.any(Number),
+      token: expect.any(String)
     });
   });
 
