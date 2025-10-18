@@ -67,7 +67,11 @@ function adminAuthLogin(email: string, password: string): ErrorObject | AuthSucc
 function adminUserDetailsUpdate(token: string, email: string, nameFirst: string, nameLast: string): EmptyObject | ErrorObject {
   // Fetch data from dataStore.js
   const data: DataStore = getData();
+
   const userId = getUserIdFromToken(token);
+  if (userId === null) {
+    return { error: 'UNAUTHORISED', message: 'Token is not valid for an active session.' };
+  }
 
   // Find the relevant user in dataStore using the userId and error handling
   const user = data.users.find(user => user.userId === userId);
@@ -174,7 +178,11 @@ function adminUserPasswordUpdate(token: string, oldPassword: string, newPassword
   // Fetch data from dataStore
   const data: DataStore = getData();
   const userData = data.users;
+
   const userId = getUserIdFromToken(token);
+  if (userId === null) {
+    return { error: 'UNAUTHORISED', message: 'Token is not valid for an active session.' };
+  }
 
   // Find the given user and error handle UNAUTHORISED
   const user = userData.find(user => user.userId === userId);
@@ -396,7 +404,11 @@ function adminAuthRegister(
 function adminUserDetails(token: string): UserDetails | ErrorObject {
   // Fetch current data for users
   const data: DataStore = getData();
+
   const userId = getUserIdFromToken(token);
+  if (userId === null) {
+    return { error: 'UNAUTHORISED', message: 'Token is not valid for an active session.' };
+  }
 
   // Check if the user with the given userId exists
   const user = data.users.find(user => user.userId === userId);

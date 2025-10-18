@@ -261,7 +261,7 @@ function adminQuizList(token: string): QuizListReturn | ErrorObject {
     }
   }
 
-  return { quizzes: quizList  };
+  return { quizzes: quizList };
 }
 
 /**

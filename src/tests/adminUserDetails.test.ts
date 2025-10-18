@@ -50,7 +50,7 @@ describe('adminUserDetails', () => {
       // Check that result is what we expect
       expect(details).toStrictEqual({
         user: {
-          token: registrationResult.token,
+          userId: details.user.userId,
           name: USER_ONE_FULL_NAME,
           email: USER_ONE.email,
           numSuccessfulLogins: 1,
@@ -140,7 +140,7 @@ describe('adminUserDetails', () => {
       // Check that User One's failed login count is 1
       expect(detailsOne).toStrictEqual({
         user: {
-          token: registrationResultOne.token,
+          userId: detailsOne.user.userId,
           name: USER_ONE_FULL_NAME,
           email: USER_ONE.email,
           numSuccessfulLogins: 1,
@@ -151,7 +151,7 @@ describe('adminUserDetails', () => {
       // Check that User Two's stats are unaffected
       expect(detailsTwo).toStrictEqual({
         user: {
-          token: registrationResultTwo.token,
+          userId: detailsTwo.user.userId,
           name: USER_TWO_FULL_NAME,
           email: USER_TWO.email,
           numSuccessfulLogins: 1,
@@ -163,10 +163,10 @@ describe('adminUserDetails', () => {
 
   // Error Case Tests
   describe('Error Case Tests', () => {
-    // UNAUTHORISED for a non-existent token
-    test('Returns an UNAUTHORISED error for a non-existent token', () => {
+    // UNAUTHORISED for a non-existent userId
+    test('Returns an UNAUTHORISED error for a non-existent userId', () => {
       // Register new user
-      const registrationResult = adminAuthRegister(
+      adminAuthRegister(
         USER_ONE.email,
         USER_ONE.password,
         USER_ONE.nameFirst,
@@ -174,17 +174,17 @@ describe('adminUserDetails', () => {
       ) as AuthSuccess;
 
       // Create Id that is guaranteed to be invalid
-      const invalidtoken = registrationResult.token + 1;
+      const invalidToken = 'thisIsAnInvalidToken';
 
       // Get details for this invalid id
-      const details = adminUserDetails(invalidtoken) as ErrorObject;
+      const details = adminUserDetails(invalidToken) as ErrorObject;
 
       // Check error type is correct
       expect(details.error).toBe('UNAUTHORISED');
     });
 
-    // UNAUTHORISED error for token used after calling clear()
-    test('Returns an UNAUTHORISED error for a token used after calling clear()', () => {
+    // UNAUTHORISED error for userId used after calling clear()
+    test('Returns an UNAUTHORISED error for a userId used after calling clear()', () => {
       // Register new user
       const registrationResult = adminAuthRegister(
         USER_ONE.email,
