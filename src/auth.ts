@@ -56,9 +56,9 @@ function adminAuthLogin(email: string, password: string): ErrorObject | AuthSucc
   *
   * @returns {object} - returns empty object on success
 */
-function adminUserDetailsUpdate(userId, email, nameFirst, nameLast) {
+function adminUserDetailsUpdate(userId: number, email: string, nameFirst: string, nameLast: string): EmptyObject | ErrorObject {
   // Fetch data from dataStore.js
-  const data = getData();
+  const data: DataStore = getData();
 
   // Find the relevant user in dataStore using the userId and error handling
   const user = data.users.find(user => user.userId === userId);
