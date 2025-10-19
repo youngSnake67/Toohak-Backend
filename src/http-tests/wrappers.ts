@@ -1,4 +1,4 @@
-import request, { HttpVerb } from 'sync-request-curl'
+import request, { HttpVerb } from 'sync-request-curl';
 import config from '../config.json';
 
 // Create constant for server url
