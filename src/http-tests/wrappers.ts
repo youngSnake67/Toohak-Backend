@@ -300,3 +300,24 @@ export function reqQuizQuestionCreate(session: string, quizId: number, questionB
     statusCode: res.statusCode
   };
 }
+
+/**
+ * Wrapper for updating a quiz question (new Iteration-2 requirement)
+ * 
+ * Sends HTTP PUT request to /v1/admin/quiz/:quizid/question/:questionid route
+ * 
+ * @param {string} session - The session string for authentication
+ * @param {number} quizId - The ID of the quiz
+ * @param {number} questionId - The ID of the question to update
+ * @param {object} questionBody - The new details for the question
+ * 
+ * @returns {RequestResult}
+ */
+export function reqQuizQuestionUpdate(session: string, quizId: number, questionId: number, questionBody: object): RequestResult {
+  const res = request('PUT' as HttpVerb, SERVER_URL + '/v1/admin/quiz/' + quizId.toString() + '/question' + questionId.toString(), { headers: { session }, json: { questionBody } });
+
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode
+  };
+}
