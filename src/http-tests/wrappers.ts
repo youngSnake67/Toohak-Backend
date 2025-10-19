@@ -144,3 +144,21 @@ export function reqUserPasswordUpdate(session: string, oldPassword: string, newP
     statusCode: res.statusCode
   };
 }
+
+/**
+ * Wrapper for adminQuizList function
+ * 
+ * Sends HTTP GET request to /v1/admin/quiz/list route
+ * 
+ * @param {string} session - The session string for authentication
+ * 
+ * @returns {RequestResult}
+ */
+export function reqQuizList(session: string): RequestResult {
+  const res = request('GET' as HttpVerb, SERVER_URL + '/v1/admin/quiz/list', { headers: { session } });
+    
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode
+  };
+}
