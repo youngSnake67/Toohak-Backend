@@ -162,3 +162,23 @@ export function reqQuizList(session: string): RequestResult {
     statusCode: res.statusCode
   };
 }
+
+/**
+ * Wrapper for adminQuizCreate function
+ * 
+ * Sends HTTP POST request to /v1/admin/quiz route
+ * 
+ * @param {string} session - The session string for authentication
+ * @param {string} name
+ * @param {string} description
+ * 
+ * @returns {RequestResult}
+ */
+export function reqQuizCreate(session: string, name: string, description: string): RequestResult {
+  const res = request('POST' as HttpVerb, SERVER_URL + '/v1/admin/quiz', { headers: { session }, json: { name, description } });
+
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode
+  };
+}
