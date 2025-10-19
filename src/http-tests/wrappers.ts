@@ -12,6 +12,16 @@ interface RequestResult {
     statusCode: number; 
 };
 
+// PATH constants
+const PATH_CLEAR = '/v1/clear';
+const PATH_AUTH_REGISTER = '/v1/admin/auth/register';
+const PATH_AUTH_LOGIN = '/v1/admin/auth/login';
+const PATH_AUTH_LOGOUT = '/v1/admin/auth/logout';
+const PATH_USER_DETAILS = '/v1/admin/user/details';
+const PATH_USER_PASSWORD = '/v1/admin/user/password';
+const PATH_QUIZ_LIST = '/v1/admin/quiz/list';
+const PATH_QUIZ = '/v1/admin/quiz';
+
 /**
  * Wrapper for the clear() function
  * 
@@ -20,7 +30,7 @@ interface RequestResult {
  * @returns {RequestResult}
  */
 export function reqClear(): RequestResult {
-  const res = request('DELETE' as HttpVerb, SERVER_URL + '/v1/clear', {});
+  const res = request('DELETE' as HttpVerb, SERVER_URL + PATH_CLEAR, {});
 
   return {
     body: JSON.parse(res.body.toString()),
@@ -41,7 +51,7 @@ export function reqClear(): RequestResult {
  * @returns {RequestResult}
  */
 export function reqAuthRegister(email: string, password: string, nameFirst: string, nameLast: string): RequestResult {
-  const res = request('POST' as HttpVerb, SERVER_URL + '/v1/admin/auth/register', { json: { email, password, nameFirst, nameLast } });
+  const res = request('POST' as HttpVerb, SERVER_URL + PATH_AUTH_REGISTER, { json: { email, password, nameFirst, nameLast } });
   
   return {
     body: JSON.parse(res.body.toString()),
@@ -60,7 +70,7 @@ export function reqAuthRegister(email: string, password: string, nameFirst: stri
  * @returns {RequestResult}
  */
 export function reqAuthLogin(email: string, password: string): RequestResult {
-  const res = request('POST' as HttpVerb, SERVER_URL + '/v1/admin/auth/login', { json: { email, password } });
+  const res = request('POST' as HttpVerb, SERVER_URL + PATH_AUTH_LOGIN, { json: { email, password } });
 
   return {
     body: JSON.parse(res.body.toString()),
@@ -78,7 +88,7 @@ export function reqAuthLogin(email: string, password: string): RequestResult {
  * @returns {RequestResult}
  */
 export function reqAuthLogout(session: string): RequestResult {
-  const res = request('POST' as HttpVerb, SERVER_URL + '/v1/admin/auth/logout', { headers: { session } });
+  const res = request('POST' as HttpVerb, SERVER_URL + PATH_AUTH_LOGOUT, { headers: { session } });
 
   return {
     body: JSON.parse(res.body.toString()),
@@ -96,7 +106,7 @@ export function reqAuthLogout(session: string): RequestResult {
  * @returns {RequestResult}
  */
 export function reqUserDetails(session: string): RequestResult {
-  const res = request('GET' as HttpVerb, SERVER_URL + '/v1/admin/user/details', { headers: { session } });
+  const res = request('GET' as HttpVerb, SERVER_URL + PATH_USER_DETAILS, { headers: { session } });
 
   return {
     body: JSON.parse(res.body.toString()),
@@ -117,7 +127,7 @@ export function reqUserDetails(session: string): RequestResult {
  * @returns {RequestResult}
  */
 export function reqUserDetailsUpdate(session: string, email: string, nameFirst: string, nameLast: string): RequestResult {
-  const res = request('PUT' as HttpVerb, SERVER_URL + '/v1/admin/user/details', { headers: { session }, json: { email, nameFirst, nameLast } });
+  const res = request('PUT' as HttpVerb, SERVER_URL + PATH_USER_DETAILS, { headers: { session }, json: { email, nameFirst, nameLast } });
 
   return {
     body: JSON.parse(res.body.toString()),
@@ -137,7 +147,7 @@ export function reqUserDetailsUpdate(session: string, email: string, nameFirst: 
  * @returns {RequestResult}
  */
 export function reqUserPasswordUpdate(session: string, oldPassword: string, newPassword: string): RequestResult {
-  const res = request('PUT' as HttpVerb, SERVER_URL + '/v1/admin/user/password', { headers: { session }, json: { oldPassword, newPassword } });
+  const res = request('PUT' as HttpVerb, SERVER_URL + PATH_USER_PASSWORD, { headers: { session }, json: { oldPassword, newPassword } });
     
   return {
     body: JSON.parse(res.body.toString()),
@@ -155,7 +165,7 @@ export function reqUserPasswordUpdate(session: string, oldPassword: string, newP
  * @returns {RequestResult}
  */
 export function reqQuizList(session: string): RequestResult {
-  const res = request('GET' as HttpVerb, SERVER_URL + '/v1/admin/quiz/list', { headers: { session } });
+  const res = request('GET' as HttpVerb, SERVER_URL + PATH_QUIZ_LIST, { headers: { session } });
     
   return {
     body: JSON.parse(res.body.toString()),
@@ -175,7 +185,7 @@ export function reqQuizList(session: string): RequestResult {
  * @returns {RequestResult}
  */
 export function reqQuizCreate(session: string, name: string, description: string): RequestResult {
-  const res = request('POST' as HttpVerb, SERVER_URL + '/v1/admin/quiz', { headers: { session }, json: { name, description } });
+  const res = request('POST' as HttpVerb, SERVER_URL + PATH_QUIZ, { headers: { session }, json: { name, description } });
 
   return {
     body: JSON.parse(res.body.toString()),
@@ -194,7 +204,7 @@ export function reqQuizCreate(session: string, name: string, description: string
  * @returns {RequestResult}
  */
 export function reqQuizRemove(session: string, quizId: number): RequestResult {
-  const res = request('DELETE' as HttpVerb, SERVER_URL + '/v1/admin/quiz/' + quizId.toString(), { headers: { session } });
+  const res = request('DELETE' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString(), { headers: { session } });
 
   return {
     body: JSON.parse(res.body.toString()),
@@ -213,7 +223,7 @@ export function reqQuizRemove(session: string, quizId: number): RequestResult {
  * @returns {RequestResult}
  */
 export function reqQuizInfo(session: string, quizId: number): RequestResult {
-  const res = request('GET' as HttpVerb, SERVER_URL + '/v1/admin/quiz/' + quizId.toString(), { headers: { session } });
+  const res = request('GET' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString(), { headers: { session } });
 
   return {
     body: JSON.parse(res.body.toString()),
@@ -233,7 +243,7 @@ export function reqQuizInfo(session: string, quizId: number): RequestResult {
  * @returns {RequestResult}
  */
 export function reqQuizNameUpdate(session: string, quizId: number, name: string): RequestResult {
-  const res = request('PUT' as HttpVerb, SERVER_URL + '/v1/admin/quiz/' + quizId.toString() + '/name', { headers: { session }, json: { name } });
+  const res = request('PUT' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString() + '/name', { headers: { session }, json: { name } });
 
   return {
     body: JSON.parse(res.body.toString()),
@@ -253,7 +263,7 @@ export function reqQuizNameUpdate(session: string, quizId: number, name: string)
  * @returns {RequestResult}
  */
 export function reqQuizDescriptionUpdate(session: string, quizId: number, description: string): RequestResult {
-  const res = request('PUT' as HttpVerb, SERVER_URL + '/v1/admin/quiz/' + quizId.toString() + '/description', { headers: { session }, json: { description } });
+  const res = request('PUT' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString() + '/description', { headers: { session }, json: { description } });
 
   return {
     body: JSON.parse(res.body.toString()),
@@ -273,7 +283,7 @@ export function reqQuizDescriptionUpdate(session: string, quizId: number, descri
  * @returns {RequestResult}
  */
 export function reqQuizThumbnailUpdate(session: string, quizId: number, thumbnailUrl: string): RequestResult {
-  const res = request('PUT' as HttpVerb, SERVER_URL + '/v1/admin/quiz/' + quizId.toString() + '/thumbnail', { headers: { session }, json: { thumbnailUrl } });
+  const res = request('PUT' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString() + '/thumbnail', { headers: { session }, json: { thumbnailUrl } });
 
   return {
     body: JSON.parse(res.body.toString()),
@@ -293,7 +303,7 @@ export function reqQuizThumbnailUpdate(session: string, quizId: number, thumbnai
  * @returns {RequestResult}
  */
 export function reqQuizQuestionCreate(session: string, quizId: number, questionBody: object): RequestResult {
-  const res = request('POST' as HttpVerb, SERVER_URL + '/v1/admin/quiz/' + quizId.toString() + '/question', { headers: { session }, json: { questionBody } });
+  const res = request('POST' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString() + '/question', { headers: { session }, json: { questionBody } });
 
   return {
     body: JSON.parse(res.body.toString()),
@@ -314,7 +324,7 @@ export function reqQuizQuestionCreate(session: string, quizId: number, questionB
  * @returns {RequestResult}
  */
 export function reqQuizQuestionUpdate(session: string, quizId: number, questionId: number, questionBody: object): RequestResult {
-  const res = request('PUT' as HttpVerb, SERVER_URL + '/v1/admin/quiz/' + quizId.toString() + '/question' + questionId.toString(), { headers: { session }, json: { questionBody } });
+  const res = request('PUT' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString() + '/question' + '/' + questionId.toString(), { headers: { session }, json: { questionBody } });
 
   return {
     body: JSON.parse(res.body.toString()),
@@ -334,7 +344,7 @@ export function reqQuizQuestionUpdate(session: string, quizId: number, questionI
  * @returns {RequestResult}
  */
 export function reqQuizQuestionDelete(session: string, quizId: number, questionId: number): RequestResult {
-  const res = request('DELETE' as HttpVerb, SERVER_URL + '/v1/admin/quiz/' + quizId.toString() + '/question' + questionId.toString(), { headers: { session } });
+  const res = request('DELETE' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString() + '/question' + '/' + questionId.toString(), { headers: { session } });
 
   return {
     body: JSON.parse(res.body.toString()),
