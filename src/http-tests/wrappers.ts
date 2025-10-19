@@ -280,3 +280,23 @@ export function reqQuizThumbnailUpdate(session: string, quizId: number, thumbnai
     statusCode: res.statusCode
   };
 }
+
+/**
+ * Wrapper for creating a quiz question (new Iteration-2 requirement)
+ * 
+ * Sends HTTP POST request to /v1/admin/quiz/:quizid/question route
+ * 
+ * @param {string} session - The session string for authentication
+ * @param {number} quizId - The ID of the quiz to add a question to
+ * @param {object} questionBody - The details of the question to be created
+ * 
+ * @returns {RequestResult}
+ */
+export function reqQuizQuestionCreate(session: string, quizId: number, questionBody: object): RequestResult {
+  const res = request('POST' as HttpVerb, SERVER_URL + '/v1/admin/quiz/' + quizId.toString() + '/question', { headers: { session }, json: { questionBody } });
+
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode
+  };
+}
