@@ -21,9 +21,31 @@ interface requestResult {
  */
 export function reqClear(): requestResult {
   const res = request('DELETE' as HttpVerb, SERVER_URL + '/v1/clear', {});
+
   return {
     body: JSON.parse(res.body.toString()),
-    statusCode: res.statusCode,
+    statusCode: res.statusCode
+  };
+}
+
+/**
+ * Wrapper for adminAuthRegister function
+ * 
+ * Sends HTTP POST request to /v1/admin/auth/register route
+ * 
+ * @param {string} email
+ * @param {string} password
+ * @param {string} nameFirst
+ * @param {string} nameLast
+ * 
+ * @returns {requestResult}
+ */
+export function reqAuthRegister(email: string, password: string, nameFirst: string, nameLast: string): requestResult {
+  const res = request('POST' as HttpVerb, SERVER_URL + '/v1/admin/auth/register', { json: { email, password, nameFirst, nameLast } });
+  
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode
   };
 }
 
