@@ -194,7 +194,26 @@ export function reqQuizCreate(session: string, name: string, description: string
  * @returns {RequestResult}
  */
 export function reqQuizRemove(session: string, quizId: number): RequestResult {
-  const res = request('DELETE' as HttpVerb, `${SERVER_URL}/v1/admin/quiz/${quizId}`, { headers: { session } });
+  const res = request('DELETE' as HttpVerb, SERVER_URL + '/v1/admin/quiz/' + quizId.toString(), { headers: { session } });
+
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode
+  };
+}
+
+/**
+ * Wrapper for adminQuizInfo function
+ * 
+ * Sends HTTP GET request to /v1/admin/quiz/:quizid route
+ * 
+ * @param {string} session - The session string for authentication
+ * @param {number} quizId - The ID of the quiz to get info for
+ * 
+ * @returns {RequestResult}
+ */
+export function reqQuizInfo(session: string, quizId: number): RequestResult {
+  const res = request('GET' as HttpVerb, SERVER_URL + '/v1/admin/quiz/' + quizId.toString(), { headers: { session } });
 
   return {
     body: JSON.parse(res.body.toString()),
