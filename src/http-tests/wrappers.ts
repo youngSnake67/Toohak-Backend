@@ -69,7 +69,7 @@ export function reqAuthLogin(email: string, password: string): RequestResult {
 }
 
 /**
- * Wrapper for adminAuthLogin related function
+ * Wrapper for adminAuthLogin related function (new Iteration-2 requirement)
  * 
  * Sends HTTP POST request to /v1/admin/auth/logout route
  * 
@@ -97,6 +97,27 @@ export function reqAuthLogout(session: string): RequestResult {
  */
 export function reqUserDetails(session: string): RequestResult {
   const res = request('GET' as HttpVerb, SERVER_URL + '/v1/admin/user/details', { headers: { session } });
+
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode
+  };
+}
+
+/**
+ * Wrapper for adminUserDetailsUpdate function
+ * 
+ * Sends HTTP PUT request to /v1/admin/user/details route
+ * 
+ * @param {string} session - The session string for authentication
+ * @param {string} email
+ * @param {string} nameFirst
+ * @param {string} nameLast
+ * 
+ * @returns {RequestResult}
+ */
+export function reqUserDetailsUpdate(session: string, email: string, nameFirst: string, nameLast: string): RequestResult {
+  const res = request('PUT' as HttpVerb, SERVER_URL + '/v1/admin/user/details', { headers: { session }, json: { email, nameFirst, nameLast } });
 
   return {
     body: JSON.parse(res.body.toString()),
