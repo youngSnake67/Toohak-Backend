@@ -321,3 +321,23 @@ export function reqQuizQuestionUpdate(session: string, quizId: number, questionI
     statusCode: res.statusCode
   };
 }
+
+/**
+ * Wrapper for deleting a quiz question (new Iteration-2 requirement)
+ * 
+ * Sends HTTP DELETE request to /v1/admin/quiz/:quizid/question/:questionid route
+ * 
+ * @param {string} session - The session string for authentication
+ * @param {number} quizId - The ID of the quiz
+ * @param {number} questionId - The ID of the question to delete
+ * 
+ * @returns {RequestResult}
+ */
+export function reqQuizQuestionDelete(session: string, quizId: number, questionId: number): RequestResult {
+  const res = request('DELETE' as HttpVerb, SERVER_URL + '/v1/admin/quiz/' + quizId.toString() + '/question' + questionId.toString(), { headers: { session } });
+
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode
+  };
+}
