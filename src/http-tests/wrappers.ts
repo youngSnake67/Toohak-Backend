@@ -182,3 +182,22 @@ export function reqQuizCreate(session: string, name: string, description: string
     statusCode: res.statusCode
   };
 }
+
+/**
+ * Wrapper for adminQuizRemove function
+ * 
+ * Sends HTTP DELETE request to /v1/admin/quiz/:quizid route
+ * 
+ * @param {string} session - The session string for authentication
+ * @param {number} quizId - The ID of the quiz to remove
+ * 
+ * @returns {RequestResult}
+ */
+export function reqQuizRemove(session: string, quizId: number): RequestResult {
+  const res = request('DELETE' as HttpVerb, `${SERVER_URL}/v1/admin/quiz/${quizId}`, { headers: { session } });
+
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode
+  };
+}
