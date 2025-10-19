@@ -1,5 +1,6 @@
 import request from 'sync-request';
 import config from '../config.json';
+import { HttpVerb } from 'sync-request';
 
 // Create constant for server url
 const SERVER_URL = `${config.url}:${config.port}`;
@@ -10,3 +11,19 @@ interface requestResult {
     body: any; 
     statusCode: number; 
 };
+
+/**
+ * Wrapper for the clear() function
+ * 
+ * Sends HTTP DELETE request to /v1/clear route to reset application state
+ * 
+ * @returns {requestResult}
+ */
+export function reqClear(): requestResult {
+  const res = request('DELETE' as HttpVerb, SERVER_URL + '/v1/clear', {});
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode,
+  };
+}
+
