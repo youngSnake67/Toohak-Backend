@@ -50,6 +50,7 @@ export function reqAuthRegister(email: string, password: string, nameFirst: stri
 }
 
 /**
+ * Wrapper for adminAuthLogin function
  * 
  * Sends HTTP POST request to /v1/admin/auth/login route
  * 
@@ -64,5 +65,25 @@ export function reqAuthLogin(email: string, password: string): RequestResult {
   return {
     body: JSON.parse(res.body.toString()),
     statusCode: res.statusCode
+  };
+}
+
+/**
+ * Wrapper for adminAuthLogin related function
+ * 
+ * Sends HTTP POST request to /v1/admin/auth/logout route
+ * 
+ * @param {string} session - The session string for authentication
+ * 
+ * @returns {RequestResult}
+ */
+export function reqAuthLogout(session: string): RequestResult {
+  const res = request('POST' as HttpVerb, SERVER_URL + '/v1/admin/auth/logout', {
+    headers: { session },
+  });
+
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode,
   };
 }
