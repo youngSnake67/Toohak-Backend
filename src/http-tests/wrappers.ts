@@ -124,3 +124,23 @@ export function reqUserDetailsUpdate(session: string, email: string, nameFirst: 
     statusCode: res.statusCode
   };
 }
+
+/**
+ * Wrapper for adminUserPasswordUpdate function
+ * 
+ * Sends HTTP PUT request to /v1/admin/user/password route
+ * 
+ * @param {string} session - The session string for authentication
+ * @param {string} oldPassword
+ * @param {string} newPassword
+ * 
+ * @returns {RequestResult}
+ */
+export function reqUserPasswordUpdate(session: string, oldPassword: string, newPassword: string): RequestResult {
+  const res = request('PUT' as HttpVerb, SERVER_URL + '/v1/admin/user/password', { headers: { session }, json: { oldPassword, newPassword } });
+    
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode
+  };
+}
