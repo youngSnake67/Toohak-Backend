@@ -260,3 +260,23 @@ export function reqQuizDescriptionUpdate(session: string, quizId: number, descri
     statusCode: res.statusCode
   };
 }
+
+/**
+ * Wrapper for updating quiz thumbnail (new Iteration-2 requirement)
+ * 
+ * Sends HTTP PUT request to /v1/admin/quiz/:quizid/thumbnail route
+ * 
+ * @param {string} session - The session string for authentication
+ * @param {number} quizId - The ID of the quiz to update
+ * @param {string} thumbnailUrl - The new thumbnail URL for the quiz
+ * 
+ * @returns {RequestResult}
+ */
+export function reqQuizThumbnailUpdate(session: string, quizId: number, thumbnailUrl: string): RequestResult {
+  const res = request('PUT' as HttpVerb, SERVER_URL + '/v1/admin/quiz/' + quizId.toString() + '/thumbnail', { headers: { session }, json: { thumbnailUrl } });
+
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode
+  };
+}
