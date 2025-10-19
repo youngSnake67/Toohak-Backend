@@ -220,3 +220,23 @@ export function reqQuizInfo(session: string, quizId: number): RequestResult {
     statusCode: res.statusCode
   };
 }
+
+/**
+ * Wrapper for adminQuizNameUpdate function
+ * 
+ * Sends HTTP PUT request to /v1/admin/quiz/:quizid/name route
+ * 
+ * @param {string} session - The session string for authentication
+ * @param {number} quizId - The ID of the quiz to update
+ * @param {string} name - The new name for the quiz
+ * 
+ * @returns {RequestResult}
+ */
+export function reqQuizNameUpdate(session: string, quizId: number, name: string): RequestResult {
+  const res = request('PUT' as HttpVerb, SERVER_URL + '/v1/admin/quiz/' + quizId.toString() + '/name', { headers: { session }, json: { name } });
+
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode
+  };
+}
