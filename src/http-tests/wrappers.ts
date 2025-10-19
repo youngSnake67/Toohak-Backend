@@ -83,12 +83,12 @@ export function reqAuthLogin(email: string, password: string): RequestResult {
  *
  * Sends HTTP POST request to /v1/admin/auth/logout route
  *
- * @param {string} session - The session string for authentication
+ * @param {string} token - The token string for authentication
  *
  * @returns {RequestResult}
  */
-export function reqAuthLogout(session: string): RequestResult {
-  const res = request('POST' as HttpVerb, SERVER_URL + PATH_AUTH_LOGOUT, { headers: { session } });
+export function reqAuthLogout(token: string): RequestResult {
+  const res = request('POST' as HttpVerb, SERVER_URL + PATH_AUTH_LOGOUT, { headers: { token } });
 
   return {
     body: JSON.parse(res.body.toString()),
@@ -101,12 +101,12 @@ export function reqAuthLogout(session: string): RequestResult {
  *
  * Sends HTTP GET request to /v1/admin/user/details route
  *
- * @param {string} session - The session string for authentication
+ * @param {string} token - The token string for authentication
  *
  * @returns {RequestResult}
  */
-export function reqUserDetails(session: string): RequestResult {
-  const res = request('GET' as HttpVerb, SERVER_URL + PATH_USER_DETAILS, { headers: { session } });
+export function reqUserDetails(token: string): RequestResult {
+  const res = request('GET' as HttpVerb, SERVER_URL + PATH_USER_DETAILS, { headers: { token } });
 
   return {
     body: JSON.parse(res.body.toString()),
@@ -119,15 +119,15 @@ export function reqUserDetails(session: string): RequestResult {
  *
  * Sends HTTP PUT request to /v1/admin/user/details route
  *
- * @param {string} session - The session string for authentication
+ * @param {string} token - The token string for authentication
  * @param {string} email
  * @param {string} nameFirst
  * @param {string} nameLast
  *
  * @returns {RequestResult}
  */
-export function reqUserDetailsUpdate(session: string, email: string, nameFirst: string, nameLast: string): RequestResult {
-  const res = request('PUT' as HttpVerb, SERVER_URL + PATH_USER_DETAILS, { headers: { session }, json: { email, nameFirst, nameLast } });
+export function reqUserDetailsUpdate(token: string, email: string, nameFirst: string, nameLast: string): RequestResult {
+  const res = request('PUT' as HttpVerb, SERVER_URL + PATH_USER_DETAILS, { headers: { token }, json: { email, nameFirst, nameLast } });
 
   return {
     body: JSON.parse(res.body.toString()),
@@ -140,14 +140,14 @@ export function reqUserDetailsUpdate(session: string, email: string, nameFirst: 
  *
  * Sends HTTP PUT request to /v1/admin/user/password route
  *
- * @param {string} session - The session string for authentication
+ * @param {string} token - The token string for authentication
  * @param {string} oldPassword
  * @param {string} newPassword
  *
  * @returns {RequestResult}
  */
-export function reqUserPasswordUpdate(session: string, oldPassword: string, newPassword: string): RequestResult {
-  const res = request('PUT' as HttpVerb, SERVER_URL + PATH_USER_PASSWORD, { headers: { session }, json: { oldPassword, newPassword } });
+export function reqUserPasswordUpdate(token: string, oldPassword: string, newPassword: string): RequestResult {
+  const res = request('PUT' as HttpVerb, SERVER_URL + PATH_USER_PASSWORD, { headers: { token }, json: { oldPassword, newPassword } });
 
   return {
     body: JSON.parse(res.body.toString()),
@@ -160,12 +160,12 @@ export function reqUserPasswordUpdate(session: string, oldPassword: string, newP
  *
  * Sends HTTP GET request to /v1/admin/quiz/list route
  *
- * @param {string} session - The session string for authentication
+ * @param {string} token - The token string for authentication
  *
  * @returns {RequestResult}
  */
-export function reqQuizList(session: string): RequestResult {
-  const res = request('GET' as HttpVerb, SERVER_URL + PATH_QUIZ_LIST, { headers: { session } });
+export function reqQuizList(token: string): RequestResult {
+  const res = request('GET' as HttpVerb, SERVER_URL + PATH_QUIZ_LIST, { headers: { token } });
 
   return {
     body: JSON.parse(res.body.toString()),
@@ -178,14 +178,14 @@ export function reqQuizList(session: string): RequestResult {
  *
  * Sends HTTP POST request to /v1/admin/quiz route
  *
- * @param {string} session - The session string for authentication
+ * @param {string} token - The token string for authentication
  * @param {string} name
  * @param {string} description
  *
  * @returns {RequestResult}
  */
-export function reqQuizCreate(session: string, name: string, description: string): RequestResult {
-  const res = request('POST' as HttpVerb, SERVER_URL + PATH_QUIZ, { headers: { session }, json: { name, description } });
+export function reqQuizCreate(token: string, name: string, description: string): RequestResult {
+  const res = request('POST' as HttpVerb, SERVER_URL + PATH_QUIZ, { headers: { token }, json: { name, description } });
 
   return {
     body: JSON.parse(res.body.toString()),
@@ -198,13 +198,13 @@ export function reqQuizCreate(session: string, name: string, description: string
  *
  * Sends HTTP DELETE request to /v1/admin/quiz/:quizid route
  *
- * @param {string} session - The session string for authentication
+ * @param {string} token - The token string for authentication
  * @param {number} quizId - The ID of the quiz to remove
  *
  * @returns {RequestResult}
  */
-export function reqQuizRemove(session: string, quizId: number): RequestResult {
-  const res = request('DELETE' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString(), { headers: { session } });
+export function reqQuizRemove(token: string, quizId: number): RequestResult {
+  const res = request('DELETE' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString(), { headers: { token } });
 
   return {
     body: JSON.parse(res.body.toString()),
@@ -217,13 +217,13 @@ export function reqQuizRemove(session: string, quizId: number): RequestResult {
  *
  * Sends HTTP GET request to /v1/admin/quiz/:quizid route
  *
- * @param {string} session - The session string for authentication
+ * @param {string} token - The token string for authentication
  * @param {number} quizId - The ID of the quiz to get info for
  *
  * @returns {RequestResult}
  */
-export function reqQuizInfo(session: string, quizId: number): RequestResult {
-  const res = request('GET' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString(), { headers: { session } });
+export function reqQuizInfo(token: string, quizId: number): RequestResult {
+  const res = request('GET' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString(), { headers: { token } });
 
   return {
     body: JSON.parse(res.body.toString()),
@@ -236,14 +236,14 @@ export function reqQuizInfo(session: string, quizId: number): RequestResult {
  *
  * Sends HTTP PUT request to /v1/admin/quiz/:quizid/name route
  *
- * @param {string} session - The session string for authentication
+ * @param {string} token - The token string for authentication
  * @param {number} quizId - The ID of the quiz to update
  * @param {string} name - The new name for the quiz
  *
  * @returns {RequestResult}
  */
-export function reqQuizNameUpdate(session: string, quizId: number, name: string): RequestResult {
-  const res = request('PUT' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString() + '/name', { headers: { session }, json: { name } });
+export function reqQuizNameUpdate(token: string, quizId: number, name: string): RequestResult {
+  const res = request('PUT' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString() + '/name', { headers: { token }, json: { name } });
 
   return {
     body: JSON.parse(res.body.toString()),
@@ -256,14 +256,14 @@ export function reqQuizNameUpdate(session: string, quizId: number, name: string)
  *
  * Sends HTTP PUT request to /v1/admin/quiz/:quizid/description route
  *
- * @param {string} session - The session string for authentication
+ * @param {string} token - The token string for authentication
  * @param {number} quizId - The ID of the quiz to update
  * @param {string} description - The new description for the quiz
  *
  * @returns {RequestResult}
  */
-export function reqQuizDescriptionUpdate(session: string, quizId: number, description: string): RequestResult {
-  const res = request('PUT' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString() + '/description', { headers: { session }, json: { description } });
+export function reqQuizDescriptionUpdate(token: string, quizId: number, description: string): RequestResult {
+  const res = request('PUT' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString() + '/description', { headers: { token }, json: { description } });
 
   return {
     body: JSON.parse(res.body.toString()),
@@ -276,14 +276,14 @@ export function reqQuizDescriptionUpdate(session: string, quizId: number, descri
  *
  * Sends HTTP PUT request to /v1/admin/quiz/:quizid/thumbnail route
  *
- * @param {string} session - The session string for authentication
+ * @param {string} token - The token string for authentication
  * @param {number} quizId - The ID of the quiz to update
  * @param {string} thumbnailUrl - The new thumbnail URL for the quiz
  *
  * @returns {RequestResult}
  */
-export function reqQuizThumbnailUpdate(session: string, quizId: number, thumbnailUrl: string): RequestResult {
-  const res = request('PUT' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString() + '/thumbnail', { headers: { session }, json: { thumbnailUrl } });
+export function reqQuizThumbnailUpdate(token: string, quizId: number, thumbnailUrl: string): RequestResult {
+  const res = request('PUT' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString() + '/thumbnail', { headers: { token }, json: { thumbnailUrl } });
 
   return {
     body: JSON.parse(res.body.toString()),
@@ -296,14 +296,14 @@ export function reqQuizThumbnailUpdate(session: string, quizId: number, thumbnai
  *
  * Sends HTTP POST request to /v1/admin/quiz/:quizid/question route
  *
- * @param {string} session - The session string for authentication
+ * @param {string} token - The token string for authentication
  * @param {number} quizId - The ID of the quiz to add a question to
  * @param {object} questionBody - The details of the question to be created
  *
  * @returns {RequestResult}
  */
-export function reqQuizQuestionCreate(session: string, quizId: number, questionBody: object): RequestResult {
-  const res = request('POST' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString() + '/question', { headers: { session }, json: { questionBody } });
+export function reqQuizQuestionCreate(token: string, quizId: number, questionBody: object): RequestResult {
+  const res = request('POST' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString() + '/question', { headers: { token }, json: { questionBody } });
 
   return {
     body: JSON.parse(res.body.toString()),
@@ -316,15 +316,15 @@ export function reqQuizQuestionCreate(session: string, quizId: number, questionB
  *
  * Sends HTTP PUT request to /v1/admin/quiz/:quizid/question/:questionid route
  *
- * @param {string} session - The session string for authentication
+ * @param {string} token - The token string for authentication
  * @param {number} quizId - The ID of the quiz
  * @param {number} questionId - The ID of the question to update
  * @param {object} questionBody - The new details for the question
  *
  * @returns {RequestResult}
  */
-export function reqQuizQuestionUpdate(session: string, quizId: number, questionId: number, questionBody: object): RequestResult {
-  const res = request('PUT' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString() + '/question' + '/' + questionId.toString(), { headers: { session }, json: { questionBody } });
+export function reqQuizQuestionUpdate(token: string, quizId: number, questionId: number, questionBody: object): RequestResult {
+  const res = request('PUT' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString() + '/question' + '/' + questionId.toString(), { headers: { token }, json: { questionBody } });
 
   return {
     body: JSON.parse(res.body.toString()),
@@ -337,14 +337,14 @@ export function reqQuizQuestionUpdate(session: string, quizId: number, questionI
  *
  * Sends HTTP DELETE request to /v1/admin/quiz/:quizid/question/:questionid route
  *
- * @param {string} session - The session string for authentication
+ * @param {string} token - The token string for authentication
  * @param {number} quizId - The ID of the quiz
  * @param {number} questionId - The ID of the question to delete
  *
  * @returns {RequestResult}
  */
-export function reqQuizQuestionDelete(session: string, quizId: number, questionId: number): RequestResult {
-  const res = request('DELETE' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString() + '/question' + '/' + questionId.toString(), { headers: { session } });
+export function reqQuizQuestionDelete(token: string, quizId: number, questionId: number): RequestResult {
+  const res = request('DELETE' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString() + '/question' + '/' + questionId.toString(), { headers: { token } });
 
   return {
     body: JSON.parse(res.body.toString()),
