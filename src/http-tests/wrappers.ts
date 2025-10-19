@@ -78,12 +78,28 @@ export function reqAuthLogin(email: string, password: string): RequestResult {
  * @returns {RequestResult}
  */
 export function reqAuthLogout(session: string): RequestResult {
-  const res = request('POST' as HttpVerb, SERVER_URL + '/v1/admin/auth/logout', {
-    headers: { session },
-  });
+  const res = request('POST' as HttpVerb, SERVER_URL + '/v1/admin/auth/logout', { headers: { session } });
 
   return {
     body: JSON.parse(res.body.toString()),
-    statusCode: res.statusCode,
+    statusCode: res.statusCode
+  };
+}
+
+/**
+ * Wrapper for adminUserDetails function
+ * 
+ * Sends HTTP GET request to /v1/admin/user/details route
+ * 
+ * @param {string} session - The session string for authentication
+ * 
+ * @returns {RequestResult}
+ */
+export function reqUserDetails(session: string): RequestResult {
+  const res = request('GET' as HttpVerb, SERVER_URL + '/v1/admin/user/details', { headers: { session } });
+
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode
   };
 }
