@@ -7,7 +7,7 @@ const SERVER_URL = `${config.url}:${config.port}`;
 
 // Create universal return type for typescript safety
 // This is to prevent redundant creation of return type for EVERY wrapper
-interface requestResult { 
+interface RequestResult { 
     body: any; 
     statusCode: number; 
 };
@@ -17,9 +17,9 @@ interface requestResult {
  * 
  * Sends HTTP DELETE request to /v1/clear route to reset application state
  * 
- * @returns {requestResult}
+ * @returns {RequestResult}
  */
-export function reqClear(): requestResult {
+export function reqClear(): RequestResult {
   const res = request('DELETE' as HttpVerb, SERVER_URL + '/v1/clear', {});
 
   return {
@@ -38,9 +38,9 @@ export function reqClear(): requestResult {
  * @param {string} nameFirst
  * @param {string} nameLast
  * 
- * @returns {requestResult}
+ * @returns {RequestResult}
  */
-export function reqAuthRegister(email: string, password: string, nameFirst: string, nameLast: string): requestResult {
+export function reqAuthRegister(email: string, password: string, nameFirst: string, nameLast: string): RequestResult {
   const res = request('POST' as HttpVerb, SERVER_URL + '/v1/admin/auth/register', { json: { email, password, nameFirst, nameLast } });
   
   return {
@@ -49,3 +49,20 @@ export function reqAuthRegister(email: string, password: string, nameFirst: stri
   };
 }
 
+/**
+ * 
+ * Sends HTTP POST request to /v1/admin/auth/login route
+ * 
+ * @param {string} email
+ * @param {string} password
+ * 
+ * @returns {RequestResult}
+ */
+export function reqAuthLogin(email: string, password: string): RequestResult {
+  const res = request('POST' as HttpVerb, SERVER_URL + '/v1/admin/auth/login', { json: { email, password } });
+
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode
+  };
+}
