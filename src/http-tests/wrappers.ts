@@ -1,0 +1,353 @@
+import request, { HttpVerb } from 'sync-request-curl';
+import config from '../config.json';
+
+// Create constant for server url
+const SERVER_URL = `${config.url}:${config.port}`;
+
+// Create universal return type for typescript safety
+// This is to prevent redundant creation of return type for EVERY wrapper
+// Body is of type 'unknown' rather than 'any' so that ESlint will be happy
+interface RequestResult {
+  body: unknown;
+  statusCode: number;
+};
+
+// PATH constants
+const PATH_CLEAR = '/v1/clear';
+const PATH_AUTH_REGISTER = '/v1/admin/auth/register';
+const PATH_AUTH_LOGIN = '/v1/admin/auth/login';
+const PATH_AUTH_LOGOUT = '/v1/admin/auth/logout';
+const PATH_USER_DETAILS = '/v1/admin/user/details';
+const PATH_USER_PASSWORD = '/v1/admin/user/password';
+const PATH_QUIZ_LIST = '/v1/admin/quiz/list';
+const PATH_QUIZ = '/v1/admin/quiz';
+
+/**
+ * Wrapper for the clear() function
+ *
+ * Sends HTTP DELETE request to /v1/clear route to reset application state
+ *
+ * @returns {RequestResult}
+ */
+export function reqClear(): RequestResult {
+  const res = request('DELETE' as HttpVerb, SERVER_URL + PATH_CLEAR, {});
+
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode
+  };
+}
+
+/**
+ * Wrapper for adminAuthRegister function
+ *
+ * Sends HTTP POST request to /v1/admin/auth/register route
+ *
+ * @param {string} email
+ * @param {string} password
+ * @param {string} nameFirst
+ * @param {string} nameLast
+ *
+ * @returns {RequestResult}
+ */
+export function reqAuthRegister(email: string, password: string, nameFirst: string, nameLast: string): RequestResult {
+  const res = request('POST' as HttpVerb, SERVER_URL + PATH_AUTH_REGISTER, { json: { email, password, nameFirst, nameLast } });
+
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode
+  };
+}
+
+/**
+ * Wrapper for adminAuthLogin function
+ *
+ * Sends HTTP POST request to /v1/admin/auth/login route
+ *
+ * @param {string} email
+ * @param {string} password
+ *
+ * @returns {RequestResult}
+ */
+export function reqAuthLogin(email: string, password: string): RequestResult {
+  const res = request('POST' as HttpVerb, SERVER_URL + PATH_AUTH_LOGIN, { json: { email, password } });
+
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode
+  };
+}
+
+/**
+ * Wrapper for adminAuthLogin related function (new Iteration-2 requirement)
+ *
+ * Sends HTTP POST request to /v1/admin/auth/logout route
+ *
+ * @param {string} token - The token string for authentication
+ *
+ * @returns {RequestResult}
+ */
+export function reqAuthLogout(token: string): RequestResult {
+  const res = request('POST' as HttpVerb, SERVER_URL + PATH_AUTH_LOGOUT, { headers: { token } });
+
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode
+  };
+}
+
+/**
+ * Wrapper for adminUserDetails function
+ *
+ * Sends HTTP GET request to /v1/admin/user/details route
+ *
+ * @param {string} token - The token string for authentication
+ *
+ * @returns {RequestResult}
+ */
+export function reqUserDetails(token: string): RequestResult {
+  const res = request('GET' as HttpVerb, SERVER_URL + PATH_USER_DETAILS, { headers: { token } });
+
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode
+  };
+}
+
+/**
+ * Wrapper for adminUserDetailsUpdate function
+ *
+ * Sends HTTP PUT request to /v1/admin/user/details route
+ *
+ * @param {string} token - The token string for authentication
+ * @param {string} email
+ * @param {string} nameFirst
+ * @param {string} nameLast
+ *
+ * @returns {RequestResult}
+ */
+export function reqUserDetailsUpdate(token: string, email: string, nameFirst: string, nameLast: string): RequestResult {
+  const res = request('PUT' as HttpVerb, SERVER_URL + PATH_USER_DETAILS, { headers: { token }, json: { email, nameFirst, nameLast } });
+
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode
+  };
+}
+
+/**
+ * Wrapper for adminUserPasswordUpdate function
+ *
+ * Sends HTTP PUT request to /v1/admin/user/password route
+ *
+ * @param {string} token - The token string for authentication
+ * @param {string} oldPassword
+ * @param {string} newPassword
+ *
+ * @returns {RequestResult}
+ */
+export function reqUserPasswordUpdate(token: string, oldPassword: string, newPassword: string): RequestResult {
+  const res = request('PUT' as HttpVerb, SERVER_URL + PATH_USER_PASSWORD, { headers: { token }, json: { oldPassword, newPassword } });
+
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode
+  };
+}
+
+/**
+ * Wrapper for adminQuizList function
+ *
+ * Sends HTTP GET request to /v1/admin/quiz/list route
+ *
+ * @param {string} token - The token string for authentication
+ *
+ * @returns {RequestResult}
+ */
+export function reqQuizList(token: string): RequestResult {
+  const res = request('GET' as HttpVerb, SERVER_URL + PATH_QUIZ_LIST, { headers: { token } });
+
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode
+  };
+}
+
+/**
+ * Wrapper for adminQuizCreate function
+ *
+ * Sends HTTP POST request to /v1/admin/quiz route
+ *
+ * @param {string} token - The token string for authentication
+ * @param {string} name
+ * @param {string} description
+ *
+ * @returns {RequestResult}
+ */
+export function reqQuizCreate(token: string, name: string, description: string): RequestResult {
+  const res = request('POST' as HttpVerb, SERVER_URL + PATH_QUIZ, { headers: { token }, json: { name, description } });
+
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode
+  };
+}
+
+/**
+ * Wrapper for adminQuizRemove function
+ *
+ * Sends HTTP DELETE request to /v1/admin/quiz/:quizid route
+ *
+ * @param {string} token - The token string for authentication
+ * @param {number} quizId - The ID of the quiz to remove
+ *
+ * @returns {RequestResult}
+ */
+export function reqQuizRemove(token: string, quizId: number): RequestResult {
+  const res = request('DELETE' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString(), { headers: { token } });
+
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode
+  };
+}
+
+/**
+ * Wrapper for adminQuizInfo function
+ *
+ * Sends HTTP GET request to /v1/admin/quiz/:quizid route
+ *
+ * @param {string} token - The token string for authentication
+ * @param {number} quizId - The ID of the quiz to get info for
+ *
+ * @returns {RequestResult}
+ */
+export function reqQuizInfo(token: string, quizId: number): RequestResult {
+  const res = request('GET' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString(), { headers: { token } });
+
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode
+  };
+}
+
+/**
+ * Wrapper for adminQuizNameUpdate function
+ *
+ * Sends HTTP PUT request to /v1/admin/quiz/:quizid/name route
+ *
+ * @param {string} token - The token string for authentication
+ * @param {number} quizId - The ID of the quiz to update
+ * @param {string} name - The new name for the quiz
+ *
+ * @returns {RequestResult}
+ */
+export function reqQuizNameUpdate(token: string, quizId: number, name: string): RequestResult {
+  const res = request('PUT' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString() + '/name', { headers: { token }, json: { name } });
+
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode
+  };
+}
+
+/**
+ * Wrapper for adminQuizDescriptionUpdate function
+ *
+ * Sends HTTP PUT request to /v1/admin/quiz/:quizid/description route
+ *
+ * @param {string} token - The token string for authentication
+ * @param {number} quizId - The ID of the quiz to update
+ * @param {string} description - The new description for the quiz
+ *
+ * @returns {RequestResult}
+ */
+export function reqQuizDescriptionUpdate(token: string, quizId: number, description: string): RequestResult {
+  const res = request('PUT' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString() + '/description', { headers: { token }, json: { description } });
+
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode
+  };
+}
+
+/**
+ * Wrapper for updating quiz thumbnail (new Iteration-2 requirement)
+ *
+ * Sends HTTP PUT request to /v1/admin/quiz/:quizid/thumbnail route
+ *
+ * @param {string} token - The token string for authentication
+ * @param {number} quizId - The ID of the quiz to update
+ * @param {string} thumbnailUrl - The new thumbnail URL for the quiz
+ *
+ * @returns {RequestResult}
+ */
+export function reqQuizThumbnailUpdate(token: string, quizId: number, thumbnailUrl: string): RequestResult {
+  const res = request('PUT' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString() + '/thumbnail', { headers: { token }, json: { thumbnailUrl } });
+
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode
+  };
+}
+
+/**
+ * Wrapper for creating a quiz question (new Iteration-2 requirement)
+ *
+ * Sends HTTP POST request to /v1/admin/quiz/:quizid/question route
+ *
+ * @param {string} token - The token string for authentication
+ * @param {number} quizId - The ID of the quiz to add a question to
+ * @param {object} questionBody - The details of the question to be created
+ *
+ * @returns {RequestResult}
+ */
+export function reqQuizQuestionCreate(token: string, quizId: number, questionBody: object): RequestResult {
+  const res = request('POST' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString() + '/question', { headers: { token }, json: { questionBody } });
+
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode
+  };
+}
+
+/**
+ * Wrapper for updating a quiz question (new Iteration-2 requirement)
+ *
+ * Sends HTTP PUT request to /v1/admin/quiz/:quizid/question/:questionid route
+ *
+ * @param {string} token - The token string for authentication
+ * @param {number} quizId - The ID of the quiz
+ * @param {number} questionId - The ID of the question to update
+ * @param {object} questionBody - The new details for the question
+ *
+ * @returns {RequestResult}
+ */
+export function reqQuizQuestionUpdate(token: string, quizId: number, questionId: number, questionBody: object): RequestResult {
+  const res = request('PUT' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString() + '/question' + '/' + questionId.toString(), { headers: { token }, json: { questionBody } });
+
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode
+  };
+}
+
+/**
+ * Wrapper for deleting a quiz question (new Iteration-2 requirement)
+ *
+ * Sends HTTP DELETE request to /v1/admin/quiz/:quizid/question/:questionid route
+ *
+ * @param {string} token - The token string for authentication
+ * @param {number} quizId - The ID of the quiz
+ * @param {number} questionId - The ID of the question to delete
+ *
+ * @returns {RequestResult}
+ */
+export function reqQuizQuestionDelete(token: string, quizId: number, questionId: number): RequestResult {
+  const res = request('DELETE' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString() + '/question' + '/' + questionId.toString(), { headers: { token } });
+
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode
+  };
+}
