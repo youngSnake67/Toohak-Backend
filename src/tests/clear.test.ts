@@ -1,6 +1,7 @@
 import { adminAuthRegister } from '../auth';
 import { adminQuizCreate, adminQuizList } from '../quiz';
 import { clear } from '../other';
+import { getUserIdFromSession } from '../sessions';
 import { AuthSuccess } from '../interfaces';
 
 // Test variables
@@ -20,9 +21,10 @@ describe('Tests for clear function', () => {
     // Test that clear works as expected after data has been added to the system
     test('Clear works successfully after registering user and creating quiz', () => {
       const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST) as AuthSuccess;
-      expect(user).toStrictEqual({ token: expect.any(String) });
+      expect(user).toStrictEqual({ session: expect.any(String) });
+      const userId = getUserIdFromSession(user.session) as number;
 
-      const quiz = adminQuizCreate(user.token, 'Test', 'Do we got this?');
+      const quiz = adminQuizCreate(userId, 'Test', 'Do we got this?');
       expect(quiz).toStrictEqual({ quizId: expect.any(Number) });
 
       // The clear function should still return an empty object
@@ -41,16 +43,18 @@ describe('Tests for clear function', () => {
     test('After clear, quizzes list is empty for user', () => {
       // Create a user and a quiz
       const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST) as AuthSuccess;
-      adminQuizCreate(user.token, 'Test', 'Do we got this?');
+      const userId = getUserIdFromSession(user.session) as number;
+      adminQuizCreate(userId, 'Test', 'Do we got this?');
 
       // Clear all data from the application
       clear();
 
       // Re-register the same user, as the original was deleted by clear()
       const newUser = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST) as AuthSuccess;
+      const newUserId = getUserIdFromSession(newUser.session) as number;
 
       // Check that the re-registered user has no quizzes associated with them
-      const quizzes = adminQuizList(newUser.token);
+      const quizzes = adminQuizList(newUserId);
       expect(quizzes).toStrictEqual({ quizzes: [] });
     });
   });

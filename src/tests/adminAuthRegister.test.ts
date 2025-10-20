@@ -61,7 +61,7 @@ describe('adminAuthRegister', () => {
     ) as AuthSuccess;
 
     expect(result).toStrictEqual({
-      token: expect.any(String),
+      session: expect.any(String),
     });
   });
 
@@ -81,7 +81,7 @@ describe('adminAuthRegister', () => {
       VALID_LAST_NAME_USER2
     ) as AuthSuccess;
 
-    expect(user1.token).not.toBe(user2.token);
+    expect(user1.session).not.toBe(user2.session);
   });
 
   // Check if names with hyphens, apostrophes, and spaces are valid
@@ -94,7 +94,7 @@ describe('adminAuthRegister', () => {
     ) as AuthSuccess;
 
     expect(result).toStrictEqual({
-      token: expect.any(String),
+      session: expect.any(String),
     });
   });
 
@@ -117,10 +117,10 @@ describe('adminAuthRegister', () => {
     ) as AuthSuccess;
 
     expect(result1).toStrictEqual({
-      token: expect.any(String)
+      session: expect.any(String)
     });
     expect(result2).toStrictEqual({
-      token: expect.any(String)
+      session: expect.any(String)
     });
   });
 
@@ -134,7 +134,7 @@ describe('adminAuthRegister', () => {
     ) as AuthSuccess;
 
     expect(result).toStrictEqual({
-      token: expect.any(String)
+      session: expect.any(String)
     });
   });
 
