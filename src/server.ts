@@ -8,6 +8,8 @@ import sui from 'swagger-ui-express';
 import fs from 'fs';
 import path from 'path';
 import process from 'process';
+import { adminAuthRegister } from './auth';
+import { ErrorObject } from './interfaces';
 
 // Set up web app
 const app = express();
@@ -45,6 +47,18 @@ app.get('/echo', (req: Request, res: Response) => {
   }
 
   return res.json(result);
+});
+
+// Registers a new admin user and returns a session token or an error
+app.post('/v1/admin/auth/register', (req: Request, res: Response) => {
+  const { email, password, nameFirst, nameLast } = req.body;
+  const result = adminAuthRegister(email, password, nameFirst, nameLast);
+
+  if ('error' in result) {
+    return res.status(400).json(result as ErrorObject);
+  }
+
+  return res.status(200).json({ session: result.token });
 });
 
 // ====================================================================
