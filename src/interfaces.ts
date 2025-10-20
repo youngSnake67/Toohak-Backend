@@ -70,7 +70,7 @@ export interface DataStore {
 
 /**
  * Return object for a successful HTTP-based authentication (login/register) in Iteration 2.
- * The session is the unique token.
+ * The session is the unique sessionId.
  */
 export interface AuthSuccess {
   session: string;
