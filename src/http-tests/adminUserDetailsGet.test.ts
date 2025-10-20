@@ -1,6 +1,5 @@
 import { reqUserDetails, reqAuthRegister, reqAuthLogin, reqClear } from "./wrappers";
 import { AuthSuccess, UserDetails } from '../interfaces';
-import { token } from "morgan";
 
 // Test data variables
 const USER_ONE = {
@@ -178,6 +177,57 @@ describe('GET /v1/admin/user/details: reqUserDetails', () => {
           numSuccessfulLogins: 1,
           numFailedPasswordsSinceLastLogin: 0
         }
+      });
+    });
+  });
+
+  describe('Error Case Tests', () => {
+    // UNAUTHORISED for a non-existent token
+    test('Returns a 403 error for a non-existent token', () => {
+      // Register new user (so the server has at least one user, though not strictly necessary for this test)
+      reqAuthRegister(
+        USER_ONE.email,
+        USER_ONE.password,
+        USER_ONE.nameFirst,
+        USER_ONE.nameLast
+      );
+
+      // Create a token that is guaranteed to be invalid
+      const invalidToken = 'thisIsAnInvalidToken';
+
+      // Get details for this invalid token by sending an HTTP request
+      const details = reqUserDetails(invalidToken);
+
+      // Check that the server responded with a 403 Forbidden status code
+      expect(details.statusCode).toBe(403);
+      // Check that the response body contains the correct error message
+      expect(details.body).toStrictEqual({
+        error: expect.any(String) // Or a more specific error message if you have one
+      });
+    });
+
+    // UNAUTHORISED error for token used after calling clear()
+    test('Returns a 403 error for a token used after calling clear()', () => {
+      // Register new user and get their token from the response body
+      const registrationResult = reqAuthRegister(
+        USER_ONE.email,
+        USER_ONE.password,
+        USER_ONE.nameFirst,
+        USER_ONE.nameLast
+      );
+      const token = (registrationResult.body as AuthSuccess).token;
+
+      // Invalidate all data by sending an HTTP request
+      reqClear();
+
+      // Try to use a token that was once valid by sending another HTTP request
+      const details = reqUserDetails(token);
+
+      // Check that the server responded with a 403 Forbidden status code
+      expect(details.statusCode).toBe(403);
+      // Check that the response body contains the correct error message
+      expect(details.body).toStrictEqual({
+        error: expect.any(String)
       });
     });
   });
