@@ -1,7 +1,7 @@
 import { adminUserDetails, adminAuthRegister, adminAuthLogin } from '../auth';
 import { AuthSuccess, ErrorObject, UserDetails } from '../interfaces';
 import { clear } from '../other';
-import { getUserIdFromToken } from '../sessions';
+import { getUserIdFromSession } from '../sessions';
 
 // Test data variables
 const USER_ONE = {
@@ -44,7 +44,7 @@ describe('adminUserDetails', () => {
         USER_ONE.nameFirst,
         USER_ONE.nameLast
       ) as AuthSuccess;
-      const userId = getUserIdFromToken(registrationResult.session) as number;
+      const userId = getUserIdFromSession(registrationResult.session) as number;
 
       // Pass the userId to adminUserDetails
       const details = adminUserDetails(userId) as UserDetails;
@@ -70,7 +70,7 @@ describe('adminUserDetails', () => {
         USER_ONE.nameFirst,
         USER_ONE.nameLast
       ) as AuthSuccess;
-      const userId = getUserIdFromToken(registrationResult.session) as number;
+      const userId = getUserIdFromSession(registrationResult.session) as number;
 
       // Fetch user details
       let details = adminUserDetails(userId) as UserDetails;
@@ -96,7 +96,7 @@ describe('adminUserDetails', () => {
         USER_ONE.nameFirst,
         USER_ONE.nameLast
       ) as AuthSuccess;
-      const userId = getUserIdFromToken(registrationResult.session) as number;
+      const userId = getUserIdFromSession(registrationResult.session) as number;
 
       // Fetch user details
       let details = adminUserDetails(userId) as UserDetails;
@@ -127,7 +127,7 @@ describe('adminUserDetails', () => {
         USER_ONE.nameFirst,
         USER_ONE.nameLast
       ) as AuthSuccess;
-      const userIdOne = getUserIdFromToken(registrationResultOne.session) as number;
+      const userIdOne = getUserIdFromSession(registrationResultOne.session) as number;
 
       const registrationResultTwo = adminAuthRegister(
         USER_TWO.email,
@@ -135,7 +135,7 @@ describe('adminUserDetails', () => {
         USER_TWO.nameFirst,
         USER_TWO.nameLast
       ) as AuthSuccess;
-      const userIdTwo = getUserIdFromToken(registrationResultTwo.session) as number;
+      const userIdTwo = getUserIdFromSession(registrationResultTwo.session) as number;
 
       // Do a failed login attempt for User One
       adminAuthLogin(USER_ONE.email, GENERIC_WRONG_PASSWORD);
@@ -198,7 +198,7 @@ describe('adminUserDetails', () => {
         USER_ONE.nameFirst,
         USER_ONE.nameLast
       ) as AuthSuccess;
-      const userId = getUserIdFromToken(registrationResult.session) as number;
+      const userId = getUserIdFromSession(registrationResult.session) as number;
 
       // Invalidate all data
       clear();

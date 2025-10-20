@@ -1,7 +1,7 @@
 import { adminAuthRegister } from '../auth';
 import { adminQuizCreate, adminQuizInfo } from '../quiz';
 import { clear } from '../other';
-import { getUserIdFromToken } from '../sessions';
+import { getUserIdFromSession } from '../sessions';
 import { AuthSuccess, ErrorObject, QuizIdReturn, QuizInfo } from '../interfaces';
 
 // Reusable test data variables
@@ -50,7 +50,7 @@ describe('adminQuizInfo', () => {
       VALID_FIRST_NAME,
       VALID_LAST_NAME
     ) as AuthSuccess;
-    const userId = getUserIdFromToken(user.session) as number;
+    const userId = getUserIdFromSession(user.session) as number;
 
     const quiz = adminQuizCreate(
       userId,
@@ -78,7 +78,7 @@ describe('adminQuizInfo', () => {
       VALID_FIRST_NAME,
       VALID_LAST_NAME
     ) as AuthSuccess;
-    const userId = getUserIdFromToken(user.session) as number;
+    const userId = getUserIdFromSession(user.session) as number;
 
     const quiz = adminQuizCreate(
       userId,
@@ -106,7 +106,7 @@ describe('adminQuizInfo', () => {
       VALID_FIRST_NAME,
       VALID_LAST_NAME
     ) as AuthSuccess;
-    const userId = getUserIdFromToken(user.session) as number;
+    const userId = getUserIdFromSession(user.session) as number;
 
     const quiz1 = adminQuizCreate(
       userId,
@@ -164,7 +164,7 @@ describe('adminQuizInfo', () => {
       VALID_FIRST_NAME,
       VALID_LAST_NAME
     ) as AuthSuccess;
-    const userId = getUserIdFromToken(user.session) as number;
+    const userId = getUserIdFromSession(user.session) as number;
 
     // Use a valid user but an arbitrary, non-existent quiz ID
     const result = adminQuizInfo(userId, 9999) as ErrorObject;
@@ -183,7 +183,7 @@ describe('adminQuizInfo', () => {
       VALID_FIRST_NAME_USER1,
       VALID_LAST_NAME_USER1
     ) as AuthSuccess;
-    const user1Id = getUserIdFromToken(user1.session) as number;
+    const user1Id = getUserIdFromSession(user1.session) as number;
 
     const user2 = adminAuthRegister(
       VALID_EMAIL_USER2,
@@ -191,7 +191,7 @@ describe('adminQuizInfo', () => {
       VALID_FIRST_NAME_USER2,
       VALID_LAST_NAME_USER2
     ) as AuthSuccess;
-    const user2Id = getUserIdFromToken(user2.session) as number;
+    const user2Id = getUserIdFromSession(user2.session) as number;
 
     const quiz = adminQuizCreate(
       user1Id,

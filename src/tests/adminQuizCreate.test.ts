@@ -1,7 +1,7 @@
 import { adminAuthRegister } from '../auth';
 import { adminQuizCreate } from '../quiz';
 import { clear } from '../other';
-import { getUserIdFromToken } from '../sessions';
+import { getUserIdFromSession } from '../sessions';
 import { AuthSuccess, ErrorObject, QuizIdReturn } from '../interfaces';
 
 // Main user variables
@@ -37,7 +37,7 @@ describe('Success test cases', () => {
   beforeEach(() => {
     clear();
     const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST) as AuthSuccess;
-    userId = getUserIdFromToken(user.session) as number;
+    userId = getUserIdFromSession(user.session) as number;
   });
 
   // A valid user can create a quiz with a valid name and description
@@ -115,7 +115,7 @@ describe('Error test cases', () => {
   beforeEach(() => {
     clear();
     const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST) as AuthSuccess;
-    userId = getUserIdFromToken(user.session) as number;
+    userId = getUserIdFromSession(user.session) as number;
   });
 
   // Error handling UNAUTHORISED

@@ -1,7 +1,7 @@
 import { adminQuizNameUpdate, adminQuizInfo, adminQuizCreate } from '../quiz';
 import { adminAuthRegister } from '../auth';
 import { clear } from '../other';
-import { getUserIdFromToken } from '../sessions';
+import { getUserIdFromSession } from '../sessions';
 import { AuthSuccess, QuizIdReturn, QuizInfo, ErrorObject } from '../interfaces';
 
 // Reusable Test Data
@@ -47,7 +47,7 @@ describe('Tests for adminQuizNameUpdate', () => {
       VALID_USER_NAME,
       VALID_USER_LAST_NAME
     ) as AuthSuccess).session;
-    newUserId = getUserIdFromToken(newUserSession) as number;
+    newUserId = getUserIdFromSession(newUserSession) as number;
 
     // Create one quiz for the primary user
     newQuizId = (adminQuizCreate(
@@ -62,7 +62,7 @@ describe('Tests for adminQuizNameUpdate', () => {
       VALID_USER_NAME,
       VALID_USER_LAST_NAME
     ) as AuthSuccess).session;
-    secondUserId = getUserIdFromToken(secondUserSession) as number;
+    secondUserId = getUserIdFromSession(secondUserSession) as number;
 
     // Create two quizzes for the secondary user to test for name duplication
     secondQuizId = (adminQuizCreate(

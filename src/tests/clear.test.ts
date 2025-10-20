@@ -1,7 +1,7 @@
 import { adminAuthRegister } from '../auth';
 import { adminQuizCreate, adminQuizList } from '../quiz';
 import { clear } from '../other';
-import { getUserIdFromToken } from '../sessions';
+import { getUserIdFromSession } from '../sessions';
 import { AuthSuccess } from '../interfaces';
 
 // Test variables
@@ -22,7 +22,7 @@ describe('Tests for clear function', () => {
     test('Clear works successfully after registering user and creating quiz', () => {
       const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST) as AuthSuccess;
       expect(user).toStrictEqual({ session: expect.any(String) });
-      const userId = getUserIdFromToken(user.session) as number;
+      const userId = getUserIdFromSession(user.session) as number;
 
       const quiz = adminQuizCreate(userId, 'Test', 'Do we got this?');
       expect(quiz).toStrictEqual({ quizId: expect.any(Number) });
@@ -43,7 +43,7 @@ describe('Tests for clear function', () => {
     test('After clear, quizzes list is empty for user', () => {
       // Create a user and a quiz
       const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST) as AuthSuccess;
-      const userId = getUserIdFromToken(user.session) as number;
+      const userId = getUserIdFromSession(user.session) as number;
       adminQuizCreate(userId, 'Test', 'Do we got this?');
 
       // Clear all data from the application
@@ -51,7 +51,7 @@ describe('Tests for clear function', () => {
 
       // Re-register the same user, as the original was deleted by clear()
       const newUser = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST) as AuthSuccess;
-      const newUserId = getUserIdFromToken(newUser.session) as number;
+      const newUserId = getUserIdFromSession(newUser.session) as number;
 
       // Check that the re-registered user has no quizzes associated with them
       const quizzes = adminQuizList(newUserId);

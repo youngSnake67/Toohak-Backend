@@ -1,7 +1,7 @@
 import { adminAuthRegister } from '../auth';
 import { AuthSuccess, ErrorObject, QuizIdReturn, QuizInfo } from '../interfaces';
 import { clear } from '../other';
-import { getUserIdFromToken } from '../sessions';
+import { getUserIdFromSession } from '../sessions';
 import { adminQuizCreate, adminQuizDescriptionUpdate, adminQuizInfo } from '../quiz';
 
 // Reusable variables for test data
@@ -52,10 +52,10 @@ describe('adminQuizDescriptionUpdate', () => {
     ) as AuthSuccess;
 
     // User creates a new quiz
-    const quiz = adminQuizCreate(getUserIdFromToken(user.session) as number, INITIAL_QUIZ.name, INITIAL_QUIZ.description) as QuizIdReturn;
+    const quiz = adminQuizCreate(getUserIdFromSession(user.session) as number, INITIAL_QUIZ.name, INITIAL_QUIZ.description) as QuizIdReturn;
 
     // Store the new IDs for use in the test cases
-    userId = getUserIdFromToken(user.session) as number;
+    userId = getUserIdFromSession(user.session) as number;
     quizId = quiz.quizId;
   });
 
@@ -141,7 +141,7 @@ describe('adminQuizDescriptionUpdate', () => {
         USER_B.nameLast
       ) as AuthSuccess;
 
-      const userBId = getUserIdFromToken(registeredUserB.session) as number;
+      const userBId = getUserIdFromSession(registeredUserB.session) as number;
 
       // User B attempts to update the description of User A's quiz
       const result = adminQuizDescriptionUpdate(userBId, quizId, GENERIC_DESCRIPTION) as ErrorObject;

@@ -1,7 +1,7 @@
 import { adminQuizRemove, adminQuizList, adminQuizCreate } from '../quiz';
 import { adminAuthRegister } from '../auth';
 import { clear } from '../other';
-import { getUserIdFromToken } from '../sessions';
+import { getUserIdFromSession } from '../sessions';
 import { AuthSuccess, QuizIdReturn } from '../interfaces';
 
 // Test constants for users and quizzes
@@ -31,7 +31,7 @@ describe('Tests for adminQuizRemove', () => {
       VALID_USER_NAME,
       VALID_USER_LAST_NAME
     ) as AuthSuccess).session;
-    newUserId = getUserIdFromToken(newUserSession) as number;
+    newUserId = getUserIdFromSession(newUserSession) as number;
 
     newUserQuiz = (adminQuizCreate(
       newUserId,
@@ -51,7 +51,7 @@ describe('Tests for adminQuizRemove', () => {
       VALID_USER_NAME,
       VALID_USER_LAST_NAME
     ) as AuthSuccess).session;
-    secondUserId = getUserIdFromToken(secondUserSession) as number;
+    secondUserId = getUserIdFromSession(secondUserSession) as number;
 
     secondUserQuiz = (adminQuizCreate(
       secondUserId,

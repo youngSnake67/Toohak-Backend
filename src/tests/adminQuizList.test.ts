@@ -1,7 +1,7 @@
 import { adminQuizList, adminQuizRemove, adminQuizCreate } from '../quiz';
 import { adminAuthRegister } from '../auth';
 import { clear } from '../other';
-import { getUserIdFromToken } from '../sessions';
+import { getUserIdFromSession } from '../sessions';
 import { AuthSuccess, QuizIdReturn, QuizListReturn, ErrorObject } from '../interfaces';
 
 // Reusable Test Data
@@ -36,7 +36,7 @@ describe('Tests for adminQuizList', () => {
       VALID_USER_NAME,
       VALID_USER_LAST_NAME
     ) as AuthSuccess).session;
-    newUserId = getUserIdFromToken(newUserSession) as number;
+    newUserId = getUserIdFromSession(newUserSession) as number;
 
     // Create a first quiz for the primary user
     newQuizId = (adminQuizCreate(
@@ -57,7 +57,7 @@ describe('Tests for adminQuizList', () => {
       VALID_USER_NAME,
       VALID_USER_LAST_NAME
     ) as AuthSuccess).session;
-    emptyUserId = getUserIdFromToken(emptyUserSession) as number;
+    emptyUserId = getUserIdFromSession(emptyUserSession) as number;
 
     // At this point:
     // newUserId has two quizzes: newQuizId and secondQuizId

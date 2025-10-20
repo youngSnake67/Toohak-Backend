@@ -1,7 +1,7 @@
 import { getData } from './dataStore';
 import validator from 'validator';
 import { DataStore, StoredUser, EmptyObject, ErrorObject, AuthSuccess, UserDetails } from './interfaces';
-import { generateSessionToken } from './sessions';
+import { generateSessionId } from './sessions';
 
 /**
  * Given a registered user's email and password, returns their session token.
@@ -40,7 +40,7 @@ function adminAuthLogin(email: string, password: string): ErrorObject | AuthSucc
   user.numFailedPasswordsSinceLastLogin = 0;
 
   // Generate new, random session token
-  const token = generateSessionToken();
+  const token = generateSessionId();
 
   // Store the new session in the dataStore
   data.sessions.push({
@@ -365,7 +365,7 @@ function adminAuthRegister(
   data.users.push(newUser);
 
   // Generate new, random session token
-  const token = generateSessionToken();
+  const token = generateSessionId();
 
   // Store the new session in the dataStore
   data.sessions.push({
