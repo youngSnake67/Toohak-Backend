@@ -4,12 +4,12 @@ import { DataStore, StoredUser, EmptyObject, ErrorObject, AuthSuccess, UserDetai
 import { generateSessionId } from './sessions';
 
 /**
- * Given a registered user's email and password, returns their session token.
+ * Given a registered user's email and password, returns their sessionId.
  *
  * @param {string} email - A string containing the user's email.
  * @param {string} password - A string containing the user's password.
  *
- * @returns {object} - Returns an object containing the user's session token.
+ * @returns {object} - Returns an object containing the user's sessionId.
  */
 function adminAuthLogin(email: string, password: string): ErrorObject | AuthSuccess {
   // Fetch data from dataStore.ts
@@ -39,18 +39,18 @@ function adminAuthLogin(email: string, password: string): ErrorObject | AuthSucc
   user.numSuccessfulLogins++;
   user.numFailedPasswordsSinceLastLogin = 0;
 
-  // Generate new, random session token
-  const token = generateSessionId();
+  // Generate new, random sessionId
+  const sessionId = generateSessionId();
 
   // Store the new session in the dataStore
   data.sessions.push({
-    sessionId: token,
+    sessionId: sessionId,
     userId: user.userId
   });
 
-  // Return the token to the user
+  // Return the sessionId to the user
   return {
-    session: token
+    session: sessionId
   };
 }
 
@@ -238,14 +238,14 @@ function adminUserPasswordUpdate(userId: number, oldPassword: string, newPasswor
 
 /**
  * Registers a new user with the given email, password, first name and last name,
- * and returns a session token.
+ * and returns a sessionId.
  *
  * @param {string} email - The email of the user to register.
  * @param {string} password - The password of the user to register.
  * @param {string} nameFirst - The first name of the user.
  * @param {string} nameLast - The last name of the user.
  *
- * @returns {object} - Object containing the session token of the newly registered user.
+ * @returns {object} - Object containing the sessionId of the newly registered user.
  */
 function adminAuthRegister(
   email: string,
@@ -364,18 +364,18 @@ function adminAuthRegister(
   // Add new user to users array
   data.users.push(newUser);
 
-  // Generate new, random session token
-  const token = generateSessionId();
+  // Generate new, random sessionId
+  const sessionId = generateSessionId();
 
   // Store the new session in the dataStore
   data.sessions.push({
-    sessionId: token,
+    sessionId: sessionId,
     userId: newUser.userId
   });
 
-  // Return the token to the user
+  // Return the sessionid to the user
   return {
-    session: token
+    session: sessionId
   };
 }
 
