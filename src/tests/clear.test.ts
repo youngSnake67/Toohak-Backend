@@ -36,7 +36,7 @@ describe('Tests for clear function', () => {
       clear();
       expect(clear()).toStrictEqual({});
     });
-});
+  });
 
   describe('Side effect cases', () => {
     // Test the primary side effect of clear() by checking if user data is actually removed
