@@ -30,8 +30,8 @@ describe('This tests the adminAuthLogin function', () => {
       // Attempt to log in with the details of the user registered in beforeEach
       const result: AuthSuccess | ErrorObject = adminAuthLogin(VALID_EMAIL, VALID_PASSWORD);
 
-      // Expect the login to be successful and return a token
-      expect(result).toStrictEqual({ token: expect.any(String) });
+      // Expect the login to be successful and return a session
+      expect(result).toStrictEqual({ session: expect.any(String) });
     });
   });
 
