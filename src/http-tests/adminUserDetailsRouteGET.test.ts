@@ -1,4 +1,4 @@
-import { reqUserDetails, reqAuthRegister, reqAuthLogin, reqClear } from "./wrappers";
+import { reqUserDetails, reqAuthRegister, reqAuthLogin, reqClear } from './wrappers';
 import { AuthSuccess, UserDetails } from '../interfaces';
 
 // Test data variables
