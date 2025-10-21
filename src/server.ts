@@ -117,7 +117,11 @@ app.get('/v1/admin/user/details', (req: Request, res: Response) => {
   // Extract the session from the request header
   const session = req.header('session');
   if (!session) {
-    return;
+    // Handle the case where the header is missing
+    return res.status(401).json({
+      error: 'UNAUTHORISED',
+      message: 'Session header is missing.'
+    });
   }
 
   // Authenticate the session to get the user ID
