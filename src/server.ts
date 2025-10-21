@@ -8,6 +8,8 @@ import sui from 'swagger-ui-express';
 import fs from 'fs';
 import path from 'path';
 import process from 'process';
+import { adminAuthRegister } from './auth';
+import { ErrorObject } from './interfaces';
 
 import { adminQuizInfo } from './quiz';
 import { getUserIdFromSession } from './sessions';
@@ -48,6 +50,18 @@ app.get('/echo', (req: Request, res: Response) => {
   }
 
   return res.json(result);
+});
+
+// Registers a new admin user and returns a session token or an error
+app.post('/v1/admin/auth/register', (req: Request, res: Response) => {
+  const { email, password, nameFirst, nameLast } = req.body;
+  const result = adminAuthRegister(email, password, nameFirst, nameLast);
+
+  if ('error' in result) {
+    return res.status(400).json(result as ErrorObject);
+  }
+
+  return res.status(200).json({ session: result.session });
 });
 
 // Retrieves detailed info for a quiz by ID, requiring a valid admin session.
