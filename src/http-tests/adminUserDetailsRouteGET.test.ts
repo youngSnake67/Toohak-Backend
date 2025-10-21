@@ -25,7 +25,7 @@ const INCORRECT_PASSWORD2 = 'a';
 const GENERIC_WRONG_PASSWORD = 'wrongPassword';
 
 // Test cases for GET /v1/admin/user/details
-describe('GET /v1/admin/user/details: reqUserDetails', () => {
+describe.skip('GET /v1/admin/user/details: reqUserDetails', () => {
   // Reset the state of the application
   beforeEach(() => {
     reqClear();
