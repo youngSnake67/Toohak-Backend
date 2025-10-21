@@ -11,6 +11,9 @@ import process from 'process';
 import { adminAuthRegister } from './auth';
 import { ErrorObject } from './interfaces';
 
+import { adminQuizInfo } from './quiz';
+import { getUserIdFromSession } from './sessions';
+
 // Set up web app
 const app = express();
 
@@ -59,6 +62,36 @@ app.post('/v1/admin/auth/register', (req: Request, res: Response) => {
   }
 
   return res.status(200).json({ session: result.session });
+});
+
+// Retrieves detailed info for a quiz by ID, requiring a valid admin session.
+app.get('/v1/admin/quiz/:quizid', (req: Request, res: Response) => {
+  const session = req.header('session');
+  const quizId = Number(req.params.quizid);
+
+  // Check for missing or invalid session
+  if (!session || !getUserIdFromSession(session)) {
+    return res.status(401).json({
+      error: 'UNAUTHORISED',
+      message: 'Session is empty or invalid'
+    });
+  }
+
+  const userId = getUserIdFromSession(session)!;
+
+  // Call adminQuizInfo from quiz.ts
+  const quizInfo = adminQuizInfo(userId, quizId);
+
+  if ('error' in quizInfo) {
+    // 403 if invalid quiz or belongs to another user
+    if (quizInfo.error === 'INVALID_QUIZ_ID') {
+      return res.status(403).json(quizInfo);
+    }
+    return res.status(400).json(quizInfo);
+  }
+
+  // Success
+  return res.status(200).json(quizInfo);
 });
 
 // ====================================================================
