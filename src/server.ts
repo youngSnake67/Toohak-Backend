@@ -162,7 +162,7 @@ app.put('/v1/admin/quiz/:quizid/description', (req: Request, res: Response) => {
       message: 'Session header is missing.'
     });
   }
-  
+
   // Authenticate the session to get the user ID
   const userId = getUserIdFromSession(session);
 
