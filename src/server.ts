@@ -80,3 +80,11 @@ process.on('SIGINT', () => {
     process.exit();
   });
 });
+
+/**
+ * Route: DELETE /v1/admin/quiz/:quizid
+ * Description: deletes a quiz from a given user's set of quizzes.
+ */
+app.delete('/v1/admin/quiz/:quizid', (req: Request, res: Response) => {
+  const session = req.header
+})
