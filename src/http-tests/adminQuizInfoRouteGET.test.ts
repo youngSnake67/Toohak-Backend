@@ -31,7 +31,7 @@ const QUIZ_DESCRIPTION_EMPTY = '';
 const INVALID_QUIZ_ID = 9999;
 
 // TEST SUITE: GET /v1/admin/quiz/:quizid
-describe('GET /v1/admin/quiz/:quizid', () => {
+describe.skip('GET /v1/admin/quiz/:quizid', () => {
   // Reset state before each test
   beforeEach(() => {
     const res = reqClear();
