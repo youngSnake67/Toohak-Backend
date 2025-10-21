@@ -8,6 +8,11 @@ import sui from 'swagger-ui-express';
 import fs from 'fs';
 import path from 'path';
 import process from 'process';
+import { getUserIdFromSession } from './sessions';
+import { adminQuizRemove, adminQuizList } from './quiz';
+import { clear } from './other';
+import { adminAuthRegister } from './auth';
+import { ErrorObject } from './interfaces';
 
 // Set up web app
 const app = express();
@@ -36,6 +41,88 @@ const HOST: string = process.env.IP || '127.0.0.1';
 //  ================= WORK IS DONE BELOW THIS LINE ===================
 // ====================================================================
 
+/** 
+ * route: DELETE /v1/clear
+ * description: Deletes all give information in the system
+*/
+app.delete('/v1/clear', (req: Request, res: Response) => {
+  const result = clear(); // call your logic function
+ 
+  return res.status(200).json(result);
+});
+
+app.get('/v1/admin/quiz/list', (req: Request, res: Response) => {
+  const session = req.header('session');
+  if (!session) {
+    return;
+  }  
+  // obtain the userId from the session
+  const userId = getUserIdFromSession(session);
+
+  
+  if (userId === null) {
+    // an invalid session is a 401 error
+    return res.status(401).json({
+      error: 'UNAUTHORISED',
+      message: 'Invalid session'
+    })
+  };
+
+  // call adminQuizRemove
+  const result = adminQuizList(userId);
+
+  // return success status
+  return res.status(200).json(result);
+});
+
+/**
+ * Route: DELETE /v1/admin/quiz/:quizid
+ * Description: deletes a quiz from a given user's set of quizzes.
+ */
+app.delete('/v1/admin/quiz/:quizId', (req: Request, res: Response) => {
+  const session = req.header('session');
+  if (!session) {
+    return;
+  }
+
+  // obtain the userId from the session
+  const userId = getUserIdFromSession(session);
+
+  if (userId === null) {
+    // an invalid session is a 401 error
+    return res.status(401).json({
+      error: 'UNAUTHORISED',
+      message: 'Invalid session'
+    })
+  }
+
+  // convert the parameter quizId to an integer
+  const quizId = parseInt(req.params.quizId);
+
+  // call adminQuizRemove
+  const result = adminQuizRemove(userId, quizId);
+
+  // if there is an input issue such as invalid quizId 
+  if ('error' in result) {
+    return res.status(400).json(result);
+  }
+
+  // return success status
+  return res.status(200).json(result);
+});
+
+app.post('/v1/admin/auth/register', (req: Request, res: Response) => {
+  const { email, password, nameFirst, nameLast } = req.body;
+  const result = adminAuthRegister(email, password, nameFirst, nameLast);
+
+  if ('error' in result) {
+    return res.status(400).json(result as ErrorObject);
+  }
+
+  return res.status(200).json({ session: result.session });
+});
+
+
 // Example get request
 app.get('/echo', (req: Request, res: Response) => {
   const result = echo(req.query.echo as string);
@@ -46,6 +133,7 @@ app.get('/echo', (req: Request, res: Response) => {
 
   return res.json(result);
 });
+
 
 // ====================================================================
 //  ================= WORK IS DONE ABOVE THIS LINE ===================
@@ -80,11 +168,3 @@ process.on('SIGINT', () => {
     process.exit();
   });
 });
-
-/**
- * Route: DELETE /v1/admin/quiz/:quizid
- * Description: deletes a quiz from a given user's set of quizzes.
- */
-app.delete('/v1/admin/quiz/:quizid', (req: Request, res: Response) => {
-  const session = req.header
-})
