@@ -58,7 +58,7 @@ app.post('/v1/admin/auth/register', (req: Request, res: Response) => {
     return res.status(400).json(result as ErrorObject);
   }
 
-  return res.status(200).json({ session: result.token });
+  return res.status(200).json({ session: result.session });
 });
 
 // ====================================================================

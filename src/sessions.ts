@@ -2,42 +2,42 @@ import { getData } from './dataStore';
 import { DataStore } from './interfaces';
 import crypto from 'crypto';
 
-// Constants for token generation for readability and easy modification
-const TOKEN_NUM_BYTES = 16;
-const TOKEN_ENCODING = 'hex';
+// Constants for ID generation for readability and easy modification
+const SESSION_ID_NUM_BYTES = 16;
+const SESSION_ID_ENCODING = 'hex';
 
 /**
-  * Validates a session token and returns the associated user ID if the session is active
+  * Validates a session ID and returns the associated user ID if the session is active
   *
-  * @param {string} token - The session token string
+  * @param {string} session - The session ID string
   *
-  * @returns {number} - The user ID associated with the valid session token
-  * @returns {null} - When the token does not correspond to a valid, active session
+  * @returns {number} - The user ID associated with the valid session
+  * @returns {null} - When the session ID does not correspond to a valid, active session
 */
-function getUserIdFromToken(token: string): number | null {
+function getUserIdFromSession(session: string): number | null {
   const data: DataStore = getData();
-  if (!token) {
-    return null;
-  }
-
-  // Find the session with sessionId corresponding to token parameter
-  const session = data.sessions.find(s => s.sessionId === token);
-
   if (!session) {
     return null;
   }
-  return session.userId;
+
+  // Find the session with sessionId corresponding to the session parameter
+  const sessionObject = data.sessions.find(s => s.sessionId === session);
+
+  if (!sessionObject) {
+    return null;
+  }
+  return sessionObject.userId;
 }
 
 /**
   * A helper function that generates a cryptographically secure, random string
-  * to be used as a session token. The properties of the token are controlled by
-  * the TOKEN_NUM_BYTES and TOKEN_ENCODING constants.
+  * to be used as a session ID. The properties of the ID are controlled by
+  * the constants.
   *
-  * @returns {string} - A unique, hexadecimal string to be used as a session token.
+  * @returns {string} - A unique, hexadecimal string to be used as a session ID.
 */
-function generateSessionToken(): string {
-  return crypto.randomBytes(TOKEN_NUM_BYTES).toString(TOKEN_ENCODING);
+function generateSessionId(): string {
+  return crypto.randomBytes(SESSION_ID_NUM_BYTES).toString(SESSION_ID_ENCODING);
 }
 
-export { getUserIdFromToken, generateSessionToken };
+export { getUserIdFromSession, generateSessionId };

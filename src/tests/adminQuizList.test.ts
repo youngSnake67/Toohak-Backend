@@ -1,6 +1,7 @@
 import { adminQuizList, adminQuizRemove, adminQuizCreate } from '../quiz';
 import { adminAuthRegister } from '../auth';
 import { clear } from '../other';
+import { getUserIdFromSession } from '../sessions';
 import { AuthSuccess, QuizIdReturn, QuizListReturn, ErrorObject } from '../interfaces';
 
 // Reusable Test Data
@@ -17,61 +18,64 @@ const QUIZ_NAME = 'Yuva quiz';
 const QUIZ_NAME2 = 'Yuva quiz2';
 const VALID_DESCRIPTION = 'a very nice description';
 
-// An arbitrary token guaranteed not to exist for error testing
-const NON_EXISTENT_USER_TOKEN = 'abc';
+// An arbitrary ID guaranteed not to exist for error testing
+const NON_EXISTENT_USER_ID = -1;
 
 // Test suite for the adminQuizList function
 describe('Tests for adminQuizList', () => {
   // Define state variables to be used across tests
-  let newUserToken: string, newQuizId: number, secondQuizId: number, emptyUserToken: string;
+  let newUserId: number, newQuizId: number, secondQuizId: number, emptyUserId: number;
 
   // This block runs before each test to set up a consistent state
   beforeEach(() => {
     clear();
     // Register a primary user who will own quizzes
-    newUserToken = (adminAuthRegister(
+    const newUserSession = (adminAuthRegister(
       VALID_EMAIL,
       VALID_PASSWORD,
       VALID_USER_NAME,
       VALID_USER_LAST_NAME
-    ) as AuthSuccess).token;
+    ) as AuthSuccess).session;
+    newUserId = getUserIdFromSession(newUserSession) as number;
+
     // Create a first quiz for the primary user
     newQuizId = (adminQuizCreate(
-      newUserToken,
+      newUserId,
       QUIZ_NAME,
       VALID_DESCRIPTION
     ) as QuizIdReturn).quizId;
     // Create a second quiz for the primary user
     secondQuizId = (adminQuizCreate(
-      newUserToken,
+      newUserId,
       QUIZ_NAME2,
       VALID_DESCRIPTION
     ) as QuizIdReturn).quizId;
     // Register a second user who will have no quizzes
-    emptyUserToken = (adminAuthRegister(
+    const emptyUserSession = (adminAuthRegister(
       EMPTY_EMAIL,
       VALID_PASSWORD,
       VALID_USER_NAME,
       VALID_USER_LAST_NAME
-    ) as AuthSuccess).token;
+    ) as AuthSuccess).session;
+    emptyUserId = getUserIdFromSession(emptyUserSession) as number;
 
     // At this point:
-    // newUserToken has two quizzes: newQuizId and secondQuizId
-    // emptyUserToken has no quizzes
+    // newUserId has two quizzes: newQuizId and secondQuizId
+    // emptyUserId has no quizzes
   });
 
   // Grouping for successful list retrieval scenarios
   describe('Success tests', () => {
     // Checks that the function returns an object with an empty list if there are no quizzes
     test('No quizzes currently', () => {
-      // User 'emptyUserToken' has no quizzes, so the list should be empty
-      expect(adminQuizList(emptyUserToken) as QuizListReturn).toStrictEqual({ quizzes: [] });
+      // User 'emptyUserId' has no quizzes, so the list should be empty
+      expect(adminQuizList(emptyUserId) as QuizListReturn).toStrictEqual({ quizzes: [] });
     });
 
     // Checks that that the quizzes are properly listed
     test('This user has 2 quizzes, so quiz list lists 2 quizzes in order', () => {
-      // User 'newUserToken' has two quizzes, check if both are returned correctly
-      expect(adminQuizList(newUserToken) as QuizListReturn).toStrictEqual(
+      // User 'newUserId' has two quizzes, check if both are returned correctly
+      expect(adminQuizList(newUserId) as QuizListReturn).toStrictEqual(
         {
           quizzes:
             [
@@ -92,8 +96,8 @@ describe('Tests for adminQuizList', () => {
     // Checks that the quizzes are properly listed after modification
     test('Second quiz removed', () => {
       // Remove one quiz and check if the list updates accordingly
-      adminQuizRemove(newUserToken, secondQuizId);
-      expect(adminQuizList(newUserToken)).toStrictEqual(
+      adminQuizRemove(newUserId, secondQuizId);
+      expect(adminQuizList(newUserId)).toStrictEqual(
         {
           quizzes:
             [
@@ -108,7 +112,7 @@ describe('Tests for adminQuizList', () => {
 
     // Checks that calling adminQuizList doesn't modify the data
     test('The objects are not modified after calling adminQuizList', () => {
-      const initialList = adminQuizList(newUserToken);
+      const initialList = adminQuizList(newUserId);
       // Verify the initial list is correct
       expect(initialList).toStrictEqual(
         {
@@ -127,17 +131,17 @@ describe('Tests for adminQuizList', () => {
         }
       );
       // Call the function again and verify the data hasn't changed
-      const secondList = adminQuizList(newUserToken);
+      const secondList = adminQuizList(newUserId);
       expect(secondList).toStrictEqual(initialList);
     });
   });
 
   // Grouping for failure scenarios
   describe('Failure tests', () => {
-    // check that an error is returned if the token cannot be found
+    // check that an error is returned if the userId cannot be found
     test('Invalid user ID', () => {
       // Use a non-existent user ID and expect an UNAUTHORISED error
-      expect(adminQuizList(NON_EXISTENT_USER_TOKEN) as ErrorObject).toStrictEqual({
+      expect(adminQuizList(NON_EXISTENT_USER_ID) as ErrorObject).toStrictEqual({
         error: 'UNAUTHORISED',
         message: expect.any(String)
       });
