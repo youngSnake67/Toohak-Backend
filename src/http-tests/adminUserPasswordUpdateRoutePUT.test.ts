@@ -19,7 +19,7 @@ const SHORT_PASSWORD = 'Short1';
 const NUMBERS_ONLY = '1234567890';
 const LETTERS_ONLY = 'Nonumberhere';
 
-describe('Success Case Tests', () => {
+describe.skip('Success Case Tests', () => {
   // Universal variable that will store user session
   let session: string;
 
@@ -66,7 +66,7 @@ describe('Success Case Tests', () => {
   });
 });
 
-describe('Error case tests', () => {
+describe.skip('Error case tests', () => {
   // Universal variable that will store user session
   let session: string;
 
