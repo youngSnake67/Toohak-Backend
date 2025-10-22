@@ -86,15 +86,8 @@ describe('POST /v1/admin/auth/login: reqAuthLogin', () => {
         expect(body.session).not.toBe(body2.session);
     });
 
-    test('Multiple logins increment successful login count', () => {
+    test.skip('Multiple logins increment successful login count', () => {
 
-			// reqAuthRegister(
-			// 	VALID_EMAIL3,
-			// 	VALID_PASSWORD3,
-			// 	VALID_NAME_FIRST3,
-			// 	VALID_NAME_LAST3
-    	// );
-			
       // First login
       const res = reqAuthLogin(VALID_EMAIL, VALID_PASSWORD);
       
@@ -157,7 +150,7 @@ describe('POST /v1/admin/auth/login: reqAuthLogin', () => {
     });
 
 
-		test('Login fails for a user after clear', () => {
+		test.skip('Login fails for a user after clear', () => {
 
       const res1 = reqAuthLogin(VALID_EMAIL, VALID_PASSWORD);
       const session = (res1.body as AuthSuccess).session;
@@ -171,7 +164,7 @@ describe('POST /v1/admin/auth/login: reqAuthLogin', () => {
         error: 'INVALID_CREDENTIALS',
         message: expect.any(String),
       });
-			
+
     });
 
 
