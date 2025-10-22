@@ -12,16 +12,10 @@ const VALID_PASSWORD2 = 'Password456';
 const VALID_NAME_FIRST2 = 'Lionel';
 const VALID_NAME_LAST2 = 'Pessi';
 
-const VALID_EMAIL3 = 'ssizsevenecond@example.com';
-const VALID_PASSWORD3 = 'Password456sixseven';
-const VALID_NAME_FIRST3 = 'Lionelsix';
-const VALID_NAME_LAST3 = 'Pessiseven';
-
 const RANDOM_EMAIL = 'imadiff@example.com';
 const RANDOM_PASSWORD = 'diffyPassword123';
 
 describe('POST /v1/admin/auth/login: reqAuthLogin', () => {
-
   beforeEach(() => {
     // Clear all existing data
     reqClear();
@@ -33,14 +27,13 @@ describe('POST /v1/admin/auth/login: reqAuthLogin', () => {
       VALID_NAME_FIRST,
       VALID_NAME_LAST
     );
-		// Register second user for successful login tests
-		reqAuthRegister(
+    // Register second user for successful login tests
+    reqAuthRegister(
       VALID_EMAIL2,
       VALID_PASSWORD2,
       VALID_NAME_FIRST2,
       VALID_NAME_LAST2
     );
-
   });
 
   describe('Success cases', () => {
@@ -57,46 +50,41 @@ describe('POST /v1/admin/auth/login: reqAuthLogin', () => {
     });
 
     test('Second user can also log in simultaneously with first user', () => {
+      // login first user
+      const res = reqAuthLogin(VALID_EMAIL, VALID_PASSWORD);
+      const body = res.body as AuthSuccess;
 
-        //login first user
-        const res = reqAuthLogin(VALID_EMAIL, VALID_PASSWORD);
-        const body = res.body as AuthSuccess;
+      // login second user
+      const res2 = reqAuthLogin(VALID_EMAIL2, VALID_PASSWORD2);
+      const body2 = res2.body as AuthSuccess;
 
-				
+      // Success status for both users
+      expect(res.statusCode).toBe(200);
+      expect(res2.statusCode).toBe(200);
 
-				//login second user
-        const res2 = reqAuthLogin(VALID_EMAIL2, VALID_PASSWORD2);
-        const body2 = res2.body as AuthSuccess;
+      // Response body should contain a session
 
-        // Success status for both users
-        expect(res.statusCode).toBe(200);
-        expect(res2.statusCode).toBe(200);
+      expect(body).toMatchObject({
+        session: expect.any(String),
+      });
 
-        // Response body should contain a session
+      expect(body2).toMatchObject({
+        session: expect.any(String),
+      });
 
-        expect(body).toMatchObject({
-            session: expect.any(String),
-        });
-
-        expect(body2).toMatchObject({
-            session: expect.any(String),
-        });
-    
-        // Ensure sessions are different
-        expect(body.session).not.toBe(body2.session);
+      // Ensure sessions are different
+      expect(body.session).not.toBe(body2.session);
     });
 
     test.skip('Multiple logins increment successful login count', () => {
-
       // First login
-      const res = reqAuthLogin(VALID_EMAIL, VALID_PASSWORD);
-      
+      reqAuthLogin(VALID_EMAIL, VALID_PASSWORD);
+
       // Second login
       const res1 = reqAuthLogin(VALID_EMAIL, VALID_PASSWORD);
 
-
-			//get the session based off of login
-			const session = (res1.body as AuthSuccess).session;
+      // get the session based off of login
+      const session = (res1.body as AuthSuccess).session;
 
       const details = reqUserDetails(session);
 
@@ -105,15 +93,12 @@ describe('POST /v1/admin/auth/login: reqAuthLogin', () => {
       expect(details.statusCode).toBe(200);
 
       // registration + 2 logins
-      expect(detailsBody.user.numSuccessfulLogins).toBe(3); 
-
+      expect(detailsBody.user.numSuccessfulLogins).toBe(3);
     });
-  
   });
 
   describe('Error cases', () => {
     test('Login fails if email does not exist', () => {
-
       const res = reqAuthLogin(RANDOM_EMAIL, VALID_PASSWORD);
 
       expect(res.statusCode).toBe(400);
@@ -122,7 +107,6 @@ describe('POST /v1/admin/auth/login: reqAuthLogin', () => {
         error: 'INVALID_CREDENTIALS',
         message: expect.any(String),
       });
-
     });
 
     test('Login fails if password is incorrect', () => {
@@ -134,7 +118,6 @@ describe('POST /v1/admin/auth/login: reqAuthLogin', () => {
         error: 'INVALID_CREDENTIALS',
         message: expect.any(String),
       });
-
     });
 
     test('Login fails if both email and password are incorrect', () => {
@@ -146,28 +129,23 @@ describe('POST /v1/admin/auth/login: reqAuthLogin', () => {
         error: 'INVALID_CREDENTIALS',
         message: expect.any(String),
       });
-
     });
 
+    test.skip('Login fails for a user after clear', () => {
+      // log in user
+      reqAuthLogin(VALID_EMAIL, VALID_PASSWORD);
 
-		test.skip('Login fails for a user after clear', () => {
-
-      const res1 = reqAuthLogin(VALID_EMAIL, VALID_PASSWORD);
-      const session = (res1.body as AuthSuccess).session;
-
+      // clear data about them
       reqClear();
 
       const res2 = reqAuthLogin(VALID_EMAIL, VALID_PASSWORD);
       expect(res2.statusCode).toBe(400);
 
+      // wouldn't work since the user hasnt been registered due to clear
       expect(res2.body).toStrictEqual({
         error: 'INVALID_CREDENTIALS',
         message: expect.any(String),
       });
-
     });
-
-
   });
-
 });
