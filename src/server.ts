@@ -8,6 +8,10 @@ import sui from 'swagger-ui-express';
 import fs from 'fs';
 import path from 'path';
 import process from 'process';
+import { clear } from './other';
+import { adminAuthRegister, adminUserDetails } from './auth';
+import { getUserIdFromSession } from './sessions';
+import { ErrorObject } from './interfaces';
 
 // Set up web app
 const app = express();
@@ -46,6 +50,20 @@ app.get('/echo', (req: Request, res: Response) => {
 
   return res.json(result);
 });
+
+
+app.delete('/v1/clear', (req: Request, res: Response) => {
+  
+  //call clear
+  const result = clear(); 
+
+  //clear has no error and error code so not needed
+
+  //return status code and object
+  return res.status(200).json(result);
+});
+
+ 
 
 // ====================================================================
 //  ================= WORK IS DONE ABOVE THIS LINE ===================
