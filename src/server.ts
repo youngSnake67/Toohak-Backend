@@ -9,7 +9,7 @@ import fs from 'fs';
 import path from 'path';
 import process from 'process';
 import { getUserIdFromSession } from './sessions';
-import { adminQuizRemove, adminQuizList } from './quiz';
+import { adminQuizRemove, adminQuizList, adminQuizCreate } from './quiz';
 import { clear } from './other';
 import { adminAuthRegister } from './auth';
 import { ErrorObject } from './interfaces';
@@ -112,6 +112,38 @@ app.delete('/v1/admin/quiz/:quizId', (req: Request, res: Response) => {
 
   // return success status
   return res.status(200).json(result);
+});
+
+app.post('/v1/admin/quiz', (req: Request, res: Response) => {
+  // Set variables based on given request
+  const session = req.header('session');
+  const { name, description } = req.body;
+
+  // Check for missing or invalid session
+  if (!session || !getUserIdFromSession(session)) {
+    return res.status(401).json({
+      error: 'UNAUTHORISED',
+      message: 'Session is empty or invalid'
+    });
+  }
+
+  // Get userId parameter using session
+  const userId = getUserIdFromSession(session) as number;
+
+  // Call adminQuizCreate for main functionality
+  const quizCreate = adminQuizCreate(userId, name, description);
+
+  // Error handling if updatePassword fails
+  if ('error' in quizCreate) {
+    // 401 for UNAUTHORISED error
+    if (quizCreate.error === 'UNAUTHORISED') {
+      return res.status(401).json(quizCreate);
+    }
+    return res.status(400).json(quizCreate);
+  }
+
+  // Success case
+  return res.status(200).json(quizCreate);
 });
 
 app.post('/v1/admin/auth/register', (req: Request, res: Response) => {
