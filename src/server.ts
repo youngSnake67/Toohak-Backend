@@ -104,6 +104,9 @@ app.delete('/v1/admin/quiz/:quizId', (req: Request, res: Response) => {
 
   // if there is an input issue such as invalid quizId 
   if ('error' in result) {
+    if (result.error === 'INVALID_QUIZ_ID') {
+      return res.status(403).json(result);
+    }
     return res.status(400).json(result);
   }
 

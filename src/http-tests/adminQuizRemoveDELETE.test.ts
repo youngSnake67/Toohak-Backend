@@ -151,7 +151,7 @@ describe('Tests for reqQuizRemove', () => {
     // Test that an error is returned when the quiz ID does not belong to the user
     test('QuizId does not match the given UserId', () => {
       let res = reqQuizRemove(firstUserSession, secondQuiz1);
-      expect(res.statusCode).toStrictEqual(400);
+      expect(res.statusCode).toStrictEqual(403);
 
       expect(res.body).toStrictEqual({
         error: 'INVALID_QUIZ_ID',
