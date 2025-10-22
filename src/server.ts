@@ -11,7 +11,7 @@ import process from 'process';
 import { adminAuthRegister } from './auth';
 import { ErrorObject } from './interfaces';
 
-import { adminQuizInfo } from './quiz';
+import { adminQuizInfo, adminQuizCreate } from './quiz';
 import { getUserIdFromSession } from './sessions';
 
 // Set up web app
@@ -92,6 +92,38 @@ app.get('/v1/admin/quiz/:quizid', (req: Request, res: Response) => {
 
   // Success
   return res.status(200).json(quizInfo);
+});
+
+app.post('/v1/admin/quiz', (req: Request, res: Response) => {
+  // Set variables based on given request
+  const session = req.header('session');
+  const { name, description } = req.body;
+
+  // Check for missing or invalid session
+  if (!session || !getUserIdFromSession(session)) {
+    return res.status(401).json({
+      error: 'UNAUTHORISED',
+      message: 'Session is empty or invalid'
+    });
+  }
+
+  // Get userId parameter using session
+  const userId = getUserIdFromSession(session) as number;
+
+  // Call adminQuizCreate for main functionality
+  const quizCreate = adminQuizCreate(userId, name, description);
+
+  // Error handling if updatePassword fails
+  if ('error' in quizCreate) {
+    // 401 for UNAUTHORISED error
+    if (quizCreate.error === 'UNAUTHORISED') {
+      return res.status(401).json(quizCreate);
+    }
+    return res.status(400).json(quizCreate);
+  }
+
+  // Success case
+  return res.status(200).json(quizCreate);
 });
 
 // ====================================================================
