@@ -8,6 +8,8 @@ import sui from 'swagger-ui-express';
 import fs from 'fs';
 import path from 'path';
 import process from 'process';
+import { getUserIdFromSession } from './sessions';
+import { adminQuizList } from './quiz';
 
 // Set up web app
 const app = express();
@@ -65,7 +67,7 @@ app.get('/v1/admin/quiz/list', (req: Request, res: Response) => {
     })
   };
 
-  // call adminQuizRemove
+  // call adminQuizList
   const result = adminQuizList(userId);
 
   // return success status
