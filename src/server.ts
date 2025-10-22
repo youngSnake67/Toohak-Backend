@@ -50,6 +50,7 @@ app.get('/echo', (req: Request, res: Response) => {
   return res.json(result);
 });
 
+// the route for adminQuizNameUpdate
 app.put('/v1/admin/quiz/:quizId/name', (req: Request, res: Response) => {
   const session = req.header('session');
   if (!session) {
