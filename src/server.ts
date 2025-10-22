@@ -76,6 +76,11 @@ app.put('/v1/admin/quiz/:quizId/name', (req: Request, res: Response) => {
   
   // if it results in an error
   if ('error' in result) {
+    if (result.error === 'INVALID_QUIZ_ID') {
+      return res.status(403);
+    } else if (result.error === 'DUPLICATE_QUIZ_NAME') {
+      return res.status(403);
+    }
     return res.status(400).json(result);
   }
 

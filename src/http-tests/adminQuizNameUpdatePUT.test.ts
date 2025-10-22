@@ -175,7 +175,7 @@ describe('Tests for reqQuizNameUpdate', () => {
     // Test the case that the quizId does not belong to a quiz which the user owns
     test('QuizId does not match the given userId', () => {
       let res = reqQuizNameUpdate(newUserId, secondQuizId, NEW_NAME);
-      expect(res.statusCode).toBe(400);
+      expect(res.statusCode).toBe(403);
       expect(res.body).toStrictEqual({
         error: 'INVALID_QUIZ_ID',
         message: expect.any(String)
@@ -186,7 +186,7 @@ describe('Tests for reqQuizNameUpdate', () => {
     test('Returns an error because the new name already exists in the quizzes of the owner', () => {
       // Attempt to rename 'Yuva quiz2' to 'Yuva quiz3', which already exists for this user
       let res = reqQuizNameUpdate(secondUserId, secondQuizId, QUIZ_NAME3);
-      expect(res.statusCode).toBe(400);
+      expect(res.statusCode).toBe(403);
       expect(res.body).toStrictEqual({
         error: 'DUPLICATE_QUIZ_NAME',
         message: expect.any(String)
