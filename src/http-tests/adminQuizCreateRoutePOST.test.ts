@@ -1,8 +1,15 @@
-import { adminAuthRegister } from '../auth';
-import { adminQuizCreate } from '../quiz';
-import { clear } from '../other';
-import { getUserIdFromSession } from '../sessions';
-import { AuthSuccess, ErrorObject, QuizIdReturn } from '../interfaces';
+import {
+  reqClear,
+  reqAuthRegister,
+  reqQuizCreate,
+  reqQuizInfo
+} from './wrappers';
+import {
+  AuthSuccess,
+  QuizIdReturn,
+  ErrorObject,
+  QuizInfo,
+} from '../interfaces';
 
 // Main user variables
 const USER_EMAIL = 'z5476687@unsw.edu.au';
@@ -28,163 +35,184 @@ const OVER_HUNDRED_CHAR = 'a'.repeat(101);
 
 // Invalid input tests
 const INVALID_CHAR_NAME = 'Invalid@#@!';
-const INVALID_USER_ID = -1;
+const INVALID_SESSION = 'invalid';
 
 describe('Success test cases', () => {
-  let userId: number;
+  let session: string;
 
   // Reset the state of the application before running tests according to spec
+  // and set universal session
   beforeEach(() => {
-    clear();
-    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST) as AuthSuccess;
-    userId = getUserIdFromSession(user.session) as number;
+    reqClear();
+    const res = reqAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST);
+    const body = res.body as AuthSuccess;
+    session = body.session;
   });
 
   // A valid user can create a quiz with a valid name and description
   // Function is expected to return a unique quizId
   test('Valid user successfully creates a quiz with valid inputs', () => {
-    const quiz = adminQuizCreate(userId, VALID_NAME, VALID_DESC) as QuizIdReturn;
+    const quiz = reqQuizCreate(session, VALID_NAME, VALID_DESC);
 
-    expect(quiz).toStrictEqual({
-      quizId: expect.any(Number),
-    });
+    expect(quiz.body).toStrictEqual({ quizId: expect.any(Number) });
+    expect(quiz.statusCode).toStrictEqual(200);
+  });
+
+  // Test time-based properties upon quiz creation
+  // Timestamps should be within a 1-second range
+  test('Quiz creation sets timeCreated and timeLastEdited correctly as per the spec', () => {
+    // Get present time
+    const timeBeforeRequest = Math.floor(Date.now() / 1000);
+    
+    // Create quiz
+    const res = reqQuizCreate(session, VALID_NAME, VALID_DESC);
+    const body = res.body as QuizIdReturn;
+
+    // Get quiz info and the time created
+    const infoRes = reqQuizInfo(session, body.quizId);
+    const infoBody = infoRes.body as QuizInfo;
+
+    // Timestamps should be within 1 second inclusive
+    expect(infoBody.timeCreated).toBeGreaterThanOrEqual(timeBeforeRequest);
+    expect(infoBody.timeCreated).toBeLessThanOrEqual(timeBeforeRequest + 1);
+
+    expect(infoBody.timeLastEdited).toStrictEqual(infoBody.timeCreated);
+    expect(infoRes.statusCode).toStrictEqual(200);
   });
 
   // A valid user can create a quiz of name that is exactly 3 characters
   // Function is expected to return a unique quizId
   test('Valid user successfully creates a quiz with a 3 character name', () => {
-    const quiz = adminQuizCreate(userId, THREE_CHAR_NAME, VALID_DESC) as QuizIdReturn;
+    const res = reqQuizCreate(session, THREE_CHAR_NAME, VALID_DESC);
 
-    expect(quiz).toStrictEqual({
-      quizId: expect.any(Number),
-    });
+    expect(res.body as QuizIdReturn).toStrictEqual({ quizId: expect.any(Number) });
+    expect(res.statusCode).toStrictEqual(200);
   });
 
   // A valid user can create a quiz of name that is exactly 30 characters
   // Function is expected to return a unique quizId
   test('Valid user successfully creates a quiz with a 30 character name', () => {
-    const quiz = adminQuizCreate(userId, THIRTY_CHAR_NAME, VALID_DESC) as QuizIdReturn;
+    const res = reqQuizCreate(session, THIRTY_CHAR_NAME, VALID_DESC);
 
-    expect(quiz).toStrictEqual({
-      quizId: expect.any(Number),
-    });
+    expect(res.body as QuizIdReturn).toStrictEqual({ quizId: expect.any(Number) });
+    expect(res.statusCode).toStrictEqual(200);
   });
 
   // A valid user can create a quiz with an empty description
   // Function is expected to return a unique quizId
   test('Valid user successfully creates a quiz with an empty description', () => {
-    const quiz = adminQuizCreate(userId, VALID_NAME, NO_DESC) as QuizIdReturn;
+    const res = reqQuizCreate(session, VALID_NAME, NO_DESC);
 
-    expect(quiz).toStrictEqual({
-      quizId: expect.any(Number),
-    });
+    expect(res.body as QuizIdReturn).toStrictEqual({ quizId: expect.any(Number) });
+    expect(res.statusCode).toStrictEqual(200);
   });
 
   // A valid user can create a quiz with a desciption that is exactly 100 characters long
   // Function is expected to return a unique quizId
   test('Valid user successfully creates a quiz with a 100 character long description', () => {
-    const quiz = adminQuizCreate(userId, VALID_NAME, HUNDRED_CHAR) as QuizIdReturn;
+    const res = reqQuizCreate(session, VALID_NAME, HUNDRED_CHAR);
 
-    expect(quiz).toStrictEqual({
-      quizId: expect.any(Number),
-    });
+    expect(res.body as QuizIdReturn).toStrictEqual({ quizId: expect.any(Number) });
+    expect(res.statusCode).toStrictEqual(200);
   });
 
   // A valid user can create a multiple unique quizzes
   // Functions are expected to return unique quizIds
   test('Valid user successfully creates more than one quiz that each have unique quizIds', () => {
-    const quiz1 = adminQuizCreate(userId, VALID_NAME, VALID_DESC) as QuizIdReturn;
-    const quiz2 = adminQuizCreate(userId, SECOND_VALID_NAME, VALID_DESC) as QuizIdReturn;
+    const res1 = reqQuizCreate(session, VALID_NAME, VALID_DESC);
+    const body1 = res1.body as QuizIdReturn;
+    expect(res1.statusCode).toStrictEqual(200);
 
-    expect(quiz1).toStrictEqual({
-      quizId: expect.any(Number),
-    });
-    expect(quiz2).toStrictEqual({
-      quizId: expect.any(Number),
-    });
+    const res2 = reqQuizCreate(session, SECOND_VALID_NAME, VALID_DESC);
+    const body2 = res2.body as QuizIdReturn;
+    expect(res2.statusCode).toStrictEqual(200);
 
-    // Ensure the generated IDs are not the same
-    expect(quiz1.quizId).not.toStrictEqual(quiz2.quizId);
+    expect(body1.quizId).not.toStrictEqual(body2.quizId);
   });
 });
 
 describe('Error test cases', () => {
-  let userId: number;
+  let session: string;
 
   // Reset the state of the application before running tests according to spec
+  // and set universal session
   beforeEach(() => {
-    clear();
-    const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST) as AuthSuccess;
-    userId = getUserIdFromSession(user.session) as number;
+    reqClear();
+    const res = reqAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST);
+    const body = res.body as AuthSuccess;
+    session = body.session;
   });
 
   // Error handling UNAUTHORISED
   // i.e. Fails to create quiz with an invalid userId
   test('Invalid/non-existent user attempts to create a quiz', () => {
-    const userInvalid = INVALID_USER_ID;
-    const quiz = adminQuizCreate(userInvalid, VALID_NAME, VALID_DESC) as ErrorObject;
+    const res = reqQuizCreate(INVALID_SESSION, VALID_NAME, VALID_DESC);
 
-    expect(quiz).toStrictEqual({
+    expect(res.body as ErrorObject).toStrictEqual({
       error: 'UNAUTHORISED',
-      message: expect.any(String)
+      message: expect.any(String),
     });
+    expect(res.statusCode).toStrictEqual(401);
   });
 
   // Error handling INVALID_QUIZ_NAME
   // i.e. Fails to create a quiz - name shorter than 3 characters
   test('User attempts to create a quiz with a name shorter than 3 characters', () => {
-    const quiz = adminQuizCreate(userId, SHORT_NAME, VALID_DESC) as ErrorObject;
+    const res = reqQuizCreate(session, SHORT_NAME, VALID_DESC);
 
-    expect(quiz).toStrictEqual({
+    expect(res.body as ErrorObject).toStrictEqual({
       error: 'INVALID_QUIZ_NAME',
-      message: expect.any(String)
+      message: expect.any(String),
     });
+    expect(res.statusCode).toStrictEqual(400);
   });
 
   // Error handling INVALID_QUIZ_NAME
   // i.e. Fails to create a quiz - name longer than 30 characters
   test('User attempts to create a quiz with a name longer than 30 characters', () => {
-    const quiz = adminQuizCreate(userId, LONG_NAME, VALID_DESC) as ErrorObject;
+    const res = reqQuizCreate(session, LONG_NAME, VALID_DESC);
 
-    expect(quiz).toStrictEqual({
+    expect(res.body as ErrorObject).toStrictEqual({
       error: 'INVALID_QUIZ_NAME',
-      message: expect.any(String)
+      message: expect.any(String),
     });
+    expect(res.statusCode).toStrictEqual(400);
   });
 
   // Error handling INVALID_QUIZ_NAME
   // i.e. Fails to create a quiz - name contains invalid characters
   test('User attempts to create a quiz with a name that has invalid characters', () => {
-    const quiz = adminQuizCreate(userId, INVALID_CHAR_NAME, VALID_DESC) as ErrorObject;
-
-    expect(quiz).toStrictEqual({
+    const res = reqQuizCreate(session, INVALID_CHAR_NAME, VALID_DESC);
+    
+    expect(res.body as ErrorObject).toStrictEqual({
       error: 'INVALID_QUIZ_NAME',
-      message: expect.any(String)
+      message: expect.any(String),
     });
+    expect(res.statusCode).toStrictEqual(400);
   });
 
   // Error handling DUPLICATE_QUIZ_NAME
   // i.e. Fails to create a quiz with a name that another quiz already has
   test('User attempts to create a quiz with a duplicate name they used for a previously created quiz', () => {
-    // Create the first quiz
-    adminQuizCreate(userId, VALID_NAME, VALID_DESC);
-    // Attempt to create a second quiz with the same name
-    const quiz = adminQuizCreate(userId, VALID_NAME, VALID_DESC) as ErrorObject;
+    reqQuizCreate(session, VALID_NAME, VALID_DESC);
+    const res = reqQuizCreate(session, VALID_NAME, VALID_DESC);
 
-    expect(quiz).toStrictEqual({
+    expect(res.body as ErrorObject).toStrictEqual({
       error: 'DUPLICATE_QUIZ_NAME',
-      message: expect.any(String)
+      message: expect.any(String),
     });
+    expect(res.statusCode).toStrictEqual(400);
   });
 
   // Error handling INVALID_DESCRIPTION
   // i.e. Fails to create a quiz with a description longer than 100 characters
   test('User attempts to create a quiz with a description longer than 100 characters', () => {
-    const quiz = adminQuizCreate(userId, VALID_NAME, OVER_HUNDRED_CHAR) as ErrorObject;
-
-    expect(quiz).toStrictEqual({
+    const res = reqQuizCreate(session, VALID_NAME, OVER_HUNDRED_CHAR);
+    
+    expect(res.body as ErrorObject).toStrictEqual({
       error: 'INVALID_DESCRIPTION',
-      message: expect.any(String)
+      message: expect.any(String),
     });
+    expect(res.statusCode).toStrictEqual(400);
   });
 });
