@@ -1,10 +1,10 @@
-import { 
-    reqClear,
-    reqAuthRegister,
-    reqAuthLogin,
-    reqUserPasswordUpdate
+import {
+  reqClear,
+  reqAuthRegister,
+  reqAuthLogin,
+  reqUserPasswordUpdate
 } from './wrappers';
-import { AuthSuccess, ErrorObject } from '../interfaces';
+import { AuthSuccess } from '../interfaces';
 
 // Main user variables
 const USER_EMAIL = 'z5476687@unsw.edu.au';
@@ -23,7 +23,7 @@ describe.skip('Success Case Tests', () => {
   // Universal variable that will store user session
   let session: string;
 
-  // Clear all data before each test  
+  // Clear all data before each test
   beforeEach(() => {
     reqClear();
 
@@ -70,7 +70,7 @@ describe.skip('Error case tests', () => {
   // Universal variable that will store user session
   let session: string;
 
-  // Clear all data before each test  
+  // Clear all data before each test
   beforeEach(() => {
     reqClear();
 
@@ -89,7 +89,7 @@ describe.skip('Error case tests', () => {
     expect(res.body).toStrictEqual({
       error: 'UNAUTHORISED',
       message: expect.any(String)
-    })
+    });
     expect(res.statusCode).toStrictEqual(401);
   });
 
@@ -97,9 +97,9 @@ describe.skip('Error case tests', () => {
   test('Fails to update passwords if the given old password is incorrect', () => {
     const res = reqUserPasswordUpdate(session, WRONG_USER_PASSWORD, NEW_USER_PASSWORD);
 
-    expect(res.body).toStrictEqual({ 
-      error: 'INVALID_OLD_PASSWORD', 
-      message: expect.any(String) 
+    expect(res.body).toStrictEqual({
+      error: 'INVALID_OLD_PASSWORD',
+      message: expect.any(String)
     });
     expect(res.statusCode).toBe(400);
   });
@@ -108,9 +108,9 @@ describe.skip('Error case tests', () => {
   test('Fails when newPassword is the same as oldPassword', () => {
     const res = reqUserPasswordUpdate(session, USER_PASSWORD, USER_PASSWORD);
 
-    expect(res.body).toStrictEqual({ 
-      error: 'INVALID_NEW_PASSWORD', 
-      message: expect.any(String) 
+    expect(res.body).toStrictEqual({
+      error: 'INVALID_NEW_PASSWORD',
+      message: expect.any(String)
     });
     expect(res.statusCode).toBe(400);
   });
@@ -120,9 +120,9 @@ describe.skip('Error case tests', () => {
     reqUserPasswordUpdate(session, USER_PASSWORD, NEW_USER_PASSWORD);
     const res = reqUserPasswordUpdate(session, NEW_USER_PASSWORD, USER_PASSWORD);
 
-    expect(res.body).toStrictEqual({ 
-      error: 'INVALID_NEW_PASSWORD', 
-      message: expect.any(String) 
+    expect(res.body).toStrictEqual({
+      error: 'INVALID_NEW_PASSWORD',
+      message: expect.any(String)
     });
     expect(res.statusCode).toStrictEqual(400);
   });
@@ -131,9 +131,9 @@ describe.skip('Error case tests', () => {
   test('Fails when newPassword is less than 8 characters', () => {
     const res = reqUserPasswordUpdate(session, USER_PASSWORD, SHORT_PASSWORD);
 
-    expect(res.body).toStrictEqual({ 
-      error: 'INVALID_NEW_PASSWORD', 
-      message: expect.any(String) 
+    expect(res.body).toStrictEqual({
+      error: 'INVALID_NEW_PASSWORD',
+      message: expect.any(String)
     });
     expect(res.statusCode).toStrictEqual(400);
   });
@@ -142,9 +142,9 @@ describe.skip('Error case tests', () => {
   test('Fails when newPassword does not contain a letter', () => {
     const res = reqUserPasswordUpdate(session, USER_PASSWORD, NUMBERS_ONLY);
 
-    expect(res.body).toStrictEqual({ 
-      error: 'INVALID_NEW_PASSWORD', 
-      message: expect.any(String) 
+    expect(res.body).toStrictEqual({
+      error: 'INVALID_NEW_PASSWORD',
+      message: expect.any(String)
     });
     expect(res.statusCode).toStrictEqual(400);
   });
@@ -153,9 +153,9 @@ describe.skip('Error case tests', () => {
   test('Fails when newPassword does not contain a number', () => {
     const res = reqUserPasswordUpdate(session, USER_PASSWORD, LETTERS_ONLY);
 
-    expect(res.body).toStrictEqual({ 
-      error: 'INVALID_NEW_PASSWORD', 
-      message: expect.any(String) 
+    expect(res.body).toStrictEqual({
+      error: 'INVALID_NEW_PASSWORD',
+      message: expect.any(String)
     });
     expect(res.statusCode).toStrictEqual(400);
   });

@@ -100,7 +100,7 @@ app.put('/v1/admin/user/password', (req: Request, res: Response) => {
   // Set variables based on given request
   const session = req.header('session');
   const { oldPassword, newPassword } = req.body;
-  
+
   // Check for missing or invalid session
   if (!session || !getUserIdFromSession(session)) {
     return res.status(401).json({
