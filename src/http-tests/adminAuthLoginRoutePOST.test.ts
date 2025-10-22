@@ -44,7 +44,7 @@ describe('POST /v1/admin/auth/login: reqAuthLogin', () => {
       expect(res.statusCode).toBe(200);
 
       // Response body should contain a session
-      expect(res.body).toMatchObject({
+      expect(res.body).toStrictEqual({
         session: expect.any(String),
       });
     });
@@ -64,11 +64,11 @@ describe('POST /v1/admin/auth/login: reqAuthLogin', () => {
 
       // Response body should contain a session
 
-      expect(body).toMatchObject({
+      expect(body).toStrictEqual({
         session: expect.any(String),
       });
 
-      expect(body2).toMatchObject({
+      expect(body2).toStrictEqual({
         session: expect.any(String),
       });
 
