@@ -186,7 +186,7 @@ describe('Tests for reqQuizNameUpdate', () => {
     test('Returns an error because the new name already exists in the quizzes of the owner', () => {
       // Attempt to rename 'Yuva quiz2' to 'Yuva quiz3', which already exists for this user
       let res = reqQuizNameUpdate(secondUserId, secondQuizId, QUIZ_NAME3);
-      expect(res.statusCode).toBe(403);
+      expect(res.statusCode).toBe(400);
       expect(res.body).toStrictEqual({
         error: 'DUPLICATE_QUIZ_NAME',
         message: expect.any(String)
