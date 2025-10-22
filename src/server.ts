@@ -59,8 +59,10 @@ app.delete('/v1/clear', (req: Request, res: Response) => {
   //call clear
   const result = clear(); 
 
+
   //clear has no error and error code so not needed
 
+  
   //return status code and object
   return res.status(200).json(result);
 });
