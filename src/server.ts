@@ -53,7 +53,7 @@ app.get('/echo', (req: Request, res: Response) => {
   return res.json(result);
 });
 
-
+//Resets the application state and return empty object
 app.delete('/v1/clear', (req: Request, res: Response) => {
   
   //call clear
@@ -62,7 +62,7 @@ app.delete('/v1/clear', (req: Request, res: Response) => {
 
   //clear has no error and error code so not needed
 
-  
+
   //return status code and object
   return res.status(200).json(result);
 });
