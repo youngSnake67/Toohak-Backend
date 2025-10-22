@@ -9,11 +9,10 @@ import fs from 'fs';
 import path from 'path';
 import process from 'process';
 import { clear } from './other';
-import { adminAuthRegister, adminUserDetails } from './auth';
+import { adminAuthRegister } from './auth';
 import { getUserIdFromSession } from './sessions';
 import { ErrorObject } from './interfaces';
 import { adminQuizInfo } from './quiz';
-
 
 // Set up web app
 const app = express();
@@ -53,21 +52,17 @@ app.get('/echo', (req: Request, res: Response) => {
   return res.json(result);
 });
 
-//Resets the application state and return empty object
+// Resets the application state and return empty object
 app.delete('/v1/clear', (req: Request, res: Response) => {
-  
-  //call clear
-  const result = clear(); 
+  // call clear
+  const result = clear();
 
+  // clear has no error and error code so not needed
 
-  //clear has no error and error code so not needed
-
-
-  //return status code and object
+  // return status code and object
   return res.status(200).json(result);
 });
 
- 
 // Registers a new admin user and returns a session token or an error
 app.post('/v1/admin/auth/register', (req: Request, res: Response) => {
   const { email, password, nameFirst, nameLast } = req.body;
