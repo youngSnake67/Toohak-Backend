@@ -66,21 +66,18 @@ app.post('/v1/admin/auth/register', (req: Request, res: Response) => {
 
 // Takes in information about a admin user and allows login if details are correct
 app.post('/v1/admin/auth/login', (req: Request, res: Response) => {
+  // get email field and password from the request body
+  const { email, password } = req.body;
 
-  //get email field and password from the request body
-  const {email, password} = req.body;
+  const result = adminAuthLogin(email, password);
 
-  let result = adminAuthLogin(email,password);
-
-  //error case (400 error)
+  // error case (400 error)
   if ('error' in result) {
     res.status(400).json(result);
   } else {
-
-    //success case (200 status code)
+    // success case (200 status code)
     res.status(200).json(result);
   }
-  
 });
 
 // Retrieves detailed info for a quiz by ID, requiring a valid admin session.
