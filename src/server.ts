@@ -47,6 +47,31 @@ app.get('/echo', (req: Request, res: Response) => {
   return res.json(result);
 });
 
+
+app.get('/v1/admin/quiz/list', (req: Request, res: Response) => {
+  const session = req.header('session');
+  if (!session) {
+    return;
+  }  
+  // obtain the userId from the session
+  const userId = getUserIdFromSession(session);
+
+  
+  if (userId === null) {
+    // an invalid session is a 401 error
+    return res.status(401).json({
+      error: 'UNAUTHORISED',
+      message: 'Invalid session'
+    })
+  };
+
+  // call adminQuizRemove
+  const result = adminQuizList(userId);
+
+  // return success status
+  return res.status(200).json(result);
+});
+
 // ====================================================================
 //  ================= WORK IS DONE ABOVE THIS LINE ===================
 // ====================================================================
