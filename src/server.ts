@@ -9,7 +9,7 @@ import fs from 'fs';
 import path from 'path';
 import process from 'process';
 import { ErrorObject } from './interfaces';
-import { adminAuthLogin, adminAuthRegister, adminUserDetails } from './auth';
+import { adminAuthLogin, adminAuthRegister, adminUserDetails, adminUserPasswordUpdate } from './auth';
 import { adminQuizInfo, adminQuizDescriptionUpdate } from './quiz';
 import { getUserIdFromSession } from './sessions';
 
@@ -107,6 +107,40 @@ app.get('/v1/admin/quiz/:quizid', (req: Request, res: Response) => {
 
   // Success
   return res.status(200).json(quizInfo);
+});
+
+// Updates a user's password given a session Id, old password and a new password
+// Returns empty object or error object
+app.put('/v1/admin/user/password', (req: Request, res: Response) => {
+  // Set variables based on given request
+  const session = req.header('session');
+  const { oldPassword, newPassword } = req.body;
+
+  // Check for missing or invalid session
+  if (!session || !getUserIdFromSession(session)) {
+    return res.status(401).json({
+      error: 'UNAUTHORISED',
+      message: 'Session is empty or invalid'
+    });
+  }
+
+  // Get userId parameter using session
+  const userId = getUserIdFromSession(session) as number;
+
+  // Call adminUserPasswordUpdate for main functionality
+  const updatePassword = adminUserPasswordUpdate(userId, oldPassword, newPassword);
+
+  // Error handling if updatePassword fails
+  if ('error' in updatePassword) {
+    // 401 for UNAUTHORISED error
+    if (updatePassword.error === 'UNAUTHORISED') {
+      return res.status(401).json(updatePassword);
+    }
+    return res.status(400).json(updatePassword);
+  }
+
+  // Success case
+  return res.status(200).json(updatePassword);
 });
 
 /**
