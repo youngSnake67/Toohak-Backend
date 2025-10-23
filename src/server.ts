@@ -1,5 +1,4 @@
 import express, { json, Request, Response } from 'express';
-import { echo } from './newecho';
 import morgan from 'morgan';
 import config from './config.json';
 import cors from 'cors';
@@ -9,10 +8,7 @@ import fs from 'fs';
 import path from 'path';
 import process from 'process';
 import { getUserIdFromSession } from './sessions';
-import { adminQuizRemove, adminQuizList, adminQuizCreate } from './quiz';
-import { clear } from './other';
-import { adminAuthRegister } from './auth';
-import { ErrorObject } from './interfaces';
+import { adminQuizRemove } from './quiz';
 
 // Set up web app
 const app = express();
@@ -41,7 +37,6 @@ const HOST: string = process.env.IP || '127.0.0.1';
 //  ================= WORK IS DONE BELOW THIS LINE ===================
 // ====================================================================
 
-
 /**
  * Route: DELETE /v1/admin/quiz/:quizid
  * Description: deletes a quiz from a given user's set of quizzes.
@@ -60,7 +55,7 @@ app.delete('/v1/admin/quiz/:quizId', (req: Request, res: Response) => {
     return res.status(401).json({
       error: 'UNAUTHORISED',
       message: 'Invalid session'
-    })
+    });
   }
 
   // convert the parameter quizId to an integer
@@ -69,7 +64,7 @@ app.delete('/v1/admin/quiz/:quizId', (req: Request, res: Response) => {
   // call adminQuizRemove
   const result = adminQuizRemove(userId, quizId);
 
-  // if there is an input issue such as invalid quizId 
+  // if there is an input issue such as invalid quizId
   if ('error' in result) {
     if (result.error === 'INVALID_QUIZ_ID') {
       return res.status(403).json(result);
@@ -80,7 +75,6 @@ app.delete('/v1/admin/quiz/:quizId', (req: Request, res: Response) => {
   // return success status
   return res.status(200).json(result);
 });
-
 
 // ====================================================================
 //  ================= WORK IS DONE ABOVE THIS LINE ===================
