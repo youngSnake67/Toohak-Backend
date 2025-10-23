@@ -8,10 +8,9 @@ import sui from 'swagger-ui-express';
 import fs from 'fs';
 import path from 'path';
 import process from 'process';
-import { adminAuthLogin, adminAuthRegister } from './auth';
 import { ErrorObject } from './interfaces';
-
 import { adminQuizInfo } from './quiz';
+import { adminAuthLogin, adminAuthRegister, adminUserDetails } from './auth';
 import { getUserIdFromSession } from './sessions';
 
 // Set up web app
@@ -108,6 +107,41 @@ app.get('/v1/admin/quiz/:quizid', (req: Request, res: Response) => {
 
   // Success
   return res.status(200).json(quizInfo);
+});
+
+/**
+ * Route: GET /v1/admin/user/details
+ * Description: Get the details of the currently logged-in admin user
+ */
+app.get('/v1/admin/user/details', (req: Request, res: Response) => {
+  // Extract the session from the request header
+  const session = req.header('session');
+  if (!session) {
+    return;
+  }
+
+  // Authenticate the session to get the user ID
+  const userId = getUserIdFromSession(session);
+
+  // Handle authentication failure
+  if (userId === null) {
+    // An invalid session is a 401 Unauthorised error
+    return res.status(401).json({
+      error: 'UNAUTHORISED',
+      message: 'Session is empty or invalid.'
+    });
+  }
+
+  // Call the logic function with the validated user ID
+  const result = adminUserDetails(userId);
+
+  // Check if the logic function returned an error (e.g., user not found)
+  if ('error' in result) {
+    return res.status(401).json(result);
+  }
+
+  // If successful, return a 200 OK status with the user details
+  return res.status(200).json(result);
 });
 
 // ====================================================================
