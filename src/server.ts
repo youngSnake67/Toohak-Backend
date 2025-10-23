@@ -9,9 +9,12 @@ import fs from 'fs';
 import path from 'path';
 import process from 'process';
 import { getUserIdFromSession } from './sessions';
-import { adminQuizNameUpdate } from './quiz';
-import { reqQuizDescriptionUpdate } from './http-tests/wrappers';
+import { adminQuizNameUpdate, adminQuizCreate, adminQuizInfo, adminQuizList, adminQuizRemove } from './quiz';
+import { adminAuthRegister } from './auth';
+import { clear } from './other';
+import { ErrorObject
 
+ } from './interfaces';
 // Set up web app
 const app = express();
 
@@ -39,19 +42,11 @@ const HOST: string = process.env.IP || '127.0.0.1';
 //  ================= WORK IS DONE BELOW THIS LINE ===================
 // ====================================================================
 
-// Example get request
-app.get('/echo', (req: Request, res: Response) => {
-  const result = echo(req.query.echo as string);
-
-  if ('error' in result && result.error === 'INVALID_ECHO') {
-    return res.status(400).json(result);
-  }
-
-  return res.json(result);
-});
-
-// the route for adminQuizNameUpdate
-app.put('/v1/admin/quiz/:quizId/name', (req: Request, res: Response) => {
+/** 
+ * route: PUT '/v1/admin/quiz/:quizid/name'
+ * description: Updates the name of a given quiz
+*/
+app.put('/v1/admin/quiz/:quizid/name', (req: Request, res: Response) => {
   const session = req.header('session');
   if (!session) {
     return;
@@ -71,15 +66,15 @@ app.put('/v1/admin/quiz/:quizId/name', (req: Request, res: Response) => {
 
   // call adminQuizNameUpdate
   const { name } = req.body;
-  const quizId = parseInt(req.params.quizId);
+  const quizId = parseInt(req.params.quizid);
   const result = adminQuizNameUpdate(userId, quizId, name);
   
   // if it results in an error
   if ('error' in result) {
     if (result.error === 'INVALID_QUIZ_ID') {
-      return res.status(403);
+      return res.status(403).json(result);
     } else if (result.error === 'DUPLICATE_QUIZ_NAME') {
-      return res.status(403);
+      return res.status(403).json(result);
     }
     return res.status(400).json(result);
   }
@@ -87,6 +82,7 @@ app.put('/v1/admin/quiz/:quizId/name', (req: Request, res: Response) => {
   // return success status
   return res.status(200).json(result);
 });
+
 // ====================================================================
 //  ================= WORK IS DONE ABOVE THIS LINE ===================
 // ====================================================================

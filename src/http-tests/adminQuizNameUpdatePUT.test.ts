@@ -90,6 +90,7 @@ describe('Tests for reqQuizNameUpdate', () => {
     // Checks that the function returns an empty object on success
     test('The function returns an empty object', () => {
       let res = reqQuizNameUpdate(newUserId, firstQuizId, NEW_NAME);
+      expect(res.statusCode).toBe(200);
       expect(res.body).toStrictEqual({});
     });
 
@@ -130,7 +131,8 @@ describe('Tests for reqQuizNameUpdate', () => {
 
     // Checks that updating a quiz to its current name is a valid operation
     test('No error when a quiz has the same name, owner and quizId', () => {
-      expect(reqQuizNameUpdate(secondUserId, secondQuizId, QUIZ_NAME2)).toStrictEqual({});
+      let res = reqQuizNameUpdate(secondUserId, secondQuizId, QUIZ_NAME2);
+      expect(res.body).toStrictEqual({});
     });
   });
 
@@ -149,7 +151,7 @@ describe('Tests for reqQuizNameUpdate', () => {
     // Test the case that the name has non-alphanumeric characters other than a space
     test('Name has invalid characters', () => {
       let res = reqQuizNameUpdate(newUserId, firstQuizId, INVALID_QUIZ_NAME);
-      expect(res.statusCode).toBe(401);
+      expect(res.statusCode).toBe(400);
       expect(res.body).toStrictEqual({
         error: 'INVALID_QUIZ_NAME',
         message: expect.any(String)
@@ -165,7 +167,7 @@ describe('Tests for reqQuizNameUpdate', () => {
     // Test the case that the quizId does not match a quiz which exists
     test('QuizId does not match an existing quiz', () => {
       let res = reqQuizNameUpdate(newUserId, NON_EXISTENT_QUIZ_ID, NEW_NAME);
-      expect(res.statusCode).toBe(400);
+      expect(res.statusCode).toBe(403);
       expect(res.body).toStrictEqual({
         error: 'INVALID_QUIZ_ID',
         message: expect.any(String)
