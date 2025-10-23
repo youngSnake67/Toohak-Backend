@@ -10,7 +10,7 @@ import path from 'path';
 import process from 'process';
 import { ErrorObject } from './interfaces';
 import { adminAuthLogin, adminAuthRegister, adminUserDetails, adminUserPasswordUpdate } from './auth';
-import { adminQuizInfo, adminQuizDescriptionUpdate } from './quiz';
+import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate } from './quiz';
 import { getUserIdFromSession } from './sessions';
 
 // Set up web app
@@ -72,10 +72,10 @@ app.post('/v1/admin/auth/login', (req: Request, res: Response) => {
 
   // error case (400 error)
   if ('error' in result) {
-    res.status(400).json(result);
+    return res.status(400).json(result);
   } else {
     // success case (200 status code)
-    res.status(200).json(result);
+    return res.status(200).json(result);
   }
 });
 
@@ -109,6 +109,34 @@ app.get('/v1/admin/quiz/:quizid', (req: Request, res: Response) => {
   return res.status(200).json(quizInfo);
 });
 
+app.post('/v1/admin/quiz', (req: Request, res: Response) => {
+  // Set variables based on given request
+  const session = req.header('session');
+  const { name, description } = req.body;
+
+  // Check for missing or invalid session
+  if (!session || !getUserIdFromSession(session)) {
+    return res.status(401).json({
+      error: 'UNAUTHORISED',
+      message: 'Session is empty or invalid'
+    });
+  }
+
+  // Get userId parameter using session
+  const userId = getUserIdFromSession(session) as number;
+
+  // Call adminQuizCreate for main functionality
+  const quizCreate = adminQuizCreate(userId, name, description);
+
+  // Error handling if updatePassword fails
+  if ('error' in quizCreate) {
+    return res.status(400).json(quizCreate);
+  }
+
+  // Success case
+  return res.status(200).json(quizCreate);
+});
+
 // Updates a user's password given a session Id, old password and a new password
 // Returns empty object or error object
 app.put('/v1/admin/user/password', (req: Request, res: Response) => {
@@ -132,10 +160,6 @@ app.put('/v1/admin/user/password', (req: Request, res: Response) => {
 
   // Error handling if updatePassword fails
   if ('error' in updatePassword) {
-    // 401 for UNAUTHORISED error
-    if (updatePassword.error === 'UNAUTHORISED') {
-      return res.status(401).json(updatePassword);
-    }
     return res.status(400).json(updatePassword);
   }
 
