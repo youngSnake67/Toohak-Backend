@@ -1,5 +1,4 @@
 import express, { json, Request, Response } from 'express';
-import { echo } from './newecho';
 import morgan from 'morgan';
 import config from './config.json';
 import cors from 'cors';
@@ -9,12 +8,8 @@ import fs from 'fs';
 import path from 'path';
 import process from 'process';
 import { getUserIdFromSession } from './sessions';
-import { adminQuizNameUpdate, adminQuizCreate, adminQuizInfo, adminQuizList, adminQuizRemove } from './quiz';
-import { adminAuthRegister } from './auth';
-import { clear } from './other';
-import { ErrorObject
+import { adminQuizNameUpdate } from './quiz';
 
- } from './interfaces';
 // Set up web app
 const app = express();
 
@@ -42,7 +37,7 @@ const HOST: string = process.env.IP || '127.0.0.1';
 //  ================= WORK IS DONE BELOW THIS LINE ===================
 // ====================================================================
 
-/** 
+/**
  * route: PUT '/v1/admin/quiz/:quizid/name'
  * description: Updates the name of a given quiz
 */
@@ -50,25 +45,24 @@ app.put('/v1/admin/quiz/:quizid/name', (req: Request, res: Response) => {
   const session = req.header('session');
   if (!session) {
     return;
-  }  
+  }
 
   // obtain the userId from the session
   const userId = getUserIdFromSession(session);
 
-  
   if (userId === null) {
     // an invalid session is a 401 error
     return res.status(401).json({
       error: 'UNAUTHORISED',
       message: 'Invalid session'
-    })
+    });
   };
 
   // call adminQuizNameUpdate
   const { name } = req.body;
   const quizId = parseInt(req.params.quizid);
   const result = adminQuizNameUpdate(userId, quizId, name);
-  
+
   // if it results in an error
   if ('error' in result) {
     if (result.error === 'INVALID_QUIZ_ID') {
