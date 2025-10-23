@@ -1,4 +1,4 @@
-import { reqQuizCreate, reqAuthRegister, reqQuizRemove, reqQuizList, reqClear } from './wrappers';
+import { reqQuizCreate, reqAuthRegister, reqQuizRemove, reqQuizList, reqClear, reqAuthLogin } from './wrappers';
 import { AuthSuccess, QuizIdReturn } from '../interfaces';
 
 // Reusable Test Data
@@ -35,6 +35,8 @@ describe('Tests for reqQuizList', () => {
       VALID_USER_NAME,
       VALID_USER_LAST_NAME
     );
+    expect(res.statusCode).toBe(200);
+    res = reqAuthLogin(VALID_EMAIL, VALID_PASSWORD);
     expect(res.statusCode).toBe(200);
     firstUserSession = (res.body as AuthSuccess).session;
 
@@ -83,7 +85,7 @@ describe('Tests for reqQuizList', () => {
     // Checks that that the quizzes are properly listed
     test('This user has 2 quizzes, so quiz list lists 2 quizzes in order', () => {
       // User 'firstUserSession' has two quizzes, check if both are returned correctly
-      let res = reqQuizList(emptyUserId);
+      let res = reqQuizList(firstUserSession);
       expect(res.statusCode).toBe(200);
       expect(res.body).toStrictEqual(
         {
@@ -127,7 +129,7 @@ describe('Tests for reqQuizList', () => {
       let initialList = reqQuizList(firstUserSession);
       expect(initialList.statusCode).toBe(200);
       // Verify the initial list is correct
-      expect(initialList).toStrictEqual(
+      expect(initialList.body).toStrictEqual(
         {
           quizzes:
             [

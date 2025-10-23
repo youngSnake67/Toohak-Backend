@@ -9,8 +9,10 @@ import fs from 'fs';
 import path from 'path';
 import process from 'process';
 import { getUserIdFromSession } from './sessions';
-import { adminQuizList } from './quiz';
-
+import { adminQuizList, adminQuizCreate, adminQuizRemove } from './quiz';
+import { adminAuthRegister, adminAuthLogin } from './auth';
+import { clear } from './other';
+import { ErrorObject } from './interfaces';
 // Set up web app
 const app = express();
 
@@ -49,6 +51,22 @@ app.get('/echo', (req: Request, res: Response) => {
   return res.json(result);
 });
 
+// Takes in information about a admin user and allows login if details are correct
+app.post('/v1/admin/auth/login', (req: Request, res: Response) => {
+  // get email field and password from the request body
+  const { email, password } = req.body;
+
+  const result = adminAuthLogin(email, password);
+
+  // error case (400 error)
+  if ('error' in result) {
+    res.status(400).json(result);
+  } else {
+    // success case (200 status code)
+    res.status(200).json(result);
+  }
+});
+
 
 app.get('/v1/admin/quiz/list', (req: Request, res: Response) => {
   const session = req.header('session');
@@ -73,6 +91,99 @@ app.get('/v1/admin/quiz/list', (req: Request, res: Response) => {
   // return success status
   return res.status(200).json(result);
 });
+
+/** 
+ * route: DELETE /v1/clear
+ * description: Deletes all give information in the system
+*/
+app.delete('/v1/clear', (req: Request, res: Response) => {
+  const result = clear(); // call your logic function
+ 
+  return res.status(200).json(result);
+});
+
+/**
+ * Route: DELETE /v1/admin/quiz/:quizid
+ * Description: deletes a quiz from a given user's set of quizzes.
+ */
+app.delete('/v1/admin/quiz/:quizId', (req: Request, res: Response) => {
+  const session = req.header('session');
+  if (!session) {
+    return;
+  }
+
+  // obtain the userId from the session
+  const userId = getUserIdFromSession(session);
+
+  if (userId === null) {
+    // an invalid session is a 401 error
+    return res.status(401).json({
+      error: 'UNAUTHORISED',
+      message: 'Invalid session'
+    })
+  }
+
+  // convert the parameter quizId to an integer
+  const quizId = parseInt(req.params.quizId);
+
+  // call adminQuizRemove
+  const result = adminQuizRemove(userId, quizId);
+
+  // if there is an input issue such as invalid quizId 
+  if ('error' in result) {
+    if (result.error === 'INVALID_QUIZ_ID') {
+      return res.status(403).json(result);
+    }
+    return res.status(400).json(result);
+  }
+
+  // return success status
+  return res.status(200).json(result);
+});
+
+app.post('/v1/admin/quiz', (req: Request, res: Response) => {
+  // Set variables based on given request
+  const session = req.header('session');
+  const { name, description } = req.body;
+
+  // Check for missing or invalid session
+  if (!session || !getUserIdFromSession(session)) {
+    return res.status(401).json({
+      error: 'UNAUTHORISED',
+      message: 'Session is empty or invalid'
+    });
+  }
+
+  // Get userId parameter using session
+  const userId = getUserIdFromSession(session) as number;
+
+  // Call adminQuizCreate for main functionality
+  const quizCreate = adminQuizCreate(userId, name, description);
+
+  // Error handling if updatePassword fails
+  if ('error' in quizCreate) {
+    // 401 for UNAUTHORISED error
+    if (quizCreate.error === 'UNAUTHORISED') {
+      return res.status(401).json(quizCreate);
+    }
+    return res.status(400).json(quizCreate);
+  }
+
+  // Success case
+  return res.status(200).json(quizCreate);
+});
+
+app.post('/v1/admin/auth/register', (req: Request, res: Response) => {
+  const { email, password, nameFirst, nameLast } = req.body;
+  const result = adminAuthRegister(email, password, nameFirst, nameLast);
+
+  if ('error' in result) {
+    return res.status(400).json(result as ErrorObject);
+  }
+
+  return res.status(200).json({ session: result.session });
+});
+
 
 // ====================================================================
 //  ================= WORK IS DONE ABOVE THIS LINE ===================
