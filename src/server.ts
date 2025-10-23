@@ -9,8 +9,8 @@ import fs from 'fs';
 import path from 'path';
 import process from 'process';
 import { ErrorObject } from './interfaces';
-import { adminQuizInfo } from './quiz';
 import { adminAuthLogin, adminAuthRegister, adminUserDetails } from './auth';
+import { adminQuizInfo, adminQuizDescriptionUpdate } from './quiz';
 import { getUserIdFromSession } from './sessions';
 
 // Set up web app
@@ -145,6 +145,56 @@ app.get('/v1/admin/user/details', (req: Request, res: Response) => {
   }
 
   // If successful, return a 200 OK status with the user details
+  return res.status(200).json(result);
+});
+
+/**
+ * Route: PUT /v1/admin/quiz/:quizid/description
+ * Description: Update the description of a specific quiz owned by the logged-in user
+ */
+app.put('/v1/admin/quiz/:quizid/description', (req: Request, res: Response) => {
+  // Extract the session from the request header
+  const session = req.header('session');
+  if (!session) {
+    // Handle the case where the header is missing
+    return res.status(401).json({
+      error: 'UNAUTHORISED',
+      message: 'Session header is missing.'
+    });
+  }
+  
+  // Authenticate the session to get the user ID
+  const userId = getUserIdFromSession(session);
+
+  // Handle authentication failure
+  if (userId === null) {
+    // An invalid session is a 401 Unauthorised error
+    return res.status(401).json({
+      error: 'UNAUTHORISED',
+      message: 'Session is empty or invalid.'
+    });
+  }
+
+  // Parse the quizId (string) to a number
+  const quizId = parseInt(req.params.quizid);
+  const { description } = req.body;
+
+  // Call to update the description
+  const result = adminQuizDescriptionUpdate(userId, quizId, description);
+
+  // Handle error checking
+  if ('error' in result) {
+    // Handle specific errors with their corresponding status codes as per the spec
+    if (result.error === 'INVALID_QUIZ_ID') {
+      // 403 Forbidden: User is authenticated but not authorised for this specific quiz
+      return res.status(403).json(result);
+    } else if (result.error === 'INVALID_DESCRIPTION') {
+      // 400 Bad Request: The user's input data was invalid
+      return res.status(400).json(result);
+    }
+  }
+
+  // If successful, return a 200 OK status with the result (an empty object)
   return res.status(200).json(result);
 });
 
