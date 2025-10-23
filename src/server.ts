@@ -44,7 +44,10 @@ const HOST: string = process.env.IP || '127.0.0.1';
 app.put('/v1/admin/quiz/:quizid/name', (req: Request, res: Response) => {
   const session = req.header('session');
   if (!session) {
-    return;
+    return res.status(401).json({
+      error: 'UNAUTHORISED',
+      message: 'Session header is missing'
+    });
   }
 
   // obtain the userId from the session
