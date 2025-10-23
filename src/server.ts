@@ -44,7 +44,10 @@ const HOST: string = process.env.IP || '127.0.0.1';
 app.delete('/v1/admin/quiz/:quizId', (req: Request, res: Response) => {
   const session = req.header('session');
   if (!session) {
-    return;
+    return res.status(401).json({
+      error: 'UNAUTHORISED',
+      message: 'Session does not exist'
+    });
   }
 
   // obtain the userId from the session
