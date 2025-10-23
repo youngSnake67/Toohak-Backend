@@ -8,10 +8,9 @@ import sui from 'swagger-ui-express';
 import fs from 'fs';
 import path from 'path';
 import process from 'process';
-import { adminAuthRegister } from './auth';
 import { ErrorObject } from './interfaces';
-
-import { adminQuizInfo, adminQuizCreate } from './quiz';
+import { adminAuthLogin, adminAuthRegister, adminUserDetails, adminUserPasswordUpdate } from './auth';
+import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate } from './quiz';
 import { getUserIdFromSession } from './sessions';
 
 // Set up web app
@@ -62,6 +61,22 @@ app.post('/v1/admin/auth/register', (req: Request, res: Response) => {
   }
 
   return res.status(200).json({ session: result.session });
+});
+
+// Takes in information about a admin user and allows login if details are correct
+app.post('/v1/admin/auth/login', (req: Request, res: Response) => {
+  // get email field and password from the request body
+  const { email, password } = req.body;
+
+  const result = adminAuthLogin(email, password);
+
+  // error case (400 error)
+  if ('error' in result) {
+    return res.status(400).json(result);
+  } else {
+    // success case (200 status code)
+    return res.status(200).json(result);
+  }
 });
 
 // Retrieves detailed info for a quiz by ID, requiring a valid admin session.
@@ -115,15 +130,130 @@ app.post('/v1/admin/quiz', (req: Request, res: Response) => {
 
   // Error handling if updatePassword fails
   if ('error' in quizCreate) {
-    // 401 for UNAUTHORISED error
-    if (quizCreate.error === 'UNAUTHORISED') {
-      return res.status(401).json(quizCreate);
-    }
     return res.status(400).json(quizCreate);
   }
 
   // Success case
   return res.status(200).json(quizCreate);
+});
+
+// Updates a user's password given a session Id, old password and a new password
+// Returns empty object or error object
+app.put('/v1/admin/user/password', (req: Request, res: Response) => {
+  // Set variables based on given request
+  const session = req.header('session');
+  const { oldPassword, newPassword } = req.body;
+
+  // Check for missing or invalid session
+  if (!session || !getUserIdFromSession(session)) {
+    return res.status(401).json({
+      error: 'UNAUTHORISED',
+      message: 'Session is empty or invalid'
+    });
+  }
+
+  // Get userId parameter using session
+  const userId = getUserIdFromSession(session) as number;
+
+  // Call adminUserPasswordUpdate for main functionality
+  const updatePassword = adminUserPasswordUpdate(userId, oldPassword, newPassword);
+
+  // Error handling if updatePassword fails
+  if ('error' in updatePassword) {
+    return res.status(400).json(updatePassword);
+  }
+
+  // Success case
+  return res.status(200).json(updatePassword);
+});
+
+/**
+ * Route: GET /v1/admin/user/details
+ * Description: Get the details of the currently logged-in admin user
+ */
+app.get('/v1/admin/user/details', (req: Request, res: Response) => {
+  // Extract the session from the request header
+  const session = req.header('session');
+  if (!session) {
+    // Handle the case where the header is missing
+    return res.status(401).json({
+      error: 'UNAUTHORISED',
+      message: 'Session header is missing.'
+    });
+  }
+
+  // Authenticate the session to get the user ID
+  const userId = getUserIdFromSession(session);
+
+  // Handle authentication failure
+  if (userId === null) {
+    // An invalid session is a 401 Unauthorised error
+    return res.status(401).json({
+      error: 'UNAUTHORISED',
+      message: 'Session is empty or invalid.'
+    });
+  }
+
+  // Call the logic function with the validated user ID
+  const result = adminUserDetails(userId);
+
+  // Check if the logic function returned an error (e.g., user not found)
+  if ('error' in result) {
+    return res.status(401).json(result);
+  }
+
+  // If successful, return a 200 OK status with the user details
+  return res.status(200).json(result);
+});
+
+/**
+ * Route: PUT /v1/admin/quiz/:quizid/description
+ * Description: Update the description of a specific quiz owned by the logged-in user
+ */
+app.put('/v1/admin/quiz/:quizid/description', (req: Request, res: Response) => {
+  // Extract the session from the request header
+  const session = req.header('session');
+  if (!session) {
+    // Handle the case where the header is missing
+    return res.status(401).json({
+      error: 'UNAUTHORISED',
+      message: 'Session header is missing.'
+    });
+  }
+
+  // Authenticate the session to get the user ID
+  const userId = getUserIdFromSession(session);
+
+  // Handle authentication failure
+  if (userId === null) {
+    // An invalid session is a 401 Unauthorised error
+    return res.status(401).json({
+      error: 'UNAUTHORISED',
+      message: 'Session is empty or invalid.'
+    });
+  }
+
+  // Parse the quizId (string) to a number
+  const quizId = parseInt(req.params.quizid);
+  const { description } = req.body;
+
+  // Call to update the description
+  const result = adminQuizDescriptionUpdate(userId, quizId, description);
+
+  // Handle error checking
+  if ('error' in result) {
+    // Handle specific errors with their corresponding status codes as per the spec
+    if (result.error === 'INVALID_QUIZ_ID') {
+      // 403 Forbidden: User is authenticated but not authorised for this specific quiz
+      return res.status(403).json(result);
+    } else if (result.error === 'INVALID_DESCRIPTION') {
+      // 400 Bad Request: The user's input data was invalid
+      return res.status(400).json(result);
+    }
+  }
+
+  // If successful, return a 200 OK status with the result (an empty object)
+  return res.status(200).json(result);
 });
 
 // ====================================================================
