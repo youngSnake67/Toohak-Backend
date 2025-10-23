@@ -5,7 +5,9 @@ const data: DataStore = {
   users: [],
   quizzes: [],
   sessions: [],
-  quizIdCounter: 0
+  quizIdCounter: 0,
+  questionIdCounter: 0,
+  answerIdCounter: 0,
   /* Follows this structure
     users: [
         {
@@ -29,17 +31,48 @@ const data: DataStore = {
             name: 'COMP1531 Trivia',
             description: 'Quiz about software engineering principles.',
             timeCreated: 1758686463, // Using Date.now() / 1000 for seconds;
-            timeLastEdited: 1758686464
+            timeLastEdited: 1758686464,
+            thumbnailUrl: 'http://example.com/software-engineering-thumbnail.jpg',
+            questions: [
+                {
+                    questionId: 1,
+                    question: 'What does the git command "git clone" do?',
+                    duration: 20, // in seconds
+                    points: 4,
+                    thumbnailUrl: 'http://example.com/git-logo.png',
+                    answers: [
+                        {
+                            answerId: 1,
+                            answer: 'Copies a remote repository to your local machine',
+                            correct: true,
+                            colour: 'red'
+                        },
+                        {
+                            answerId: 2,
+                            answer: 'Creates a new branch',
+                            correct: false,
+                            colour: 'blue'
+                        },
+                        {
+                            answerId: 3,
+                            answer: 'Merges two branches together',
+                            correct: false,
+                            colour: 'green'
+                        }
+                    ]
+                },
+            ]
         }
     ],
     sessions: [
         {
-            sessionId: 'a-long-unique-session-token-string', // A unique token generated upon login
+            sessionId: 'a-long-unique-session-token-string', // A unique session generated upon login
             userId: 1 // Links this session back to the user with userId: 1
         }
     ],
-    quizIdCounter: 0 // Counter to get the latest quizId to create a new quiz
-
+    quizIdCounter: 0,
+    questionIdCounter: 0,
+    answerIdCounter: 0
   */
 };
 
