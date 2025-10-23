@@ -36,8 +36,6 @@ describe('Tests for reqQuizList', () => {
       VALID_USER_LAST_NAME
     );
     expect(res.statusCode).toBe(200);
-    res = reqAuthLogin(VALID_EMAIL, VALID_PASSWORD);
-    expect(res.statusCode).toBe(200);
     firstUserSession = (res.body as AuthSuccess).session;
 
     // Create a first quiz for the primary user

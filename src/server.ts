@@ -9,10 +9,12 @@ import fs from 'fs';
 import path from 'path';
 import process from 'process';
 import { getUserIdFromSession } from './sessions';
-import { adminQuizList, adminQuizCreate, adminQuizRemove } from './quiz';
-import { adminAuthRegister, adminAuthLogin } from './auth';
+import { adminQuizNameUpdate, adminQuizCreate, adminQuizInfo, adminQuizList, adminQuizRemove } from './quiz';
+import { adminAuthRegister } from './auth';
 import { clear } from './other';
-import { ErrorObject } from './interfaces';
+import { ErrorObject
+
+ } from './interfaces';
 // Set up web app
 const app = express();
 
@@ -39,34 +41,15 @@ const HOST: string = process.env.IP || '127.0.0.1';
 // ====================================================================
 //  ================= WORK IS DONE BELOW THIS LINE ===================
 // ====================================================================
-
-// Example get request
-app.get('/echo', (req: Request, res: Response) => {
-  const result = echo(req.query.echo as string);
-
-  if ('error' in result && result.error === 'INVALID_ECHO') {
-    return res.status(400).json(result);
-  }
-
-  return res.json(result);
+/** 
+ * route: DELETE /v1/clear
+ * description: Deletes all give information in the system
+*/
+app.delete('/v1/clear', (req: Request, res: Response) => {
+  const result = clear(); // call your logic function
+ 
+  return res.status(200).json(result);
 });
-
-// Takes in information about a admin user and allows login if details are correct
-app.post('/v1/admin/auth/login', (req: Request, res: Response) => {
-  // get email field and password from the request body
-  const { email, password } = req.body;
-
-  const result = adminAuthLogin(email, password);
-
-  // error case (400 error)
-  if ('error' in result) {
-    res.status(400).json(result);
-  } else {
-    // success case (200 status code)
-    res.status(200).json(result);
-  }
-});
-
 
 app.get('/v1/admin/quiz/list', (req: Request, res: Response) => {
   const session = req.header('session');
@@ -85,20 +68,10 @@ app.get('/v1/admin/quiz/list', (req: Request, res: Response) => {
     })
   };
 
-  // call adminQuizList
+  // call adminQuizRemove
   const result = adminQuizList(userId);
 
   // return success status
-  return res.status(200).json(result);
-});
-
-/** 
- * route: DELETE /v1/clear
- * description: Deletes all give information in the system
-*/
-app.delete('/v1/clear', (req: Request, res: Response) => {
-  const result = clear(); // call your logic function
- 
   return res.status(200).json(result);
 });
 
@@ -173,6 +146,39 @@ app.post('/v1/admin/quiz', (req: Request, res: Response) => {
   return res.status(200).json(quizCreate);
 });
 
+
+// Retrieves detailed info for a quiz by ID, requiring a valid admin session.
+app.get('/v1/admin/quiz/:quizid', (req: Request, res: Response) => {
+  const session = req.header('session');
+  const quizId = Number(req.params.quizid);
+
+  // Check for missing or invalid session
+  if (!session || !getUserIdFromSession(session)) {
+    return res.status(401).json({
+      error: 'UNAUTHORISED',
+      message: 'Session is empty or invalid'
+    });
+  }
+
+  const userId = getUserIdFromSession(session)!;
+
+  // Call adminQuizInfo from quiz.ts
+  const quizInfo = adminQuizInfo(userId, quizId);
+
+  if ('error' in quizInfo) {
+    // 403 if invalid quiz or belongs to another user
+    if (quizInfo.error === 'INVALID_QUIZ_ID') {
+      return res.status(403).json(quizInfo);
+    }
+    return res.status(400).json(quizInfo);
+  }
+
+  // Success
+  return res.status(200).json(quizInfo);
+});
+
+
+
 app.post('/v1/admin/auth/register', (req: Request, res: Response) => {
   const { email, password, nameFirst, nameLast } = req.body;
   const result = adminAuthRegister(email, password, nameFirst, nameLast);
@@ -184,6 +190,54 @@ app.post('/v1/admin/auth/register', (req: Request, res: Response) => {
   return res.status(200).json({ session: result.session });
 });
 
+// the route for adminQuizNameUpdate
+app.put('/v1/admin/quiz/:quizid/name', (req: Request, res: Response) => {
+  const session = req.header('session');
+  if (!session) {
+    return;
+  }  
+
+  // obtain the userId from the session
+  const userId = getUserIdFromSession(session);
+
+  
+  if (userId === null) {
+    // an invalid session is a 401 error
+    return res.status(401).json({
+      error: 'UNAUTHORISED',
+      message: 'Invalid session'
+    })
+  };
+
+  // call adminQuizNameUpdate
+  const { name } = req.body;
+  const quizId = parseInt(req.params.quizid);
+  const result = adminQuizNameUpdate(userId, quizId, name);
+  
+  // if it results in an error
+  if ('error' in result) {
+    if (result.error === 'INVALID_QUIZ_ID') {
+      return res.status(403).json(result);
+    } else if (result.error === 'DUPLICATE_QUIZ_NAME') {
+      return res.status(403).json(result);
+    }
+    return res.status(400).json(result);
+  }
+
+  // return success status
+  return res.status(200).json(result);
+});
+
+// Example get request
+app.get('/echo', (req: Request, res: Response) => {
+  const result = echo(req.query.echo as string);
+
+  if ('error' in result && result.error === 'INVALID_ECHO') {
+    return res.status(400).json(result);
+  }
+
+  return res.json(result);
+});
 
 // ====================================================================
 //  ================= WORK IS DONE ABOVE THIS LINE ===================
