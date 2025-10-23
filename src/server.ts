@@ -41,39 +41,6 @@ const HOST: string = process.env.IP || '127.0.0.1';
 //  ================= WORK IS DONE BELOW THIS LINE ===================
 // ====================================================================
 
-/** 
- * route: DELETE /v1/clear
- * description: Deletes all give information in the system
-*/
-app.delete('/v1/clear', (req: Request, res: Response) => {
-  const result = clear(); // call your logic function
- 
-  return res.status(200).json(result);
-});
-
-app.get('/v1/admin/quiz/list', (req: Request, res: Response) => {
-  const session = req.header('session');
-  if (!session) {
-    return;
-  }  
-  // obtain the userId from the session
-  const userId = getUserIdFromSession(session);
-
-  
-  if (userId === null) {
-    // an invalid session is a 401 error
-    return res.status(401).json({
-      error: 'UNAUTHORISED',
-      message: 'Invalid session'
-    })
-  };
-
-  // call adminQuizRemove
-  const result = adminQuizList(userId);
-
-  // return success status
-  return res.status(200).json(result);
-});
 
 /**
  * Route: DELETE /v1/admin/quiz/:quizid
@@ -112,61 +79,6 @@ app.delete('/v1/admin/quiz/:quizId', (req: Request, res: Response) => {
 
   // return success status
   return res.status(200).json(result);
-});
-
-app.post('/v1/admin/quiz', (req: Request, res: Response) => {
-  // Set variables based on given request
-  const session = req.header('session');
-  const { name, description } = req.body;
-
-  // Check for missing or invalid session
-  if (!session || !getUserIdFromSession(session)) {
-    return res.status(401).json({
-      error: 'UNAUTHORISED',
-      message: 'Session is empty or invalid'
-    });
-  }
-
-  // Get userId parameter using session
-  const userId = getUserIdFromSession(session) as number;
-
-  // Call adminQuizCreate for main functionality
-  const quizCreate = adminQuizCreate(userId, name, description);
-
-  // Error handling if updatePassword fails
-  if ('error' in quizCreate) {
-    // 401 for UNAUTHORISED error
-    if (quizCreate.error === 'UNAUTHORISED') {
-      return res.status(401).json(quizCreate);
-    }
-    return res.status(400).json(quizCreate);
-  }
-
-  // Success case
-  return res.status(200).json(quizCreate);
-});
-
-app.post('/v1/admin/auth/register', (req: Request, res: Response) => {
-  const { email, password, nameFirst, nameLast } = req.body;
-  const result = adminAuthRegister(email, password, nameFirst, nameLast);
-
-  if ('error' in result) {
-    return res.status(400).json(result as ErrorObject);
-  }
-
-  return res.status(200).json({ session: result.session });
-});
-
-
-// Example get request
-app.get('/echo', (req: Request, res: Response) => {
-  const result = echo(req.query.echo as string);
-
-  if ('error' in result && result.error === 'INVALID_ECHO') {
-    return res.status(400).json(result);
-  }
-
-  return res.json(result);
 });
 
 
