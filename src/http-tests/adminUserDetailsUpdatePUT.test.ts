@@ -1,7 +1,7 @@
 import { reqAuthRegister, reqUserDetails, reqUserDetailsUpdate, reqClear } from './wrappers';
 import { AuthSuccess, UserDetails } from '../interfaces';
 
-//Test Variables
+// Test Variables
 const VALID_EMAIL = 'test@example.com';
 const VALID_PASSWORD = 'Password123';
 const VALID_NAME_FIRST = 'John';
@@ -21,29 +21,24 @@ const INVALID_LAST_NAME = 'Br0wn';
 const VALID_NEW_FIRST_NAME = 'Michael';
 const VALID_NEW_LAST_NAME = 'Jackson';
 
-
 beforeEach(() => {
   reqClear();
 });
 
-
 describe('PUT /v1/admin/user/details', () => {
-
   describe('Success cases', () => {
-
     test('Successfully updates user details', () => {
-      
-      //add user 
+      // add user
       const res = reqAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
       expect(res.statusCode).toBe(200);
-      
-      //get user session
+
+      // get user session
       const session = (res.body as AuthSuccess).session;
 
-      //use route to update
+      // use route to update
       const updateRes = reqUserDetailsUpdate(session, VALID_EMAIL2, VALID_NAME_FIRST2, VALID_NAME_LAST2);
 
-      //Success case 200 status code and {}
+      // Success case 200 status code and {}
       expect(updateRes.statusCode).toBe(200);
       expect(updateRes.body).toStrictEqual({});
 
@@ -51,7 +46,7 @@ describe('PUT /v1/admin/user/details', () => {
       expect(detailsRes.statusCode).toBe(200);
       const details = detailsRes.body as UserDetails;
 
-      //should have chnaged details to what was passed in
+      // should have chnaged details to what was passed in
       expect(details.user).toStrictEqual({
         userId: expect.any(Number),
         email: VALID_EMAIL2,
@@ -62,12 +57,11 @@ describe('PUT /v1/admin/user/details', () => {
     });
 
     test('Successfully updates only first name', () => {
-
       const res = reqAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
       expect(res.statusCode).toBe(200);
       const session = (res.body as AuthSuccess).session;
 
-      //change first name
+      // change first name
       const updateRes = reqUserDetailsUpdate(session, VALID_EMAIL, VALID_NEW_FIRST_NAME, VALID_NAME_LAST);
       expect(updateRes.statusCode).toBe(200);
       expect(updateRes.body).toStrictEqual({});
@@ -76,7 +70,7 @@ describe('PUT /v1/admin/user/details', () => {
       expect(detailsRes.statusCode).toBe(200);
       const details = detailsRes.body as UserDetails;
 
-      //expect only the new name to chnage
+      // expect only the new name to chnage
       expect(details.user).toStrictEqual({
         userId: expect.any(Number),
         email: VALID_EMAIL,
@@ -91,7 +85,7 @@ describe('PUT /v1/admin/user/details', () => {
       expect(res.statusCode).toBe(200);
       const session = (res.body as AuthSuccess).session;
 
-      //change last name
+      // change last name
       const updateRes = reqUserDetailsUpdate(session, VALID_EMAIL, VALID_NAME_FIRST, VALID_NEW_LAST_NAME);
       expect(updateRes.statusCode).toBe(200);
       expect(updateRes.body).toStrictEqual({});
@@ -100,7 +94,7 @@ describe('PUT /v1/admin/user/details', () => {
       expect(detailsRes.statusCode).toBe(200);
       const details = detailsRes.body as UserDetails;
 
-      //expect only the new name to chnage
+      // expect only the new name to chnage
       expect(details.user).toStrictEqual({
         userId: expect.any(Number),
         email: VALID_EMAIL,
@@ -112,9 +106,7 @@ describe('PUT /v1/admin/user/details', () => {
   });
 
   describe('Error cases', () => {
-
     test('Fails when session is missing or invalid', () => {
-
       const updateRes = reqUserDetailsUpdate('invalidsession', VALID_EMAIL2, VALID_NAME_FIRST2, VALID_NAME_LAST2);
       expect(updateRes.statusCode).toBe(401);
 
@@ -122,11 +114,9 @@ describe('PUT /v1/admin/user/details', () => {
         error: 'UNAUTHORISED',
         message: expect.any(String),
       });
-
     });
 
     test('Fails when email format is invalid', () => {
-
       const res = reqAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
       const session = (res.body as AuthSuccess).session;
 
@@ -136,11 +126,9 @@ describe('PUT /v1/admin/user/details', () => {
         error: 'INVALID_EMAIL',
         message: expect.any(String),
       });
-
     });
 
     test('Fails when email is already used by another user', () => {
-
       reqAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
 
       const res2 = reqAuthRegister(VALID_EMAIL2, VALID_PASSWORD2, VALID_NAME_FIRST2, VALID_NAME_LAST2);
@@ -153,7 +141,6 @@ describe('PUT /v1/admin/user/details', () => {
         error: 'INVALID_EMAIL',
         message: expect.any(String),
       });
-
     });
 
     test('Fails when first name is too short', () => {
@@ -169,11 +156,9 @@ describe('PUT /v1/admin/user/details', () => {
         error: 'INVALID_FIRST_NAME',
         message: expect.any(String),
       });
-
     });
 
     test('Fails when first name is too long', () => {
-
       const res = reqAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
       const session = (res.body as AuthSuccess).session;
 
@@ -184,7 +169,6 @@ describe('PUT /v1/admin/user/details', () => {
         error: 'INVALID_FIRST_NAME',
         message: expect.any(String),
       });
-
     });
 
     test('Fails when first name has invalid characters', () => {
@@ -198,7 +182,6 @@ describe('PUT /v1/admin/user/details', () => {
         error: 'INVALID_FIRST_NAME',
         message: expect.any(String),
       });
-
     });
 
     test('Fails when last name is too short', () => {
@@ -212,7 +195,6 @@ describe('PUT /v1/admin/user/details', () => {
         error: 'INVALID_LAST_NAME',
         message: expect.any(String),
       });
-
     });
 
     test('Fails when last name is too long', () => {
@@ -226,7 +208,6 @@ describe('PUT /v1/admin/user/details', () => {
         error: 'INVALID_LAST_NAME',
         message: expect.any(String),
       });
-
     });
 
     test('Fails when last name has invalid characters', () => {
@@ -235,12 +216,11 @@ describe('PUT /v1/admin/user/details', () => {
 
       const updateRes = reqUserDetailsUpdate(session, VALID_EMAIL, VALID_NAME_FIRST, INVALID_LAST_NAME);
       expect(updateRes.statusCode).toBe(400);
-      
+
       expect(updateRes.body).toStrictEqual({
         error: 'INVALID_LAST_NAME',
         message: expect.any(String),
       });
-
     });
   });
 });
