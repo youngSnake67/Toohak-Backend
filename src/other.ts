@@ -15,8 +15,10 @@ function clear(): EmptyObject {
   // Reset to original empty data structure
   data.users = [];
   data.quizzes = [];
-  data.quizIdCounter = 0;
   data.sessions = [];
+  data.quizIdCounter = 0;
+  data.questionIdCounter = 0;
+  data.answerIdCounter = 0;
 
   return {};
 }

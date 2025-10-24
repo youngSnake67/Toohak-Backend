@@ -185,14 +185,15 @@ function adminQuizCreate(userId: number, name: string, description: string): Qui
   // Get the current Unix timestamp in seconds
   const createdTimestamp = Math.floor(Date.now() / 1000);
 
-  // Create new quiz object
-  const newQuiz = {
+  // Create new quiz object with new fields for Iteration 2
+  const newQuiz: StoredQuiz = {
     quizId: quizIndex,
     ownerId: userId,
     name: name,
     description: description,
     timeCreated: createdTimestamp,
     timeLastEdited: createdTimestamp,
+    questions: [],
   };
 
   // Update dataStore quizzes and quizIdTracker
@@ -245,12 +246,7 @@ function adminQuizList(userId: number): QuizListReturn | ErrorObject {
  * @param {number} userId - The ID of the authenticated user.
  * @param {number} quizId - The unique ID of the quiz.
  *
- * @returns {object} - Object containing quiz details:
- * @returns {number} - quizId - The ID of the quiz.
- * @returns {string} - name - The name of the quiz.
- * @returns {number} - timeCreated - The timestamp when the quiz was created.
- * @returns {number} - timeLastEdited - The timestamp when the quiz was last edited.
- * @returns {string} - description - The description of the quiz.
+ * @returns {QuizInfo | ErrorObject} - A detailed object about the quiz or an error object.
  */
 function adminQuizInfo(
   userId: number,
@@ -285,13 +281,32 @@ function adminQuizInfo(
     };
   }
 
-  // Success case
+  // Calculate total quiz duration by summing up the duration of each question
+  const totalDuration = quiz.questions.reduce((sum, question) => sum + question.duration, 0);
+
+  // Success case: return the detailed quiz info object
   return {
     quizId: quiz.quizId,
     name: quiz.name,
     timeCreated: quiz.timeCreated,
     timeLastEdited: quiz.timeLastEdited,
-    description: quiz.description
+    description: quiz.description,
+    numQuestions: quiz.questions.length,
+    questions: quiz.questions.map(q => ({
+      questionId: q.questionId,
+      question: q.question,
+      duration: q.duration,
+      thumbnailUrl: q.thumbnailUrl,
+      points: q.points,
+      answers: q.answers.map(a => ({
+        answerId: a.answerId,
+        answer: a.answer,
+        colour: a.colour,
+        correct: a.correct
+      }))
+    })),
+    duration: totalDuration,
+    thumbnailUrl: quiz.thumbnailUrl
   };
 }
 

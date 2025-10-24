@@ -60,13 +60,17 @@ describe('adminQuizInfo', () => {
 
     const result = adminQuizInfo(userId, quiz.quizId) as QuizInfo;
 
-    // Verify that all returned details match the created quiz
+    // Verify that all returned details match the QuizInfo interface
     expect(result).toStrictEqual({
       quizId: quiz.quizId,
       name: QUIZ_NAME,
       timeCreated: expect.any(Number),
       timeLastEdited: expect.any(Number),
-      description: QUIZ_DESCRIPTION
+      description: QUIZ_DESCRIPTION,
+      numQuestions: 0,
+      questions: [],
+      duration: 0,
+      thumbnailUrl: undefined,
     });
   });
 
@@ -88,13 +92,17 @@ describe('adminQuizInfo', () => {
 
     const result = adminQuizInfo(userId, quiz.quizId) as QuizInfo;
 
-    // Check that the empty description is handled correctly
+    // Check that the empty description is handled correctly within the new structure
     expect(result).toStrictEqual({
       quizId: quiz.quizId,
       name: QUIZ_NAME,
       timeCreated: expect.any(Number),
       timeLastEdited: expect.any(Number),
-      description: QUIZ_DESCRIPTION_EMPTY
+      description: QUIZ_DESCRIPTION_EMPTY,
+      numQuestions: 0,
+      questions: [],
+      duration: 0,
+      thumbnailUrl: undefined,
     });
   });
 
@@ -130,7 +138,11 @@ describe('adminQuizInfo', () => {
       name: QUIZ_NAME1,
       timeCreated: expect.any(Number),
       timeLastEdited: expect.any(Number),
-      description: QUIZ_DESCRIPTION1
+      description: QUIZ_DESCRIPTION1,
+      numQuestions: 0,
+      questions: [],
+      duration: 0,
+      thumbnailUrl: undefined,
     });
 
     // Verify the second quiz's data
@@ -139,7 +151,11 @@ describe('adminQuizInfo', () => {
       name: QUIZ_NAME2,
       timeCreated: expect.any(Number),
       timeLastEdited: expect.any(Number),
-      description: QUIZ_DESCRIPTION2
+      description: QUIZ_DESCRIPTION2,
+      numQuestions: 0,
+      questions: [],
+      duration: 0,
+      thumbnailUrl: undefined,
     });
   });
 
