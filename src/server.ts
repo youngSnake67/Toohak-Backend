@@ -70,7 +70,7 @@ app.put('/v1/admin/quiz/:quizid/name', (req: Request, res: Response) => {
   if ('error' in result) {
     if (result.error === 'INVALID_QUIZ_ID') {
       return res.status(403).json(result);
-    } 
+    }
     return res.status(400).json(result);
   }
 
