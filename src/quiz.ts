@@ -179,6 +179,9 @@ function adminQuizCreate(userId: number, name: string, description: string): Qui
     };
   }
 
+  // Update dataStore quizIdCounter BEFORE assigning it
+  data.quizIdCounter += 1;
+
   // Calculate the quizIndex for the new unique quizId
   const quizIndex = data.quizIdCounter;
 
@@ -196,9 +199,8 @@ function adminQuizCreate(userId: number, name: string, description: string): Qui
     questions: [],
   };
 
-  // Update dataStore quizzes and quizIdTracker
+  // Update dataStore with the newQuiz
   quizData.push(newQuiz);
-  data.quizIdCounter += 1;
 
   // Return the new quizId
   return {
