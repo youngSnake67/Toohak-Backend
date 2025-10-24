@@ -38,7 +38,7 @@ const VALID_LONG_DESCRIPTION = 'a'.repeat(100); // Boundary case: valid length
 const INVALID_LONG_DESCRIPTION = 'a'.repeat(101); // Boundary case: invalid length
 
 // Test cases for PUT /v1/admin/quiz/:quizid/description
-describe.skip('PUT /v1/admin/quiz/:quizid/description', () => {
+describe('PUT /v1/admin/quiz/:quizid/description', () => {
   // State variables to hold the user session and quiz ID created in beforeEach
   let session: string;
   let quizId: number;
