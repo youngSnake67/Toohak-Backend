@@ -55,7 +55,10 @@ describe('GET /v1/admin/quiz/:quizid', () => {
       name: QUIZ_NAME,
       description: QUIZ_DESCRIPTION,
       timeCreated: expect.any(Number),
-      timeLastEdited: expect.any(Number)
+      timeLastEdited: expect.any(Number),
+      numQuestions: 0,
+      questions: [],
+      duration: 0,
     });
   });
 
@@ -75,7 +78,10 @@ describe('GET /v1/admin/quiz/:quizid', () => {
       name: QUIZ_NAME,
       description: QUIZ_DESCRIPTION_EMPTY,
       timeCreated: expect.any(Number),
-      timeLastEdited: expect.any(Number)
+      timeLastEdited: expect.any(Number),
+      numQuestions: 0,
+      questions: [],
+      duration: 0,
     });
   });
 
@@ -101,7 +107,10 @@ describe('GET /v1/admin/quiz/:quizid', () => {
       name: QUIZ_NAME1,
       description: QUIZ_DESCRIPTION1,
       timeCreated: expect.any(Number),
-      timeLastEdited: expect.any(Number)
+      timeLastEdited: expect.any(Number),
+      numQuestions: 0,
+      questions: [],
+      duration: 0,
     });
 
     expect(result2).toMatchObject({
@@ -109,7 +118,10 @@ describe('GET /v1/admin/quiz/:quizid', () => {
       name: QUIZ_NAME2,
       description: QUIZ_DESCRIPTION2,
       timeCreated: expect.any(Number),
-      timeLastEdited: expect.any(Number)
+      timeLastEdited: expect.any(Number),
+      numQuestions: 0,
+      questions: [],
+      duration: 0,
     });
   });
 

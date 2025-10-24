@@ -1,8 +1,8 @@
 import { adminAuthRegister } from '../auth';
-import { adminQuizCreate } from '../quiz';
+import { adminQuizCreate, adminQuizInfo } from '../quiz';
 import { clear } from '../other';
 import { getUserIdFromSession } from '../sessions';
-import { AuthSuccess, ErrorObject, QuizIdReturn } from '../interfaces';
+import { AuthSuccess, ErrorObject, QuizIdReturn, QuizInfo } from '../interfaces';
 
 // Main user variables
 const USER_EMAIL = 'z5476687@unsw.edu.au';
@@ -40,13 +40,30 @@ describe('Success test cases', () => {
     userId = getUserIdFromSession(user.session) as number;
   });
 
-  // A valid user can create a quiz with a valid name and description
-  // Function is expected to return a unique quizId
-  test('Valid user successfully creates a quiz with valid inputs', () => {
+  // A valid user can create a quiz with a valid name and description.
+  // This test now also verifies the initial state of the created quiz.
+  test('Valid user successfully creates a quiz with the correct initial state', () => {
+    // Action: Create the quiz
     const quiz = adminQuizCreate(userId, VALID_NAME, VALID_DESC) as QuizIdReturn;
 
+    // Check the direct return value
     expect(quiz).toStrictEqual({
       quizId: expect.any(Number),
+    });
+
+    // Check the side effect by fetching the quiz's data
+    const newQuizId = quiz.quizId;
+    const quizInfo = adminQuizInfo(userId, newQuizId) as QuizInfo;
+
+    // Check that the created quiz has the correct default properties
+    expect(quizInfo).toMatchObject({
+      quizId: newQuizId,
+      name: VALID_NAME,
+      description: VALID_DESC,
+      numQuestions: 0,
+      questions: [],
+      duration: 0,
+      thumbnailUrl: undefined // (Unitialised state)
     });
   });
 
@@ -80,7 +97,7 @@ describe('Success test cases', () => {
     });
   });
 
-  // A valid user can create a quiz with a desciption that is exactly 100 characters long
+  // A valid user can create a quiz with a description that is exactly 100 characters long
   // Function is expected to return a unique quizId
   test('Valid user successfully creates a quiz with a 100 character long description', () => {
     const quiz = adminQuizCreate(userId, VALID_NAME, HUNDRED_CHAR) as QuizIdReturn;
@@ -90,7 +107,7 @@ describe('Success test cases', () => {
     });
   });
 
-  // A valid user can create a multiple unique quizzes
+  // A valid user can create multiple unique quizzes
   // Functions are expected to return unique quizIds
   test('Valid user successfully creates more than one quiz that each have unique quizIds', () => {
     const quiz1 = adminQuizCreate(userId, VALID_NAME, VALID_DESC) as QuizIdReturn;

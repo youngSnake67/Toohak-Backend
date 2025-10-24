@@ -34,6 +34,28 @@ export interface StoredUser {
 }
 
 /**
+ * Represents a single answer to a quiz question, as stored internally.
+ */
+export interface StoredAnswer {
+  answerId: number;
+  answer: string;
+  correct: boolean;
+  colour: string;
+}
+
+/**
+ * Represents a single question within a quiz, as stored internally.
+ */
+export interface StoredQuestion {
+  questionId: number;
+  question: string;
+  duration: number; // Duration in seconds
+  points: number;
+  thumbnailUrl: string;
+  answers: StoredAnswer[];
+}
+
+/**
  * Represents the structure of a Quiz object as it is stored internally
  * in the dataStore. It includes all quiz details and a link to its owner.
  */
@@ -44,6 +66,8 @@ export interface StoredQuiz {
   description: string;
   timeCreated: number;
   timeLastEdited: number;
+  thumbnailUrl?: string; // Optional because it's added in Iteration 2
+  questions: StoredQuestion[]; // Added for Iteration 2
 }
 
 /**
@@ -114,7 +138,39 @@ export interface QuizIdReturn {
 }
 
 /**
- * Return object for the adminQuizInfo route, containing detailed quiz info.
+ * Return object for the adminQuizQuestionCreate route.
+ */
+export interface QuestionIdReturn {
+  questionId: number;
+}
+
+/**
+ * Represents a single answer as returned by the API.
+ * This matches the swagger spec for an answer within a quiz's question list.
+ */
+export interface AnswerReturn {
+  answerId: number;
+  answer: string;
+  colour: string;
+  correct: boolean;
+}
+
+/**
+ * Represents a single question as returned by the API.
+ * This matches the swagger spec for a question within a quiz's details.
+ */
+export interface QuestionReturn {
+  questionId: number;
+  question: string;
+  duration: number;
+  thumbnailUrl: string;
+  points: number;
+  answers: AnswerReturn[];
+}
+
+/**
+ * UPDATED: Return object for the adminQuizInfo route, containing detailed quiz info
+ * as required by the Iteration 2 swagger specification.
  */
 export interface QuizInfo {
   quizId: number;
@@ -122,4 +178,8 @@ export interface QuizInfo {
   timeCreated: number;
   timeLastEdited: number;
   description: string;
+  numQuestions: number;
+  questions: QuestionReturn[];
+  duration: number; // Sum of the duration of all questions in the quiz.
+  thumbnailUrl?: string;
 }
