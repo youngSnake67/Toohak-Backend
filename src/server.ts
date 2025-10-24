@@ -1,4 +1,5 @@
 import express, { json, Request, Response } from 'express';
+import { echo } from './newecho';
 import morgan from 'morgan';
 import config from './config.json';
 import cors from 'cors';
@@ -39,6 +40,17 @@ const HOST: string = process.env.IP || '127.0.0.1';
 // ====================================================================
 //  ================= WORK IS DONE BELOW THIS LINE ===================
 // ====================================================================
+
+// Example get request
+app.get('/echo', (req: Request, res: Response) => {
+  const result = echo(req.query.echo as string);
+
+  if ('error' in result && result.error === 'INVALID_ECHO') {
+    return res.status(400).json(result);
+  }
+
+  return res.json(result);
+});
 
 /*
  * route: GET /v1/admin/quiz/list
