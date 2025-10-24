@@ -37,7 +37,7 @@ const OVER_HUNDRED_CHAR = 'a'.repeat(101);
 const INVALID_CHAR_NAME = 'Invalid@#@!';
 const INVALID_SESSION = 'invalid';
 
-describe.skip('Success test cases', () => {
+describe('Success test cases', () => {
   let session: string;
 
   // Reset the state of the application before running tests according to spec
@@ -131,7 +131,7 @@ describe.skip('Success test cases', () => {
   });
 });
 
-describe.skip('Error test cases', () => {
+describe('Error test cases', () => {
   let session: string;
 
   // Reset the state of the application before running tests according to spec

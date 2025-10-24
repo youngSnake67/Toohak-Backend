@@ -76,7 +76,7 @@ describe('POST /v1/admin/auth/login: reqAuthLogin', () => {
       expect(body.session).not.toBe(body2.session);
     });
 
-    test.skip('Multiple logins increment successful login count', () => {
+    test('Multiple logins increment successful login count', () => {
       // First login
       reqAuthLogin(VALID_EMAIL, VALID_PASSWORD);
 
@@ -131,7 +131,7 @@ describe('POST /v1/admin/auth/login: reqAuthLogin', () => {
       });
     });
 
-    test.skip('Login fails for a user after clear', () => {
+    test('Login fails for a user after clear', () => {
       // log in user
       reqAuthLogin(VALID_EMAIL, VALID_PASSWORD);
 

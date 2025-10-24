@@ -15,7 +15,7 @@ const QUIZ_NAME2 = 'Yuva quiz2';
 const VALID_DESCRIPTION = 'a very nice description';
 const NON_EXISTENT_QUIZ_ID = 1234431342;
 
-describe.skip('Tests for reqQuizRemove', () => {
+describe('Tests for reqQuizRemove', () => {
   let firstUserSession: string, firstQuiz1: number, firstQuiz2: number, secondQuiz1: number, secondUserSession: string;
 
   // Define the data that the tests will use
