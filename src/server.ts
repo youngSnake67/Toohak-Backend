@@ -8,7 +8,7 @@ import fs from 'fs';
 import path from 'path';
 import process from 'process';
 import { ErrorObject } from './interfaces';
-import { adminAuthLogin, adminAuthRegister, adminUserDetails, adminUserPasswordUpdate } from './auth';
+import { adminAuthLogin, adminAuthRegister, adminUserDetails, adminUserDetailsUpdate, adminUserPasswordUpdate } from './auth';
 import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizNameUpdate } from './quiz';
 import { getUserIdFromSession } from './sessions';
 
@@ -109,6 +109,40 @@ app.put('/v1/admin/quiz/:quizid/name', (req: Request, res: Response) => {
 
   // return success status
   return res.status(200).json(result);
+});
+
+/*
+ * Route: PUT /v1/admin/user/details
+ * Description: Updates the users details given a change in either or all of new, email, FirstName, LastName,
+ * Given their session
+ */
+app.put('/v1/admin/user/details', (req: Request, res: Response) => {
+  // get session from the header
+  const session = req.header('session');
+
+  // Handle when session is empty or invalid in header
+  if (!session || !getUserIdFromSession(session)) {
+    return res.status(401).json({
+      error: 'UNAUTHORISED',
+      message: 'Session in header is empty or missing.'
+    });
+  }
+
+  // get the userId connected to the the session
+  const userId = getUserIdFromSession(session)!;
+
+  // get details from body being passed in
+  const { email, nameFirst, nameLast } = req.body;
+
+  // change the user details by using the adminUserDetailsUpdate
+
+  const result = adminUserDetailsUpdate(userId, email, nameFirst, nameLast);
+
+  if ('error' in result) {
+    return res.status(400).json(result);
+  } else {
+    return res.status(200).json(result);
+  }
 });
 
 /*
