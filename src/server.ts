@@ -9,7 +9,7 @@ import path from 'path';
 import process from 'process';
 import { ErrorObject } from './interfaces';
 import { adminAuthLogin, adminAuthRegister, adminUserDetails, adminUserPasswordUpdate } from './auth';
-import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate, adminQuizRemove, adminQuizList } from './quiz';
+import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizNameUpdate } from './quiz';
 import { getUserIdFromSession } from './sessions';
 
 // Set up web app
@@ -39,7 +39,7 @@ const HOST: string = process.env.IP || '127.0.0.1';
 //  ================= WORK IS DONE BELOW THIS LINE ===================
 // ====================================================================
 
-/**
+/*
  * route: GET /v1/admin/quiz/list
  * description: obtains a list of quizzes which the given user owns
 */
@@ -48,7 +48,7 @@ app.get('/v1/admin/quiz/list', (req: Request, res: Response) => {
   if (!session) {
     return res.status(401).json({
       error: 'UNAUTHORISED',
-      message: 'session does not exist'
+      message: 'Session header is missing'
     });
   }
 
@@ -65,6 +65,47 @@ app.get('/v1/admin/quiz/list', (req: Request, res: Response) => {
 
   // call adminQuizList
   const result = adminQuizList(userId);
+
+  // return success status
+  return res.status(200).json(result);
+});
+
+/**
+ * route: PUT '/v1/admin/quiz/:quizid/name'
+ * description: Updates the name of a given quiz
+*/
+app.put('/v1/admin/quiz/:quizid/name', (req: Request, res: Response) => {
+  const session = req.header('session');
+  if (!session) {
+    return res.status(401).json({
+      error: 'UNAUTHORISED',
+      message: 'Session header is missing'
+    });
+  }
+
+  // obtain the userId from the session
+  const userId = getUserIdFromSession(session);
+
+  if (userId === null) {
+    // an invalid session is a 401 error
+    return res.status(401).json({
+      error: 'UNAUTHORISED',
+      message: 'Invalid session'
+    });
+  };
+
+  // call adminQuizNameUpdate
+  const { name } = req.body;
+  const quizId = parseInt(req.params.quizid);
+  const result = adminQuizNameUpdate(userId, quizId, name);
+
+  // if it results in an error return the appropriate error code
+  if ('error' in result) {
+    if (result.error === 'INVALID_QUIZ_ID') {
+      return res.status(403).json(result);
+    }
+    return res.status(400).json(result);
+  }
 
   // return success status
   return res.status(200).json(result);
