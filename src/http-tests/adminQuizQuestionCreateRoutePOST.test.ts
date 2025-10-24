@@ -122,4 +122,168 @@ describe('POST /v1/admin/quiz/{quizid}/question: reqQuizQuestionCreate', () => {
       );
     });
   });
+
+  // Error Case Tests
+  describe('Error Case Tests', () => {
+    // Authentication Errors (401 UNAUTHORISED)
+    test('Returns 401 UNAUTHORISED error for an invalid session', () => {
+      const invalidSession = 'this-is-not-a-real-session';
+      const res = reqQuizQuestionCreate(invalidSession, quizId, VALID_QUESTION_BODY);
+
+      expect(res.statusCode).toBe(401);
+      expect(res.body).toStrictEqual({ error: 'UNAUTHORISED', message: expect.any(String) });
+    });
+
+    // Authorisation Errors (403 INVALID_QUIZ_ID)
+    describe('Authorisation Errors (403)', () => {
+      test('Returns 403 INVALID_QUIZ_ID error for a non-existent quizId', () => {
+        const invalidQuizId = -999;
+        const res = reqQuizQuestionCreate(session, invalidQuizId, VALID_QUESTION_BODY);
+
+        expect(res.statusCode).toBe(403);
+        expect(res.body).toStrictEqual({ error: 'INVALID_QUIZ_ID', message: expect.any(String) });
+      });
+
+      test('Returns 403 INVALID_QUIZ_ID error when quiz is not owned by the user', () => {
+        const res = reqQuizQuestionCreate(session, otherQuizId, VALID_QUESTION_BODY);
+
+        expect(res.statusCode).toBe(403);
+        expect(res.body).toStrictEqual({ error: 'INVALID_QUIZ_ID', message: expect.any(String) });
+      });
+    });
+
+    // Input Validation Errors (400)
+    describe('Input Validation Errors (400)', () => {
+      // Test cases for invalid question string or points
+      test('Returns 400 INVALID_QUESTION when question string is less than 5 characters', () => {
+        const body = { ...VALID_QUESTION_BODY, question: 'abcd' };
+        const res = reqQuizQuestionCreate(session, quizId, body);
+        expect(res.statusCode).toBe(400);
+        expect(res.body).toStrictEqual({ error: 'INVALID_QUESTION', message: expect.any(String) });
+      });
+
+      test('Returns 400 INVALID_QUESTION when question string is more than 50 characters', () => {
+        const body = { ...VALID_QUESTION_BODY, question: 'a'.repeat(51) };
+        const res = reqQuizQuestionCreate(session, quizId, body);
+        expect(res.statusCode).toBe(400);
+        expect(res.body).toStrictEqual({ error: 'INVALID_QUESTION', message: expect.any(String) });
+      });
+
+      test('Returns 400 INVALID_QUESTION when points are less than 1', () => {
+        const body = { ...VALID_QUESTION_BODY, points: 0 };
+        const res = reqQuizQuestionCreate(session, quizId, body);
+        expect(res.statusCode).toBe(400);
+        expect(res.body).toStrictEqual({ error: 'INVALID_QUESTION', message: expect.any(String) });
+      });
+
+      test('Returns 400 INVALID_QUESTION when points are greater than 10', () => {
+        const body = { ...VALID_QUESTION_BODY, points: 11 };
+        const res = reqQuizQuestionCreate(session, quizId, body);
+        expect(res.statusCode).toBe(400);
+        expect(res.body).toStrictEqual({ error: 'INVALID_QUESTION', message: expect.any(String) });
+      });
+
+      // Test cases for invalid answers
+      test('Returns 400 INVALID_ANSWERS when less than 2 answers are provided', () => {
+        const body = {
+          ...VALID_QUESTION_BODY,
+          answers: [{ answer: 'A', correct: true }]
+        };
+        const res = reqQuizQuestionCreate(session, quizId, body);
+        expect(res.statusCode).toBe(400);
+        expect(res.body).toStrictEqual({ error: 'INVALID_ANSWERS', message: expect.any(String) });
+      });
+
+      test('Returns 400 INVALID_ANSWERS when more than 6 answers are provided', () => {
+        const body = {
+          ...VALID_QUESTION_BODY,
+          answers: [
+            { answer: 'A', correct: true }, { answer: 'B', correct: false }, { answer: 'C', correct: false },
+            { answer: 'D', correct: false }, { answer: 'E', correct: false }, { answer: 'F', correct: false },
+            { answer: 'G', correct: false }
+          ]
+        };
+        const res = reqQuizQuestionCreate(session, quizId, body);
+        expect(res.statusCode).toBe(400);
+        expect(res.body).toStrictEqual({ error: 'INVALID_ANSWERS', message: expect.any(String) });
+      });
+
+      test('Returns 400 INVALID_ANSWERS when no correct answer is provided', () => {
+        const body = {
+          ...VALID_QUESTION_BODY,
+          answers: VALID_QUESTION_BODY.answers.map(a => ({ ...a, correct: false }))
+        };
+        const res = reqQuizQuestionCreate(session, quizId, body);
+        expect(res.statusCode).toBe(400);
+        expect(res.body).toStrictEqual({ error: 'INVALID_ANSWERS', message: expect.any(String) });
+      });
+
+      test('Returns 400 INVALID_ANSWERS when answer strings are duplicates', () => {
+        const body = {
+          ...VALID_QUESTION_BODY,
+          answers: [{ answer: 'Same', correct: true }, { answer: 'Same', correct: false }]
+        };
+        const res = reqQuizQuestionCreate(session, quizId, body);
+        expect(res.statusCode).toBe(400);
+        expect(res.body).toStrictEqual({ error: 'INVALID_ANSWERS', message: expect.any(String) });
+      });
+
+      test('Returns 400 INVALID_ANSWERS when an answer string is less than 1 character', () => {
+        const body = {
+          ...VALID_QUESTION_BODY,
+          answers: [{ answer: '', correct: true }, { answer: 'B', correct: false }]
+        };
+        const res = reqQuizQuestionCreate(session, quizId, body);
+        expect(res.statusCode).toBe(400);
+        expect(res.body).toStrictEqual({ error: 'INVALID_ANSWERS', message: expect.any(String) });
+      });
+
+      test('Returns 400 INVALID_ANSWERS when an answer string is more than 30 characters', () => {
+        const body = {
+          ...VALID_QUESTION_BODY,
+          answers: [{ answer: 'a'.repeat(31), correct: true }, { answer: 'B', correct: false }]
+        };
+        const res = reqQuizQuestionCreate(session, quizId, body);
+        expect(res.statusCode).toBe(400);
+        expect(res.body).toStrictEqual({ error: 'INVALID_ANSWERS', message: expect.any(String) });
+      });
+
+      // Test cases for invalid duration
+      test('Returns 400 INVALID_TIMELIMIT when duration is not a positive number', () => {
+        const body = { ...VALID_QUESTION_BODY, duration: 0 };
+        const res = reqQuizQuestionCreate(session, quizId, body);
+        expect(res.statusCode).toBe(400);
+        expect(res.body).toStrictEqual({ error: 'INVALID_TIMELIMIT', message: expect.any(String) });
+      });
+
+      test('Returns 400 INVALID_TIMELIMIT when total quiz duration would exceed 3 minutes', () => {
+        const body = { ...VALID_QUESTION_BODY, duration: 181 };
+        const res = reqQuizQuestionCreate(session, quizId, body);
+        expect(res.statusCode).toBe(400);
+        expect(res.body).toStrictEqual({ error: 'INVALID_TIMELIMIT', message: expect.any(String) });
+      });
+
+      // Test cases for invalid thumbnail URL
+      test('Returns 400 INVALID_THUMBNAIL when thumbnailUrl is an empty string', () => {
+        const body = { ...VALID_QUESTION_BODY, thumbnailUrl: '' };
+        const res = reqQuizQuestionCreate(session, quizId, body);
+        expect(res.statusCode).toBe(400);
+        expect(res.body).toStrictEqual({ error: 'INVALID_THUMBNAIL', message: expect.any(String) });
+      });
+
+      test('Returns 400 INVALID_THUMBNAIL when thumbnailUrl does not end with a valid filetype', () => {
+        const body = { ...VALID_QUESTION_BODY, thumbnailUrl: 'http://example.com/image.gif' };
+        const res = reqQuizQuestionCreate(session, quizId, body);
+        expect(res.statusCode).toBe(400);
+        expect(res.body).toStrictEqual({ error: 'INVALID_THUMBNAIL', message: expect.any(String) });
+      });
+
+      test('Returns 400 INVALID_THUMBNAIL when thumbnailUrl does not start with a valid protocol', () => {
+        const body = { ...VALID_QUESTION_BODY, thumbnailUrl: 'ftp://example.com/image.png' };
+        const res = reqQuizQuestionCreate(session, quizId, body);
+        expect(res.statusCode).toBe(400);
+        expect(res.body).toStrictEqual({ error: 'INVALID_THUMBNAIL', message: expect.any(String) });
+      });
+    });
+  });
 });
