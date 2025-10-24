@@ -91,7 +91,7 @@ describe('PUT /v1/admin/quiz/:quizid/thumbnail', () => {
 
   // ERROR TEST CASES
 
-
+  // Error handling for invalid user or session
   test('Invalid user/session attempts to update thumbnail url', () => {
     const res = reqQuizThumbnailUpdate(INVALID_SESSION, quizId, VALID_JPG_URL);
 
@@ -102,6 +102,7 @@ describe('PUT /v1/admin/quiz/:quizid/thumbnail', () => {
     expect(res.statusCode).toStrictEqual(401);
   });
 
+  // Error handling for thumbnail updating an invalid quizId or non-existent quiz
   test('Valid user attempts to update the thumbnail url of a non existent quiz', () => {
     const res = reqQuizThumbnailUpdate(session, INVALID_QUIZ_ID, VALID_JPG_URL);
 
@@ -112,6 +113,7 @@ describe('PUT /v1/admin/quiz/:quizid/thumbnail', () => {
     expect(res.statusCode).toStrictEqual(403);
   });
 
+  // Error handling for thumbnail updating another quiz that the user did not create
   test('Valid user attempts to update the thumbnail url of a quiz belonging to another user', () => {
     const userRes = reqAuthRegister(ALT_EMAIL, ALT_PASSWORD, ALT_NAME_FIRST, ALT_NAME_LAST);
     const userBody = userRes.body as AuthSuccess;
@@ -126,6 +128,7 @@ describe('PUT /v1/admin/quiz/:quizid/thumbnail', () => {
     expect(res.statusCode).toStrictEqual(403);
   });
 
+  // Error handling for invalud URL extensions
   test('Valid user attempts to update thumbnail with invalid url extension', () => {
     const res = reqQuizThumbnailUpdate(session, quizId, INVALID_EXTENSION_URL);
 
@@ -136,6 +139,7 @@ describe('PUT /v1/admin/quiz/:quizid/thumbnail', () => {
     expect(res.statusCode).toStrictEqual(400);
   });
 
+  // Error handling for invalid protocols
   test('Valid user attempts to update thumbnailUrl that does not start with http:// or https://', () => {
     const res = reqQuizThumbnailUpdate(session, quizId, INVALID_PROTOCOL_URL);
 
