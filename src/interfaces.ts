@@ -64,6 +64,8 @@ export interface DataStore {
   quizzes: StoredQuiz[];
   sessions: Session[];
   quizIdCounter: number;
+  questionIdCounter: number;
+  answerIdCounter: number;
 }
 
 // API Return Types
