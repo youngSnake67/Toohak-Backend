@@ -7,6 +7,7 @@ import sui from 'swagger-ui-express';
 import fs from 'fs';
 import path from 'path';
 import process from 'process';
+import { clear } from './other';
 import { ErrorObject } from './interfaces';
 import { adminAuthLogin, adminAuthRegister, adminUserDetails, adminUserDetailsUpdate, adminUserPasswordUpdate } from './auth';
 import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizNameUpdate } from './quiz';
@@ -184,6 +185,17 @@ app.delete('/v1/admin/quiz/:quizId', (req: Request, res: Response) => {
   }
 
   // return success status
+  return res.status(200).json(result);
+});
+
+// Resets the application state and returns empty object
+app.delete('/v1/clear', (req: Request, res: Response) => {
+  // call clear
+  const result = clear();
+
+  // clear has no error and error code so not needed for this route
+
+  // return status code and object
   return res.status(200).json(result);
 });
 
