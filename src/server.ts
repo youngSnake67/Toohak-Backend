@@ -13,8 +13,6 @@ import { adminAuthLogin, adminAuthRegister, adminUserDetails, adminUserDetailsUp
 import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizNameUpdate } from './quiz';
 import { getUserIdFromSession } from './sessions';
 
-
-
 // Set up web app
 const app = express();
 
