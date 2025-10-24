@@ -30,7 +30,7 @@ const INVALID_QUIZ_NAME = '#21 %31w';
 const INVALID_QUIZ_NAME2 = '543@!*';
 
 // Test suite for the reqQuizNameUpdate function
-describe.skip('Tests for reqQuizNameUpdate', () => {
+describe('Tests for reqQuizNameUpdate', () => {
   // Define state variables to hold IDs created in the setup
   let newUserId: string, firstQuizId: number, secondQuizId: number, secondUserId: string;
 

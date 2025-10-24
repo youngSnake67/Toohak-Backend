@@ -36,7 +36,7 @@ describe('DELETE /v1/clear: reqClear', () => {
       expect(reqClear().statusCode).toBe(200);
     });
 
-    test.skip('Clear allows new users to register after clearing', () => {
+    test('Clear allows new users to register after clearing', () => {
       // register user 1
       reqAuthRegister(
         VALID_EMAIL,
@@ -66,7 +66,7 @@ describe('DELETE /v1/clear: reqClear', () => {
   });
 
   describe('Error Cases', () => {
-    test.skip('Sessions before clear are invalid after clear', () => {
+    test('Sessions before clear are invalid after clear', () => {
       const regRes = reqAuthRegister(
         VALID_EMAIL,
         VALID_PASSWORD,
@@ -89,7 +89,7 @@ describe('DELETE /v1/clear: reqClear', () => {
 
   describe('Side Effect Cases', () => {
     // just testing that this effects other functionality
-    test.skip('After clear, newly registered users have no quizzes', () => {
+    test('After clear, newly registered users have no quizzes', () => {
       const regRes = reqAuthRegister(
         VALID_EMAIL,
         VALID_PASSWORD,
@@ -123,7 +123,7 @@ describe('DELETE /v1/clear: reqClear', () => {
       expect(quizzes.body).toStrictEqual({ quizzes: [] });
     });
 
-    test.skip('Clear removes multiple users and quizzes', () => {
+    test('Clear removes multiple users and quizzes', () => {
       // Register user 1
       const regOne = reqAuthRegister(
         VALID_EMAIL,

@@ -25,7 +25,7 @@ beforeEach(() => {
   reqClear();
 });
 
-describe.skip('PUT /v1/admin/user/details', () => {
+describe('PUT /v1/admin/user/details', () => {
   describe('Success cases', () => {
     test('Successfully updates user details', () => {
       // add user
