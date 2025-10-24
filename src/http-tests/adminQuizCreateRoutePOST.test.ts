@@ -58,26 +58,38 @@ describe('Success test cases', () => {
     expect(quiz.statusCode).toStrictEqual(200);
   });
 
-  // Test time-based properties upon quiz creation
-  // Timestamps should be within a 1-second range
-  test('Quiz creation sets timeCreated and timeLastEdited correctly as per the spec', () => {
-    // Get present time
+  // Test the state of a newly created quiz using the QuizInfo interface
+  test('Quiz info for a newly created quiz is correct', () => {
+    // Get present time to verify timestamps
     const timeBeforeRequest = Math.floor(Date.now() / 1000);
 
     // Create quiz
-    const res = reqQuizCreate(session, VALID_NAME, VALID_DESC);
-    const body = res.body as QuizIdReturn;
+    const createRes = reqQuizCreate(session, VALID_NAME, VALID_DESC);
+    const createBody = createRes.body as QuizIdReturn;
+    const quizId = createBody.quizId;
 
-    // Get quiz info and the time created
-    const infoRes = reqQuizInfo(session, body.quizId);
+    // Get quiz info
+    const infoRes = reqQuizInfo(session, quizId);
     const infoBody = infoRes.body as QuizInfo;
+
+    expect(infoRes.statusCode).toStrictEqual(200);
 
     // Timestamps should be within 1 second inclusive
     expect(infoBody.timeCreated).toBeGreaterThanOrEqual(timeBeforeRequest);
     expect(infoBody.timeCreated).toBeLessThanOrEqual(timeBeforeRequest + 1);
-
     expect(infoBody.timeLastEdited).toStrictEqual(infoBody.timeCreated);
-    expect(infoRes.statusCode).toStrictEqual(200);
+
+    // Check other properties based on the updated QuizInfo interface
+    expect(infoBody).toStrictEqual({
+      quizId: quizId,
+      name: VALID_NAME,
+      timeCreated: expect.any(Number),
+      timeLastEdited: expect.any(Number),
+      description: VALID_DESC,
+      numQuestions: 0,
+      questions: [],
+      duration: 0,
+    });
   });
 
   // A valid user can create a quiz of name that is exactly 3 characters
@@ -144,8 +156,8 @@ describe('Error test cases', () => {
   });
 
   // Error handling UNAUTHORISED
-  // i.e. Fails to create quiz with an invalid userId
-  test('Invalid/non-existent user attempts to create a quiz', () => {
+  // i.e. Fails to create quiz with an invalid session
+  test('Invalid/non-existent session attempts to create a quiz', () => {
     const res = reqQuizCreate(INVALID_SESSION, VALID_NAME, VALID_DESC);
 
     expect(res.body as ErrorObject).toStrictEqual({

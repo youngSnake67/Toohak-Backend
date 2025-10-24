@@ -75,10 +75,6 @@ describe('Tests for adminQuizNameUpdate', () => {
       QUIZ_NAME3,
       VALID_DESCRIPTION
     );
-
-    // At this point:
-    // newUserId has one quiz: newQuizId ('Yuva quiz')
-    // secondUserId has two quizzes: secondQuizId ('Yuva quiz2') and ('Yuva quiz3')
   });
 
   // Grouping for successful update scenarios
@@ -93,13 +89,17 @@ describe('Tests for adminQuizNameUpdate', () => {
       const BEFORE_UPDATE = Math.floor(Date.now() / 1000);
       adminQuizNameUpdate(newUserId, newQuizId, NEW_NAME);
       const quizInfo = adminQuizInfo(newUserId, newQuizId) as QuizInfo;
-      // Verify the name and other details are correct
+      // Verify the name and other details are correct, matching the Iteration 2 QuizInfo interface
       expect(quizInfo).toStrictEqual({
         quizId: newQuizId,
         name: NEW_NAME,
         timeCreated: expect.any(Number),
         timeLastEdited: expect.any(Number),
-        description: VALID_DESCRIPTION
+        description: VALID_DESCRIPTION,
+        numQuestions: 0,
+        questions: [],
+        duration: 0,
+        thumbnailUrl: undefined
       });
       // Check that the timeLastEdited was updated
       expect(quizInfo.timeLastEdited).toBeGreaterThanOrEqual(BEFORE_UPDATE);

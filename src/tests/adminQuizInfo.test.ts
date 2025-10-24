@@ -70,7 +70,7 @@ describe('adminQuizInfo', () => {
       numQuestions: 0,
       questions: [],
       duration: 0,
-      thumbnailUrl: undefined,
+      thumbnailUrl: undefined
     });
   });
 
@@ -102,7 +102,7 @@ describe('adminQuizInfo', () => {
       numQuestions: 0,
       questions: [],
       duration: 0,
-      thumbnailUrl: undefined,
+      thumbnailUrl: undefined
     });
   });
 
@@ -142,7 +142,7 @@ describe('adminQuizInfo', () => {
       numQuestions: 0,
       questions: [],
       duration: 0,
-      thumbnailUrl: undefined,
+      thumbnailUrl: undefined
     });
 
     // Verify the second quiz's data
@@ -155,7 +155,7 @@ describe('adminQuizInfo', () => {
       numQuestions: 0,
       questions: [],
       duration: 0,
-      thumbnailUrl: undefined,
+      thumbnailUrl: undefined
     });
   });
 
