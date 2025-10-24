@@ -107,7 +107,7 @@ app.delete('/v1/admin/quiz/:quizId', (req: Request, res: Response) => {
     }
     return res.status(400).json(result);
   }
-  
+
   // return success status
   return res.status(200).json(result);
 });
