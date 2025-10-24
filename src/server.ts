@@ -9,7 +9,7 @@ import path from 'path';
 import process from 'process';
 import { ErrorObject } from './interfaces';
 import { adminAuthLogin, adminAuthRegister, adminUserDetails, adminUserPasswordUpdate } from './auth';
-import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate, adminQuizRemove } from './quiz';
+import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate, adminQuizRemove, adminQuizList } from './quiz';
 import { getUserIdFromSession } from './sessions';
 
 // Set up web app
@@ -40,6 +40,37 @@ const HOST: string = process.env.IP || '127.0.0.1';
 // ====================================================================
 
 /**
+ * route: GET /v1/admin/quiz/list
+ * description: obtains a list of quizzes which the given user owns
+*/
+app.get('/v1/admin/quiz/list', (req: Request, res: Response) => {
+  const session = req.header('session');
+  if (!session) {
+    return res.status(401).json({
+      error: 'UNAUTHORISED',
+      message: 'session does not exist'
+    });
+  }
+
+  // obtain the userId from the session
+  const userId = getUserIdFromSession(session);
+
+  if (userId === null) {
+    // an invalid session is a 401 error
+    return res.status(401).json({
+      error: 'UNAUTHORISED',
+      message: 'Invalid session'
+    });
+  };
+
+  // call adminQuizList
+  const result = adminQuizList(userId);
+
+  // return success status
+  return res.status(200).json(result);
+});
+
+/*
  * Route: DELETE /v1/admin/quiz/:quizid
  * Description: deletes a quiz from a given user's set of quizzes.
  */
@@ -48,7 +79,7 @@ app.delete('/v1/admin/quiz/:quizId', (req: Request, res: Response) => {
   if (!session) {
     return res.status(401).json({
       error: 'UNAUTHORISED',
-      message: 'Session does not exist'
+      message: 'session does not exist'
     });
   }
 
