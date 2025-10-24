@@ -190,7 +190,7 @@ app.delete('/v1/admin/quiz/:quizId', (req: Request, res: Response) => {
   return res.status(200).json(result);
 });
 
-// Resets the application state and return empty object
+// Resets the application state and returns empty object
 app.delete('/v1/clear', (req: Request, res: Response) => {
   // call clear
   const result = clear();
