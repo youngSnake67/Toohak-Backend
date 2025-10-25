@@ -424,7 +424,7 @@ app.put('/v1/admin/quiz/:quizid/description', (req: Request, res: Response) => {
 app.put('/v1/admin/quiz/:quizid/thumbnail', (req: Request, res: Response) => {
   // Set variables based on given request
   const session = req.header('session');
-  const quizId = parseInt(req.params.quizId);
+  const quizId = parseInt(req.params.quizid);
   const { thumbnailUrl } = req.body;
 
   // Check for missing or invalid session
