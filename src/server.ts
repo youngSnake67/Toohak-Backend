@@ -442,7 +442,7 @@ app.put('/v1/admin/quiz/:quizid/thumbnail', (req: Request, res: Response) => {
   const thumbnailUpdate = adminQuizThumbnailUpdate(userId, quizId, thumbnailUrl);
 
   if ('error' in thumbnailUpdate) {
-    if (thumbnailUpdate.error === 'INVALUD_QUIZ_ID') {
+    if (thumbnailUpdate.error === 'INVALID_QUIZ_ID') {
       return res.status(403).json(thumbnailUpdate);
     }
     return res.status(400).json(thumbnailUpdate);
