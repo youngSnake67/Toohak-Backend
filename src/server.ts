@@ -13,7 +13,6 @@ import { ErrorObject } from './interfaces';
 import { adminAuthLogin, adminAuthRegister, adminUserDetails, adminUserDetailsUpdate, adminUserPasswordUpdate } from './auth';
 import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizNameUpdate, adminQuizThumbnailUpdate } from './quiz';
 import { getUserIdFromSession } from './sessions';
-import { resourceLimits } from 'worker_threads';
 
 // Set up web app
 const app = express();
@@ -437,7 +436,7 @@ app.put('/v1/admin/quiz/:quizid/thumbnail', (req: Request, res: Response) => {
 
   // Get userId parameter using session
   const userId = getUserIdFromSession(session) as number;
-  
+
   // Call adminQuizThumbnailUpdate main functionality
   const thumbnailUpdate = adminQuizThumbnailUpdate(userId, quizId, thumbnailUrl);
 
