@@ -182,7 +182,7 @@ describe('POST /v1/admin/quiz/{quizid}/question: reqQuizQuestionCreate', () => {
         ['an answer string is less than 1 character', { ...VALID_QUESTION_BODY, answers: [{ answer: '', correct: true }, { answer: 'B', correct: false }] }],
         ['an answer string is more than 30 characters', { ...VALID_QUESTION_BODY, answers: [{ answer: 'a'.repeat(31), correct: true }, { answer: 'B', correct: false }] }],
       ])('Returns 400 INVALID_ANSWERS when %s', (desc, body) => {
-        const res = reqQuizQuestionCreate(session, quizId, body as any);
+        const res = reqQuizQuestionCreate(session, quizId, body);
         expect(res.statusCode).toBe(400);
         expect(res.body).toStrictEqual({ error: 'INVALID_ANSWERS', message: expect.any(String) });
       });
