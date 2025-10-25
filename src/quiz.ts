@@ -1,5 +1,31 @@
 import { getData } from './dataStore';
-import { DataStore, ErrorObject, QuizInfo, QuizIdReturn, EmptyObject, StoredQuiz, StoredUser, QuizListItem, QuizListReturn } from './interfaces';
+import {
+  DataStore,
+  ErrorObject,
+  QuizInfo,
+  QuizIdReturn,
+  EmptyObject,
+  StoredQuiz,
+  StoredUser,
+  QuizListItem,
+  QuizListReturn,
+  QuestionIdReturn,
+  StoredQuestion,
+} from './interfaces';
+
+// Helper Functions
+const VALID_COLOURS = ['red', 'blue', 'green', 'yellow', 'purple', 'pink', 'orange'];
+
+/**
+ * Generates a specified number of unique, random colors from the valid set.
+ *
+ * @param {number} count - The number of unique colors to generate.
+ * @returns {string[]} An array of unique color strings.
+ */
+function getRandomColors(count: number): string[] {
+  const shuffled = [...VALID_COLOURS].sort(() => 0.5 - Math.random());
+  return shuffled.slice(0, count);
+}
 
 /**
  * Updates the name of a quiz for an authenticated user.
@@ -117,7 +143,7 @@ function adminQuizRemove(userId: number, quizId: number): EmptyObject | ErrorObj
   };
 
   // Find the quiz index and remove it from the array of quizzes in data
-  const quizIndex: number = data.quizzes.findIndex(quiz => quiz.quizId === quizId);
+  const quizIndex: number = data.quizzes.findIndex(q => q.quizId === quizId);
   data.quizzes.splice(quizIndex, 1);
 
   return {};
@@ -179,18 +205,16 @@ function adminQuizCreate(userId: number, name: string, description: string): Qui
     };
   }
 
-  // Update dataStore quizIdCounter BEFORE assigning it
+  // Increment and assign the new unique quizId
   data.quizIdCounter += 1;
-
-  // Calculate the quizIndex for the new unique quizId
-  const quizIndex = data.quizIdCounter;
+  const newQuizId = data.quizIdCounter;
 
   // Get the current Unix timestamp in seconds
   const createdTimestamp = Math.floor(Date.now() / 1000);
 
   // Create new quiz object with new fields for Iteration 2
   const newQuiz: StoredQuiz = {
-    quizId: quizIndex,
+    quizId: newQuizId,
     ownerId: userId,
     name: name,
     description: description,
@@ -204,8 +228,124 @@ function adminQuizCreate(userId: number, name: string, description: string): Qui
 
   // Return the new quizId
   return {
-    quizId: quizIndex
+    quizId: newQuizId
   };
+}
+
+/**
+ * Creates a new question for a specified quiz.
+ *
+ * @param {number} userId - The ID of the authenticated user.
+ * @param {number} quizId - The ID of the quiz to add the question to.
+ * @param {object} questionBody - An object containing the new question's details.
+ * @param {string} questionBody.question - The question text.
+ * @param {number} questionBody.duration - The question's duration in seconds.
+ * @param {number} questionBody.points - The points awarded for the question.
+ * @param {string} questionBody.thumbnailUrl - URL for the question's thumbnail image.
+ * @param {object[]} questionBody.answers - An array of possible answers.
+ *
+ * @returns {QuestionIdReturn | ErrorObject} - The new question's ID or an error object.
+ */
+function adminQuizQuestionCreate(
+  userId: number,
+  quizId: number,
+  questionBody: {
+    question: string;
+    duration: number;
+    points: number;
+    thumbnailUrl: string;
+    answers: { answer: string; correct: boolean }[];
+  }
+): QuestionIdReturn | ErrorObject {
+  const data: DataStore = getData();
+
+  // Authorisation Checks (403)
+  const quiz = data.quizzes.find(q => q.quizId === quizId);
+  if (!quiz) {
+    return { error: 'INVALID_QUIZ_ID', message: 'Quiz ID does not refer to a valid quiz.' };
+  }
+  if (quiz.ownerId !== userId) {
+    return { error: 'INVALID_QUIZ_ID', message: 'User is not an owner of this quiz.' };
+  }
+
+  // Input Validation (400)
+  // INVALID_QUESTION
+  if (questionBody.question.length < 5 || questionBody.question.length > 50) {
+    return { error: 'INVALID_QUESTION', message: 'Question string must be between 5 and 50 characters.' };
+  }
+  if (questionBody.points < 1 || questionBody.points > 10) {
+    return { error: 'INVALID_QUESTION', message: 'Points must be between 1 and 10.' };
+  }
+
+  // INVALID_ANSWERS
+  if (questionBody.answers.length < 2 || questionBody.answers.length > 6) {
+    return { error: 'INVALID_ANSWERS', message: 'Must provide between 2 and 6 answers.' };
+  }
+  if (!questionBody.answers.some(a => a.correct)) {
+    return { error: 'INVALID_ANSWERS', message: 'At least one answer must be correct.' };
+  }
+  const answerStrings = questionBody.answers.map(a => a.answer);
+  if (new Set(answerStrings).size !== answerStrings.length) {
+    return { error: 'INVALID_ANSWERS', message: 'Answer strings must not be duplicates.' };
+  }
+  for (const answer of questionBody.answers) {
+    if (answer.answer.length < 1 || answer.answer.length > 30) {
+      return { error: 'INVALID_ANSWERS', message: 'Each answer must be between 1 and 30 characters.' };
+    }
+  }
+
+  // INVALID_TIMELIMIT
+  const currentDuration = quiz.questions.reduce((sum, q) => sum + q.duration, 0);
+  if (questionBody.duration <= 0) {
+    return { error: 'INVALID_TIMELIMIT', message: 'Question duration must be a positive number.' };
+  }
+  if (currentDuration + questionBody.duration > 180) {
+    return { error: 'INVALID_TIMELIMIT', message: 'Total quiz duration cannot exceed 3 minutes.' };
+  }
+
+  // INVALID_THUMBNAIL
+  if (questionBody.thumbnailUrl === '') {
+    return { error: 'INVALID_THUMBNAIL', message: 'Thumbnail URL cannot be an empty string.' };
+  }
+  if (!questionBody.thumbnailUrl.startsWith('http://') && !questionBody.thumbnailUrl.startsWith('https://')) {
+    return { error: 'INVALID_THUMBNAIL', message: 'Thumbnail URL must start with http:// or https://.' };
+  }
+  if (!/\.(jpg|jpeg|png)$/i.test(questionBody.thumbnailUrl)) {
+    return { error: 'INVALID_THUMBNAIL', message: 'Thumbnail URL must end with .jpg, .jpeg, or .png.' };
+  }
+
+  // Success Logic
+  // Generate a new unique questionId
+  data.questionIdCounter += 1;
+  const newQuestionId = data.questionIdCounter;
+
+  // Generate unique random colors for the answers
+  const uniqueColors = getRandomColors(questionBody.answers.length);
+
+  // Construct the new StoredQuestion object
+  const newQuestion: StoredQuestion = {
+    questionId: newQuestionId,
+    question: questionBody.question,
+    duration: questionBody.duration,
+    points: questionBody.points,
+    thumbnailUrl: questionBody.thumbnailUrl,
+    answers: questionBody.answers.map((ans, index) => {
+      data.answerIdCounter += 1;
+      return {
+        answerId: data.answerIdCounter,
+        answer: ans.answer,
+        correct: ans.correct,
+        colour: uniqueColors[index],
+      };
+    }),
+  };
+
+  // Update the quiz with the new question and update its last edited time
+  quiz.questions.push(newQuestion);
+  quiz.timeLastEdited = Math.floor(Date.now() / 1000);
+
+  // Return the new questionId
+  return { questionId: newQuestionId };
 }
 
 /**
@@ -362,4 +502,12 @@ function adminQuizDescriptionUpdate(userId: number, quizId: number, description:
   return {};
 }
 
-export { adminQuizNameUpdate, adminQuizRemove, adminQuizCreate, adminQuizList, adminQuizInfo, adminQuizDescriptionUpdate };
+export {
+  adminQuizNameUpdate,
+  adminQuizRemove,
+  adminQuizCreate,
+  adminQuizList,
+  adminQuizInfo,
+  adminQuizDescriptionUpdate,
+  adminQuizQuestionCreate
+};
