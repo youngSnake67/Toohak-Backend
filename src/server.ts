@@ -11,7 +11,7 @@ import process from 'process';
 import { clear } from './other';
 import { ErrorObject } from './interfaces';
 import { adminAuthLogin, adminAuthRegister, adminUserDetails, adminUserDetailsUpdate, adminUserPasswordUpdate } from './auth';
-import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizNameUpdate } from './quiz';
+import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizNameUpdate, adminQuizQuestionCreate } from './quiz';
 import { getUserIdFromSession } from './sessions';
 
 // Set up web app
@@ -413,6 +413,44 @@ app.put('/v1/admin/quiz/:quizid/description', (req: Request, res: Response) => {
   }
 
   // If successful, return a 200 OK status with the result (an empty object)
+  return res.status(200).json(result);
+});
+
+/**
+ * Route: POST /v1/admin/quiz/:quizid/question
+ * Description: Creates a new question for a specified quiz owned by the logged-in user
+ */
+app.post('/v1/admin/quiz/:quizid/question', (req: Request, res: Response) => {
+  // Authenticate user via session header
+  const session = req.header('session');
+  if (!session) {
+    return res.status(401).json({ error: 'UNAUTHORISED', message: 'Session header is missing.' });
+  }
+
+  const userId = getUserIdFromSession(session);
+  if (userId === null) {
+    return res.status(401).json({ error: 'UNAUTHORISED', message: 'Session is empty or invalid.' });
+  }
+
+  // Extract parameters from the request path and body
+  const quizId = parseInt(req.params.quizid);
+  const { questionBody } = req.body;
+
+  // Call the core logic function
+  const result = adminQuizQuestionCreate(userId, quizId, questionBody);
+
+  // Error handling
+  if ('error' in result) {
+    // 403 Forbidden: User is authenticated but not authorised for this specific quiz
+    if (result.error === 'INVALID_QUIZ_ID') {
+      return res.status(403).json(result);
+    }
+    // 400 Bad Request: The user's input data was invalid
+    // This covers INVALID_QUESTION, INVALID_ANSWERS, INVALID_TIMELIMIT, INVALID_THUMBNAIL
+    return res.status(400).json(result);
+  }
+
+  // Success: return a 200 OK status with the new question's ID
   return res.status(200).json(result);
 });
 
