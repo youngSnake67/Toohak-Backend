@@ -404,6 +404,121 @@ function adminQuizQuestionCreate(
 }
 
 /**
+* Updates the relevant details of a specific question within a quiz.
+* When successful, updates the quiz's last edited time and randomly regenerates
+* colours for all answers in that question.
+*
+* @param {number} userId - The ID of the authenticated user.
+* @param {number} quizId - The ID of the quiz containing the question.
+* @param {number} questionId - The ID of the question to update.
+* @param {object} questionBody - The updated question details.
+* @param {string} questionBody.question - The question text.
+* @param {number} questionBody.duration - The time limit in seconds.
+* @param {number} questionBody.points - The points for the question.
+* @param {string} questionBody.thumbnailUrl - The thumbnail URL.
+* @param {Array} questionBody.answerOptions - Array of answers with text and correctness.
+*
+* @returns {EmptyObject | ErrorObject} - Returns {} on success, or an error object on failure.
+*/
+function adminQuizQuestionUpdate(
+  userId: number,
+  quizId: number,
+  questionId: number,
+  questionBody: {
+    question: string;
+    duration: number;
+    points: number;
+    thumbnailUrl: string;
+    answers: { answer: string; correct: boolean }[];
+  }
+): EmptyObject | ErrorObject {
+  const data: DataStore = getData();
+
+  // --- Authorisation & Ownership Checks ---
+  const quiz = data.quizzes.find(q => q.quizId === quizId);
+  if (!quiz) {
+    return { error: 'INVALID_QUIZ_ID', message: 'Quiz does not exist.' };
+  }
+  if (quiz.ownerId !== userId) {
+    return { error: 'INVALID_QUIZ_ID', message: 'User is not the owner of this quiz.' };
+  }
+
+  const question = quiz.questions.find(q => q.questionId === questionId);
+  if (!question) {
+    return { error: 'INVALID_QUESTION_ID', message: 'Question ID does not exist in this quiz.' };
+  }
+
+  // --- Validation Section ---
+  // INVALID_QUESTION
+  if (questionBody.question.length < 5 || questionBody.question.length > 50) {
+    return { error: 'INVALID_QUESTION', message: 'Question text must be between 5 and 50 characters.' };
+  }
+  if (questionBody.points < 1 || questionBody.points > 10) {
+    return { error: 'INVALID_QUESTION', message: 'Points must be between 1 and 10.' };
+  }
+
+  // INVALID_ANSWERS
+  const answers = questionBody.answers;
+  if (answers.length < 2 || answers.length > 6) {
+    return { error: 'INVALID_ANSWERS', message: 'Number of answers must be between 2 and 6.' };
+  }
+  const answerStrings = answers.map(a => a.answer);
+  if (new Set(answerStrings).size !== answers.length) {
+    return { error: 'INVALID_ANSWERS', message: 'Duplicate answers are not allowed.' };
+  }
+  for (const a of answers) {
+    if (a.answer.length < 1 || a.answer.length > 30) {
+      return { error: 'INVALID_ANSWERS', message: 'Each answer must be between 1 and 30 characters.' };
+    }
+  }
+  if (!answers.some(a => a.correct)) {
+    return { error: 'INVALID_ANSWERS', message: 'At least one answer must be correct.' };
+  }
+
+  // INVALID_TIMELIMIT
+  const otherQuestionsDuration = quiz.questions
+    .filter(q => q.questionId !== questionId)
+    .reduce((sum, q) => sum + q.duration, 0);
+
+  if (questionBody.duration <= 0) {
+    return { error: 'INVALID_TIMELIMIT', message: 'Time limit must be greater than 0.' };
+  }
+  if (otherQuestionsDuration + questionBody.duration > 180) {
+    return { error: 'INVALID_TIMELIMIT', message: 'Total quiz duration cannot exceed 3 minutes (180 seconds).' };
+  }
+
+  // INVALID_THUMBNAIL
+  const url = questionBody.thumbnailUrl.toLowerCase();
+  if (url === '') {
+    return { error: 'INVALID_THUMBNAIL', message: 'Thumbnail URL cannot be empty.' };
+  }
+  if (!url.startsWith('http://') && !url.startsWith('https://')) {
+    return { error: 'INVALID_THUMBNAIL', message: 'Thumbnail must start with http:// or https://.' };
+  }
+  if (!url.endsWith('.jpg') && !url.endsWith('.jpeg') && !url.endsWith('.png')) {
+    return { error: 'INVALID_THUMBNAIL', message: 'Thumbnail must end with .jpg, .jpeg, or .png.' };
+  }
+
+  // --- Success: Update Question ---
+  const randomColors = getRandomColors(answers.length);
+
+  question.question = questionBody.question;
+  question.duration = questionBody.duration;
+  question.points = questionBody.points;
+  question.thumbnailUrl = questionBody.thumbnailUrl;
+  question.answers = answers.map((a, i) => ({
+    answerId: question.answers[i]?.answerId ?? ++data.answerIdCounter,
+    answer: a.answer,
+    correct: a.correct,
+    colour: randomColors[i],
+  }));
+
+  quiz.timeLastEdited = Math.floor(Date.now() / 1000);
+
+  return {};
+}
+
+/**
  * Returns a list of all the quizzes the authenticated user owns.
  *
  * @param {number} userId - The ID of the authenticated user.
@@ -557,6 +672,50 @@ function adminQuizDescriptionUpdate(userId: number, quizId: number, description:
   return {};
 }
 
+/**
+ * Given basic details about a new quiz, creates one for the authenticated user.
+ *
+ * @param {number} userId - The ID of the authenticated user.
+ * @param {number} quizId - The ID of the quiz.
+ * @param {string} thumbnailUrl - The URL of the updated thumbnail.
+ *
+ * @returns {object} - Returns the quizId value of the newly created quiz.
+ */
+function adminQuizThumbnailUpdate(userId: number, quizId: number, thumbnailUrl: string): EmptyObject | ErrorObject {
+  // Fetch data from dataStore
+  const data: DataStore = getData();
+  const quizData = data.quizzes;
+
+  // Find selected quiz in dataStore array
+  const quiz = quizData.find(quiz => quiz.quizId === quizId);
+
+  // Error handling for non-existent quiz or incorrect user owner
+  if (!quiz || quiz.ownerId !== userId) {
+    return {
+      error: 'INVALID_QUIZ_ID',
+      message: 'Valid session is provided, but user is not an owner of this quiz, or quiz does not exist'
+    };
+  }
+
+  // Error handling for invalid extension or protocol in URL
+  const lowercaseUrl = thumbnailUrl.toLowerCase();
+  const validExtension = lowercaseUrl.endsWith('.jpg') || lowercaseUrl.endsWith('.jpeg') || lowercaseUrl.endsWith('.png');
+  const validProtocol = lowercaseUrl.startsWith('http://') || lowercaseUrl.startsWith('https://');
+
+  if (!validExtension || !validProtocol) {
+    return {
+      error: 'INVALID_THUMBNAIL',
+      message: 'The thumbnailUrl does not end with one of the following filetypes (case insensitive): jpg, jpeg, png OR oes not begin with http:// or https://'
+    };
+  }
+
+  // Success case and main functionality
+  quiz.thumbnailUrl = thumbnailUrl;
+  quiz.timeLastEdited = Math.floor(Date.now() / 1000);
+
+  return {};
+}
+
 export {
   adminQuizNameUpdate,
   adminQuizRemove,
@@ -565,5 +724,7 @@ export {
   adminQuizInfo,
   adminQuizDescriptionUpdate,
   adminQuizQuestionCreate,
-  adminQuizQuestionRemove
+  adminQuizQuestionRemove,
+  adminQuizThumbnailUpdate,
+  adminQuizQuestionUpdate
 };

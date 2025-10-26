@@ -37,8 +37,6 @@ export default [
       'no-useless-assignment': 'error',
       // use === instead of ==
       'eqeqeq': 'error',
-      // camelcase for variable names
-      'camelcase': 'error',
       // prefer const over let
       'prefer-const': ['error', { destructuring: 'all' }],
 
