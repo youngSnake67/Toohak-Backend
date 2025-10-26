@@ -1,7 +1,8 @@
 import { getData } from './dataStore';
 import validator from 'validator';
 import { DataStore, StoredUser, EmptyObject, ErrorObject, AuthSuccess, UserDetails } from './interfaces';
-import { generateSessionId } from './sessions';
+import { generateSessionId, getUserIdFromSession, removeSession } from './sessions';
+import { Session } from 'inspector';
 
 /**
  * Given a registered user's email and password, returns their sessionId.
@@ -53,6 +54,35 @@ function adminAuthLogin(email: string, password: string): ErrorObject | AuthSucc
     session: sessionId
   };
 }
+
+/**
+ * Given a registered user's email and password, returns their sessionId.
+ *
+ * @param {string} session - A string containing the user's session.
+ *
+ * @returns {EmptyObject} - Returns an empty object indicating successful logout of session.
+ */
+function adminAuthLogout(session: string) {
+
+  //Only remove a session that exists
+  const userId = getUserIdFromSession(session);
+
+  if (!userId) {
+
+    return {
+      error: 'UNAUTHORISED',
+      message: 'Session is empty or invalid',
+    };
+
+  }
+
+  //remove the session
+  removeSession(session);
+
+  //return empty object
+  return {};
+}
+
 
 /**
  * Given a valid userId for an admin user and a set of properties,
@@ -419,4 +449,4 @@ function adminUserDetails(userId: number): UserDetails | ErrorObject {
   };
 }
 
-export { adminAuthLogin, adminUserDetailsUpdate, adminUserPasswordUpdate, adminAuthRegister, adminUserDetails };
+export { adminAuthLogin, adminAuthLogout, adminUserDetailsUpdate, adminUserPasswordUpdate, adminAuthRegister, adminUserDetails };
