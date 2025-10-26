@@ -63,4 +63,4 @@ function generateSessionId(): string {
   return crypto.randomBytes(SESSION_ID_NUM_BYTES).toString(SESSION_ID_ENCODING);
 }
 
-export { getUserIdFromSession, generateSessionId };
+export { getUserIdFromSession, generateSessionId, removeSession };
