@@ -8,7 +8,6 @@ const VALID_NAME_FIRST = 'John';
 const VALID_NAME_LAST = 'Smith';
 const QUIZ_DESCRIPTION = 'A very important quiz description';
 
-
 const VALID_EMAIL2 = 'second@example.com';
 const VALID_NAME_FIRST2 = 'Lionel';
 const VALID_NAME_LAST2 = 'Pessi';
@@ -22,7 +21,6 @@ describe('POST /v1/admin/auth/logout: reqAuthLogout', () => {
   });
 
   describe('Success cases', () => {
-
     test('User can log out successfully and session becomes invalid', () => {
       // register the user
       reqAuthRegister(
@@ -48,16 +46,15 @@ describe('POST /v1/admin/auth/logout: reqAuthLogout', () => {
       expect(logoutRes.statusCode).toBe(200);
       expect(logoutRes.body).toStrictEqual({});
 
-			//Use the session to see it is actually logged out by trying to update user details
-			const resultDetails = reqUserDetailsUpdate(session,VALID_EMAIL2, VALID_NAME_FIRST2, VALID_NAME_LAST2);
+      // Use the session to see it is actually logged out by trying to update user details
+      const resultDetails = reqUserDetailsUpdate(session, VALID_EMAIL2, VALID_NAME_FIRST2, VALID_NAME_LAST2);
 
-			//expect it not to work and throw error as session is now removed and cant update
-			expect(resultDetails.statusCode).toBe(401);
+      // expect it not to work and throw error as session is now removed and cant update
+      expect(resultDetails.statusCode).toBe(401);
       expect(resultDetails.body).toStrictEqual({
         error: 'UNAUTHORISED',
         message: expect.any(String),
       });
-      
     });
   });
 
