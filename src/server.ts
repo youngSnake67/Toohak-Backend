@@ -11,7 +11,7 @@ import process from 'process';
 import { clear } from './other';
 import { ErrorObject } from './interfaces';
 import { adminAuthLogin, adminAuthRegister, adminUserDetails, adminUserDetailsUpdate, adminUserPasswordUpdate } from './auth';
-import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizNameUpdate, adminQuizQuestionCreate } from './quiz';
+import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizNameUpdate, adminQuizQuestionCreate, adminQuizQuestionRemove } from './quiz';
 import { getUserIdFromSession } from './sessions';
 
 // Set up web app
@@ -50,6 +50,47 @@ app.get('/echo', (req: Request, res: Response) => {
   }
 
   return res.json(result);
+});
+
+/*
+ * route: DELETE /v1/admin/quiz/{quizid}/question/{questionid}
+ * description: obtains a list of quizzes which the given user owns
+*/
+app.delete('/v1/admin/quiz/:quizid/question/:questionid', (req: Request, res: Response) => {
+  const session = req.header('session');
+  if (!session) {
+    return res.status(401).json({
+      error: 'UNAUTHORISED',
+      message: 'Session header is missing'
+    });
+  }
+
+  // obtain the userId from the session
+  const userId = getUserIdFromSession(session);
+
+  if (userId === null) {
+    // an invalid session is a 401 error
+    return res.status(401).json({
+      error: 'UNAUTHORISED',
+      message: 'Invalid session'
+    });
+  };
+
+  const quizId = parseInt(req.params.quizid);
+  const questionId = parseInt(req.params.questionid);
+
+  // call adminQuizQuestionRemove
+  const result = adminQuizQuestionRemove(userId, quizId, questionId);
+
+  if ('error' in result) {
+    if (result.error === 'INVALID_QUIZ_ID') {
+      return res.status(403).json(result);
+    }
+    return res.status(400).json(result);
+  }
+
+  // return success status
+  return res.status(200).json(result);
 });
 
 /*
