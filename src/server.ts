@@ -11,7 +11,7 @@ import process from 'process';
 import { clear } from './other';
 import { ErrorObject } from './interfaces';
 import { adminAuthLogin, adminAuthLogout, adminAuthRegister, adminUserDetails, adminUserDetailsUpdate, adminUserPasswordUpdate } from './auth';
-import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizNameUpdate, adminQuizQuestionCreate, adminQuizThumbnailUpdate } from './quiz';
+import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizNameUpdate, adminQuizQuestionCreate, adminQuizThumbnailUpdate, adminQuizQuestionUpdate } from './quiz';
 import { getUserIdFromSession } from './sessions';
 
 // Set up web app
@@ -504,6 +504,38 @@ app.post('/v1/admin/quiz/:quizid/question', (req: Request, res: Response) => {
   }
 
   // Success: return a 200 OK status with the new question's ID
+  return res.status(200).json(result);
+});
+
+/**
+* Route: PUT /v1/admin/quiz/:quizid/question/:questionid
+* Description: Updates an existing question in a given quiz owned by the logged-in user.
+* Also updates the quiz's last edited time and randomises answer colours.
+*/
+app.put('/v1/admin/quiz/:quizid/question/:questionid', (req: Request, res: Response) => {
+  const session = req.header('session');
+  if (!session) {
+    return res.status(401).json({ error: 'UNAUTHORISED', message: 'Session header is missing.' });
+  }
+
+  const userId = getUserIdFromSession(session);
+  if (userId === null) {
+    return res.status(401).json({ error: 'UNAUTHORISED', message: 'Session is empty or invalid.' });
+  }
+
+  const quizId = parseInt(req.params.quizid);
+  const questionId = parseInt(req.params.questionid);
+  const { questionBody } = req.body;
+
+  const result = adminQuizQuestionUpdate(userId, quizId, questionId, questionBody);
+
+  if ('error' in result) {
+    if (result.error === 'INVALID_QUIZ_ID') {
+      return res.status(403).json(result);
+    }
+    return res.status(400).json(result);
+  }
+
   return res.status(200).json(result);
 });
 
