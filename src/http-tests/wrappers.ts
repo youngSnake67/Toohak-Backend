@@ -343,7 +343,7 @@ export function reqQuizQuestionUpdate(session: string, quizId: number, questionI
  *
  * @returns {RequestResult}
  */
-export function reqQuizQuestionDelete(session: string, quizId: number, questionId: number): RequestResult {
+export function reqQuizQuestionRemove(session: string, quizId: number, questionId: number): RequestResult {
   const res = request('DELETE' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString() + '/question' + '/' + questionId.toString(), { headers: { session } });
 
   return {
