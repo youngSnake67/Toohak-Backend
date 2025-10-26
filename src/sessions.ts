@@ -33,23 +33,20 @@ function getUserIdFromSession(session: string): number | null {
  * Removes a user session from the data store, effectively logging out the user.
  *
  * @param {string} session - The session ID string to remove.
- * 
+ *
  * @returns {void} - no returns for thus function
  */
 function removeSession(session: string) {
+  // get data
+  const data: DataStore = getData();
 
-  //get data
-  const data : DataStore = getData();
-
-  //get index of the session
+  // get index of the session
   const index = data.sessions.findIndex(ses => ses.sessionId === session);
 
-  //if session exists at index get rid of it
+  // if session exists at index get rid of it
   if (index !== -1) {
-
     data.sessions.splice(index, 1);
   }
-
 }
 
 /**

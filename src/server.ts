@@ -52,12 +52,10 @@ app.get('/echo', (req: Request, res: Response) => {
   return res.json(result);
 });
 
-
 // Registers a new admin user and returns a session token or an error
 app.post('/v1/admin/auth/logout', (req: Request, res: Response) => {
-  
   const session = req.header('session');
-  
+
   // Handle when session is empty or invalid in header
   if (!session || !getUserIdFromSession(session)) {
     return res.status(401).json({
@@ -69,12 +67,9 @@ app.post('/v1/admin/auth/logout', (req: Request, res: Response) => {
   // Log out user using adminAuthLogout
   const result = adminAuthLogout(session);
 
-
-  //success case
+  // success case
   return res.status(200).json(result);
-  
 });
-
 
 /*
  * route: GET /v1/admin/quiz/list
@@ -234,8 +229,6 @@ app.delete('/v1/clear', (req: Request, res: Response) => {
   // return status code and object
   return res.status(200).json(result);
 });
-
-
 
 // Registers a new admin user and returns a session token or an error
 app.post('/v1/admin/auth/register', (req: Request, res: Response) => {
