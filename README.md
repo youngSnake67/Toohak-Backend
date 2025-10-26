@@ -7,6 +7,7 @@
 [[_TOC_]]
 
 ## Change Log
+23/10: Remove camelCase requirement from ESlint configuration file.
 
 ## 🫡 0. Aims:
 
