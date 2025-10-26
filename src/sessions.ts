@@ -30,6 +30,26 @@ function getUserIdFromSession(session: string): number | null {
 }
 
 /**
+ * Removes a user session from the data store, effectively logging out the user.
+ *
+ * @param {string} session - The session ID string to remove.
+ *
+ * @returns {void} - no returns for thus function
+ */
+function removeSession(session: string) {
+  // get data
+  const data: DataStore = getData();
+
+  // get index of the session
+  const index = data.sessions.findIndex(ses => ses.sessionId === session);
+
+  // if session exists at index get rid of it
+  if (index !== -1) {
+    data.sessions.splice(index, 1);
+  }
+}
+
+/**
   * A helper function that generates a cryptographically secure, random string
   * to be used as a session ID. The properties of the ID are controlled by
   * the constants.
@@ -40,4 +60,4 @@ function generateSessionId(): string {
   return crypto.randomBytes(SESSION_ID_NUM_BYTES).toString(SESSION_ID_ENCODING);
 }
 
-export { getUserIdFromSession, generateSessionId };
+export { getUserIdFromSession, generateSessionId, removeSession };
