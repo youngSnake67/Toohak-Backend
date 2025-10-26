@@ -502,6 +502,50 @@ function adminQuizDescriptionUpdate(userId: number, quizId: number, description:
   return {};
 }
 
+/**
+ * Given basic details about a new quiz, creates one for the authenticated user.
+ *
+ * @param {number} userId - The ID of the authenticated user.
+ * @param {number} quizId - The ID of the quiz.
+ * @param {string} thumbnailUrl - The URL of the updated thumbnail.
+ *
+ * @returns {object} - Returns the quizId value of the newly created quiz.
+ */
+function adminQuizThumbnailUpdate(userId: number, quizId: number, thumbnailUrl: string): EmptyObject | ErrorObject {
+  // Fetch data from dataStore
+  const data: DataStore = getData();
+  const quizData = data.quizzes;
+
+  // Find selected quiz in dataStore array
+  const quiz = quizData.find(quiz => quiz.quizId === quizId);
+
+  // Error handling for non-existent quiz or incorrect user owner
+  if (!quiz || quiz.ownerId !== userId) {
+    return {
+      error: 'INVALID_QUIZ_ID',
+      message: 'Valid session is provided, but user is not an owner of this quiz, or quiz does not exist'
+    };
+  }
+
+  // Error handling for invalid extension or protocol in URL
+  const lowercaseUrl = thumbnailUrl.toLowerCase();
+  const validExtension = lowercaseUrl.endsWith('.jpg') || lowercaseUrl.endsWith('.jpeg') || lowercaseUrl.endsWith('.png');
+  const validProtocol = lowercaseUrl.startsWith('http://') || lowercaseUrl.startsWith('https://');
+
+  if (!validExtension || !validProtocol) {
+    return {
+      error: 'INVALID_THUMBNAIL',
+      message: 'The thumbnailUrl does not end with one of the following filetypes (case insensitive): jpg, jpeg, png OR oes not begin with http:// or https://'
+    };
+  }
+
+  // Success case and main functionality
+  quiz.thumbnailUrl = thumbnailUrl;
+  quiz.timeLastEdited = Math.floor(Date.now() / 1000);
+
+  return {};
+}
+
 export {
   adminQuizNameUpdate,
   adminQuizRemove,
@@ -509,5 +553,6 @@ export {
   adminQuizList,
   adminQuizInfo,
   adminQuizDescriptionUpdate,
-  adminQuizQuestionCreate
+  adminQuizQuestionCreate,
+  adminQuizThumbnailUpdate
 };

@@ -11,7 +11,7 @@ import process from 'process';
 import { clear } from './other';
 import { ErrorObject } from './interfaces';
 import { adminAuthLogin, adminAuthLogout, adminAuthRegister, adminUserDetails, adminUserDetailsUpdate, adminUserPasswordUpdate } from './auth';
-import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizNameUpdate, adminQuizQuestionCreate } from './quiz';
+import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizNameUpdate, adminQuizQuestionCreate, adminQuizThumbnailUpdate } from './quiz';
 import { getUserIdFromSession } from './sessions';
 
 // Set up web app
@@ -288,6 +288,8 @@ app.get('/v1/admin/quiz/:quizid', (req: Request, res: Response) => {
   return res.status(200).json(quizInfo);
 });
 
+// Creates a quiz given a valid user and hence, session
+// Returns QuizIdReturn object or error object
 app.post('/v1/admin/quiz', (req: Request, res: Response) => {
   // Set variables based on given request
   const session = req.header('session');
@@ -433,6 +435,38 @@ app.put('/v1/admin/quiz/:quizid/description', (req: Request, res: Response) => {
 
   // If successful, return a 200 OK status with the result (an empty object)
   return res.status(200).json(result);
+});
+
+// Updates a quiz's thumbnail given a session token, quizId and a thumbnail URL.
+// Returns empty object or error object
+app.put('/v1/admin/quiz/:quizid/thumbnail', (req: Request, res: Response) => {
+  // Set variables based on given request
+  const session = req.header('session');
+  const quizId = parseInt(req.params.quizid);
+  const { thumbnailUrl } = req.body;
+
+  // Check for missing or invalid session
+  if (!session || !getUserIdFromSession(session)) {
+    return res.status(401).json({
+      error: 'UNAUTHORISED',
+      message: 'Session is empty or invalid'
+    });
+  }
+
+  // Get userId parameter using session
+  const userId = getUserIdFromSession(session) as number;
+
+  // Call adminQuizThumbnailUpdate main functionality
+  const thumbnailUpdate = adminQuizThumbnailUpdate(userId, quizId, thumbnailUrl);
+
+  if ('error' in thumbnailUpdate) {
+    if (thumbnailUpdate.error === 'INVALID_QUIZ_ID') {
+      return res.status(403).json(thumbnailUpdate);
+    }
+    return res.status(400).json(thumbnailUpdate);
+  }
+
+  return res.status(200).json(thumbnailUpdate);
 });
 
 /**
