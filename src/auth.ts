@@ -56,7 +56,7 @@ function adminAuthLogin(email: string, password: string): ErrorObject | AuthSucc
 }
 
 /**
- * Given a registered user's email and password, returns their sessionId.
+ * Given an active session, logs the user out.
  *
  * @param {string} session - A string containing the user's session.
  *
