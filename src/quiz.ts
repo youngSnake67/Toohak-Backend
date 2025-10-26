@@ -28,6 +28,61 @@ function getRandomColors(count: number): string[] {
 }
 
 /**
+ * Removes a question from a given quiz.
+ *
+ * @param {number} userId - The ID of the authenticated user.
+ * @param {number} quizId - The numeric identifier of the quiz.
+ * @param {number} questionId - The new name of the quiz.
+ *
+ * @returns {object} - Returns an empty object if successful, otherwise an error object.
+ */
+function adminQuizQuestionRemove(userId: number, quizId: number, questionId: number): EmptyObject | ErrorObject {
+  // Fetch data from dataStore.ts
+  const data: DataStore = getData();
+
+  // Check if the user exists
+  const user: StoredUser | undefined = data.users.find(currUser => currUser.userId === userId);
+  if (!user) {
+    return {
+      error: 'UNAUTHORISED',
+      message: 'No user was found with that Id'
+    };
+  }
+
+  // Ensure quiz exists
+  const quiz: StoredQuiz | undefined = data.quizzes.find(currQuiz => currQuiz.quizId === quizId);
+  if (!quiz) {
+    return {
+      error: 'INVALID_QUIZ_ID',
+      message: 'Could not find that quiz'
+    };
+  };
+
+  // ensure quiz belongs to user
+  if (quiz.ownerId !== userId) {
+    return {
+      error: 'INVALID_QUIZ_ID',
+      message: 'Quiz does not belong to the user'
+    };
+  }
+
+  // Ensure question exists in the quiz
+  const questionIndex = quiz.questions.findIndex(currQues => currQues.questionId === questionId);
+  if (questionIndex === -1) {
+    return {
+      error: 'INVALID_QUESTION_ID',
+      message: 'Could not find that question in the quiz'
+    };
+  };
+
+  // Delete the question from the quiz list of questions
+  quiz.questions.splice(questionIndex, 1);
+  quiz.timeLastEdited = Math.floor(Date.now() / 1000);
+
+  return {};
+}
+
+/**
  * Updates the name of a quiz for an authenticated user.
  *
  * @param {number} userId - The ID of the authenticated user.
@@ -669,6 +724,7 @@ export {
   adminQuizInfo,
   adminQuizDescriptionUpdate,
   adminQuizQuestionCreate,
+  adminQuizQuestionRemove,
   adminQuizThumbnailUpdate,
   adminQuizQuestionUpdate
 };
