@@ -2,6 +2,15 @@ import { getData } from './dataStore';
 import validator from 'validator';
 import { DataStore, StoredUser, EmptyObject, ErrorObject, AuthSuccess, UserDetails } from './interfaces';
 import { generateSessionId, getUserIdFromSession, removeSession } from './sessions';
+import {
+  createError,
+  findUserById,
+  findUserByEmail,
+  findAndVerifyQuizOwner,
+  validateEmail,
+  validateName,
+  validatePassword
+} from './helpers';
 
 /**
  * Given a registered user's email and password, returns their sessionId.
