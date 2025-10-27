@@ -286,81 +286,38 @@ function adminQuizQuestionUpdate(
     answers: { answer: string; correct: boolean }[];
   }
 ): EmptyObject | ErrorObject {
+  // Fetch data
   const data: DataStore = getData();
 
-  // --- Authorisation & Ownership Checks ---
-  const quiz = data.quizzes.find(q => q.quizId === quizId);
-  if (!quiz) {
-    return { error: 'INVALID_QUIZ_ID', message: 'Quiz does not exist.' };
-  }
-  if (quiz.ownerId !== userId) {
-    return { error: 'INVALID_QUIZ_ID', message: 'User is not the owner of this quiz.' };
+  // Error handling for verification of ownership and existence of quiz
+  const quizResult = findAndVerifyQuizOwner(userId, quizId);
+  if ('error' in quizResult) {
+    return quizResult;
   }
 
-  const question = quiz.questions.find(q => q.questionId === questionId);
+  // Otherwise success case
+  const { quiz } = quizResult;
+
+  // Error handling for invalid question ID
+  const question = quiz.questions.find(quiz => quiz.questionId === questionId);
   if (!question) {
-    return { error: 'INVALID_QUESTION_ID', message: 'Question ID does not exist in this quiz.' };
+    return createError('INVALID_QUESTION_ID', 'Question ID does not exist in this quiz');
   }
 
-  // --- Validation Section ---
-  // INVALID_QUESTION
-  if (questionBody.question.length < 5 || questionBody.question.length > 50) {
-    return { error: 'INVALID_QUESTION', message: 'Question text must be between 5 and 50 characters.' };
-  }
-  if (questionBody.points < 1 || questionBody.points > 10) {
-    return { error: 'INVALID_QUESTION', message: 'Points must be between 1 and 10.' };
-  }
-
-  // INVALID_ANSWERS
-  const answers = questionBody.answers;
-  if (answers.length < 2 || answers.length > 6) {
-    return { error: 'INVALID_ANSWERS', message: 'Number of answers must be between 2 and 6.' };
-  }
-  const answerStrings = answers.map(a => a.answer);
-  if (new Set(answerStrings).size !== answers.length) {
-    return { error: 'INVALID_ANSWERS', message: 'Duplicate answers are not allowed.' };
-  }
-  for (const a of answers) {
-    if (a.answer.length < 1 || a.answer.length > 30) {
-      return { error: 'INVALID_ANSWERS', message: 'Each answer must be between 1 and 30 characters.' };
-    }
-  }
-  if (!answers.some(a => a.correct)) {
-    return { error: 'INVALID_ANSWERS', message: 'At least one answer must be correct.' };
-  }
-
-  // INVALID_TIMELIMIT
-  const otherQuestionsDuration = quiz.questions
-    .filter(q => q.questionId !== questionId)
-    .reduce((sum, q) => sum + q.duration, 0);
-
-  if (questionBody.duration <= 0) {
-    return { error: 'INVALID_TIMELIMIT', message: 'Time limit must be greater than 0.' };
-  }
-  if (otherQuestionsDuration + questionBody.duration > 180) {
-    return { error: 'INVALID_TIMELIMIT', message: 'Total quiz duration cannot exceed 3 minutes (180 seconds).' };
-  }
-
-  // INVALID_THUMBNAIL
-  const url = questionBody.thumbnailUrl.toLowerCase();
-  if (url === '') {
-    return { error: 'INVALID_THUMBNAIL', message: 'Thumbnail URL cannot be empty.' };
-  }
-  if (!url.startsWith('http://') && !url.startsWith('https://')) {
-    return { error: 'INVALID_THUMBNAIL', message: 'Thumbnail must start with http:// or https://.' };
-  }
-  if (!url.endsWith('.jpg') && !url.endsWith('.jpeg') && !url.endsWith('.png')) {
-    return { error: 'INVALID_THUMBNAIL', message: 'Thumbnail must end with .jpg, .jpeg, or .png.' };
+  // Error handling for invalid or valid elements in question body
+  const validationError = validateQuestionBody(questionBody, quiz, questionId);
+  if (validationError) {
+    return validationError;
   }
 
   // --- Success: Update Question ---
-  const randomColors = getRandomColours(answers.length);
+  const randomColors = getRandomColours(questionBody.answers.length);
 
   question.question = questionBody.question;
   question.duration = questionBody.duration;
   question.points = questionBody.points;
   question.thumbnailUrl = questionBody.thumbnailUrl;
-  question.answers = answers.map((a, i) => ({
+  question.answers = questionBody.answers.map((a, i) => ({
     answerId: question.answers[i]?.answerId ?? ++data.answerIdCounter,
     answer: a.answer,
     correct: a.correct,
