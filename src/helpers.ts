@@ -1,6 +1,6 @@
 import { getData } from './dataStore';
 import validator from 'validator';
-import { StoredUser, ErrorObject } from './interfaces';
+import { StoredUser, ErrorObject, StoredQuiz } from './interfaces';
 
 /**
  * A simple helper to create a standardized error object.
@@ -37,4 +37,24 @@ export function findUserById(userId: number): StoredUser | undefined {
  */
 export function findUserByEmail(email: string): StoredUser | undefined {
   return getData().users.find(user => user.email === email);
+}
+
+/**
+ * Finds a quiz by its quizId and verifies whether they own that quiz or not.
+ * 
+ * @param userId - The ID of the user who should own the quiz.
+ * @param quizId - The ID of the quiz to find.
+ * 
+ * @returns {{ quiz: StoredQuiz } | ErrorObject} - An object containing the quiz if found, otherwise error object.
+ */
+export function findAndVerifyQuizOwner(userId: number, quizId: number): { quiz: StoredQuiz } | ErrorObject {
+  // Fetch data and perform main find functionality
+  const data = getData();
+  const quiz = data.quizzes.find(quiz => quiz.quizId === quizId);
+
+  // Error handling
+  if (!quiz || quiz.ownerId !== userId) {
+    return createError('INVALID_QUIZ_ID', 'Quiz ID not found or user does not own quiz.');
+  }
+  return { quiz };
 }
