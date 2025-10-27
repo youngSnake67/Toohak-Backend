@@ -58,3 +58,24 @@ export function findAndVerifyQuizOwner(userId: number, quizId: number): { quiz: 
   }
   return { quiz };
 }
+
+/**
+ * Validates the format and of an email address and whether it is available or not.
+ * 
+ * @param email - The email to validate.
+ * @param currentUserId (optional) - ID of the user being updated, to exclude their own email from the availability check.
+ * 
+ * @returns {ErrorObject | null} - Error object if validation fails, otherwise null.
+ */
+export function validateEmail(email: string, currentUserId?: number): ErrorObject | null {
+  if (!validator.isEmail(email)) {
+    return createError('INVALID_EMAIL', 'Email format is invalid.');
+  }
+
+  const emailTaken = getData().users.find(user => user.email === email && user.userId !== currentUserId);
+  if (emailTaken) {
+    return createError('INVALID_EMAIL', 'Email has been taken.');
+  }
+
+  return null;
+}
