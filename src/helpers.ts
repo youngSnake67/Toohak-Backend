@@ -1,6 +1,7 @@
 import { getData } from './dataStore';
 import validator from 'validator';
 import { StoredUser, ErrorObject, StoredQuiz } from './interfaces';
+import { error } from 'console';
 
 /**
  * A simple helper to create a standardized error object.
@@ -75,6 +76,40 @@ export function validateEmail(email: string, currentUserId?: number): ErrorObjec
   const emailTaken = getData().users.find(user => user.email === email && user.userId !== currentUserId);
   if (emailTaken) {
     return createError('INVALID_EMAIL', 'Email has been taken.');
+  }
+
+  return null;
+}
+
+/**
+ * Validates the format of a user's first/last name.
+ * 
+ * @param name - The name string to validate.
+ * @param nameType - A string to customize error message. e.g. first/last name
+ * 
+ * @returns {ErrorObject | null} - Error object if validation fails, otherwise null.
+ */
+export function validateName(name: string, nameType: string): ErrorObject | null {
+  // Declare whether error will regard first name or last name
+  let errorType;
+
+  if (nameType === 'first') {
+    errorType = 'INVALID_FIRST_NAME';
+  }
+  else if (nameType === 'last') {
+    errorType = 'INVALID_LAST_NAME';
+  }
+  else {
+    return null;
+  }
+
+  // Error handling for incorrect name format
+  if (name.length < 2 || name.length > 20) {
+    return createError(errorType as string, `${nameType} name must be between 2 and 20 characters long`);
+  }
+
+  if (!/^[a-zA-Z\s'-]+$/.test(name)) {
+    return createError(errorType as string, `${nameType} name contains invalid characters`);
   }
 
   return null;
