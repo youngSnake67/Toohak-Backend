@@ -131,60 +131,34 @@ function adminUserDetailsUpdate(userId: number, email: string, nameFirst: string
  * @returns {object} - Returns an empty object on success.
  */
 function adminUserPasswordUpdate(userId: number, oldPassword: string, newPassword: string): EmptyObject | ErrorObject {
-  // Fetch data from dataStore
-  const data: DataStore = getData();
-  const userData = data.users;
-
   // Find the given user and error handle UNAUTHORISED
-  const user = userData.find(user => user.userId === userId);
+  const user = findUserById(userId);
   if (!user) {
-    return {
-      error: 'UNAUTHORISED',
-      message: 'userId is not a valid user'
-    };
+    return createError('UNAUTHORISED', 'userId is not a valid user');
   }
 
   // Error handle if oldPassword is invalid
   if (user.password !== oldPassword) {
-    return {
-      error: 'INVALID_OLD_PASSWORD',
-      message: 'Old Password is not the correct old password.'
-    };
+    return createError('INVALID_OLD_PASSWORD', 'Old Password is not the correct old password');
   }
 
   // Error handle if newPassword is the same as oldPassword
   if (oldPassword === newPassword) {
-    return {
-      error: 'INVALID_NEW_PASSWORD',
-      message: 'Old Password and New Password match exactly.'
-    };
+    return createError('INVALID_NEW_PASSWORD', 'Old Password and New Password match exactly');
   }
 
   // Error handle newPassword has been used before by the user
   if (user.passwordHistory.includes(newPassword)) {
-    return {
-      error: 'INVALID_NEW_PASSWORD',
-      message: 'New Password has already been used before by this user.'
-    };
+    return createError('INVALID_NEW_PASSWORD', 'New Password has already been used before by this user');
   }
 
-  // Error handle newPassword being less than 8 characters long
-  if (newPassword.length < 8) {
-    return {
-      error: 'INVALID_NEW_PASSWORD',
-      message: 'New Password is less than 8 characters'
-    };
-  }
-
-  // Error handle newPassword not containing at least one letter and one number
-  const hasLetter = /[a-zA-Z]/.test(newPassword);
-  const hasNumber = /\d/.test(newPassword);
-
-  if (!hasLetter || !hasNumber) {
-    return {
-      error: 'INVALID_NEW_PASSWORD',
-      message: 'New Password does not contain at least one number and at least one letter.'
-    };
+  // All error handling for invalid new passwords due to invalid length or characters
+  const passwordFormatError = validatePassword(newPassword);
+  if (passwordFormatError) {
+    // Reformat .error since the helper function is intended to be universal
+    // But still needed to modify here due to the spec
+    passwordFormatError.error = 'INVALID_NEW_PASSWORD';
+    return passwordFormatError;
   }
 
   // If there are no errors, proceed to main logic and update the user's password
