@@ -66,64 +66,21 @@ function adminQuizQuestionRemove(userId: number, quizId: number, questionId: num
  * @returns {object} - Returns an empty object if successful, otherwise an error object.
  */
 function adminQuizNameUpdate(userId: number, quizId: number, name: string): EmptyObject | ErrorObject {
-  // Fetch data from dataStore.ts
-  const data: DataStore = getData();
+  // Verify existence of user and quiz and the owner of the quiz
+  const quizResult = findAndVerifyQuizOwner(userId, quizId);
 
-  // Check if the user exists
-  const user: StoredUser | undefined = data.users.find(currUser => currUser.userId === userId);
-  if (!user) {
-    return {
-      error: 'UNAUTHORISED',
-      message: 'No user was found with that Id'
-    };
+  // Error handling after verification
+  if ('error' in quizResult) {
+    return quizResult;
   }
 
-  // Check if the quiz name has any special characters
-  const hasInvalidChar: boolean = /[^a-zA-Z0-9 ]/.test(name);
-  if (hasInvalidChar) {
-    return {
-      error: 'INVALID_QUIZ_NAME',
-      message: 'Only use alphanumeric characters and space in the name'
-    };
-  }
+  // Otherwise on success
+  const { quiz } = quizResult;
 
-  // Ensure quiz exists
-  const quiz: StoredQuiz | undefined = data.quizzes.find(currQuiz => currQuiz.quizId === quizId);
-  if (!quiz) {
-    return {
-      error: 'INVALID_QUIZ_ID',
-      message: 'Could not find that quiz'
-    };
-  };
-
-  // Check if the quiz belongs to the given user
-  if (quiz.ownerId !== userId) {
-    return {
-      error: 'INVALID_QUIZ_ID',
-      message: 'The quiz does not belong to this user'
-    };
-  };
-
-  // Check that the new quiz name does not already exist in the user's quizzes
-  const existingName: StoredQuiz | undefined = data.quizzes.find(
-    aQuiz => aQuiz.name === name
-      && aQuiz.ownerId === userId
-      && aQuiz.quizId !== quizId
-  );
-
-  if (existingName) {
-    return {
-      error: 'DUPLICATE_QUIZ_NAME',
-      message: 'This name is already taken by another quiz owned by the same user'
-    };
-  }
-
-  // Check that the new quiz name is the correct length
-  if (name.length < 3 || name.length > 30) {
-    return {
-      error: 'INVALID_QUIZ_NAME',
-      message: 'The new quiz name must be between 3 to 30 characters long inclusive'
-    };
+  // Error handling for invalid quiz name
+  const nameError = validateQuizName(name, userId, quizId);
+  if (nameError) {
+    return nameError;
   }
 
   // Update quiz name and time of last edit.
