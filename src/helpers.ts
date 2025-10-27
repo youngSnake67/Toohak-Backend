@@ -1,7 +1,21 @@
 import { getData } from './dataStore';
 import validator from 'validator';
 import { StoredUser, ErrorObject, StoredQuiz } from './interfaces';
-import { error } from 'console';
+
+// CONSTANTS
+const VALID_COLOURS = ['red', 'blue', 'green', 'yellow', 'purple', 'pink', 'orange'];
+
+/**
+ * Generates a specified number of unique, random colors from the valid set.
+ *
+ * @param {number} count - The number of unique colors to generate.
+ * 
+ * @returns {string[]} An array of unique color strings.
+ */
+export function getRandomColours(count: number): string[] {
+  const shuffled = [...VALID_COLOURS].sort(() => 0.5 - Math.random());
+  return shuffled.slice(0, count);
+}
 
 /**
  * A simple helper to create a standardized error object.
@@ -135,3 +149,4 @@ export function validatePassword(password: string): ErrorObject | null {
 
   return null;
 }
+

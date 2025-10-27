@@ -12,20 +12,9 @@ import {
   QuestionIdReturn,
   StoredQuestion,
 } from './interfaces';
-
-// Helper Functions
-const VALID_COLOURS = ['red', 'blue', 'green', 'yellow', 'purple', 'pink', 'orange'];
-
-/**
- * Generates a specified number of unique, random colors from the valid set.
- *
- * @param {number} count - The number of unique colors to generate.
- * @returns {string[]} An array of unique color strings.
- */
-function getRandomColors(count: number): string[] {
-  const shuffled = [...VALID_COLOURS].sort(() => 0.5 - Math.random());
-  return shuffled.slice(0, count);
-}
+import {
+  getRandomColours
+} from './helpers';
 
 /**
  * Removes a question from a given quiz.
@@ -375,7 +364,7 @@ function adminQuizQuestionCreate(
   const newQuestionId = data.questionIdCounter;
 
   // Generate unique random colors for the answers
-  const uniqueColors = getRandomColors(questionBody.answers.length);
+  const uniqueColors = getRandomColours(questionBody.answers.length);
 
   // Construct the new StoredQuestion object
   const newQuestion: StoredQuestion = {
@@ -500,7 +489,7 @@ function adminQuizQuestionUpdate(
   }
 
   // --- Success: Update Question ---
-  const randomColors = getRandomColors(answers.length);
+  const randomColors = getRandomColours(answers.length);
 
   question.question = questionBody.question;
   question.duration = questionBody.duration;
