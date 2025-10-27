@@ -9,7 +9,7 @@ const VALID_COLOURS = ['red', 'blue', 'green', 'yellow', 'purple', 'pink', 'oran
  * Generates a specified number of unique, random colors from the valid set.
  *
  * @param {number} count - The number of unique colors to generate.
- * 
+ *
  * @returns {string[]} An array of unique color strings.
  */
 export function getRandomColours(count: number): string[] {
@@ -19,24 +19,24 @@ export function getRandomColours(count: number): string[] {
 
 /**
  * A simple helper to create a standardized error object.
- * 
+ *
  * @param type - The error type string (e.g. 'UNAUTHORISED').
  * @param message - The error message.
- * 
+ *
  * @returns {ErrorObject} - A formatted error object.
  */
 export function createError(type: string, message: string): ErrorObject {
-  return { 
-    error: type, 
-    message: message 
+  return {
+    error: type,
+    message: message
   };
 }
 
 /**
  * Finds a user by their userId.
- * 
+ *
  * @param userId - The ID of the user to find.
- * 
+ *
  * @returns {StoredUser | undefined} - if found, otherwise undefined.
  */
 export function findUserById(userId: number): StoredUser | undefined {
@@ -45,9 +45,9 @@ export function findUserById(userId: number): StoredUser | undefined {
 
 /**
  * Finds a user by their email.
- * 
+ *
  * @param email - The email of the user to find.
- * 
+ *
  * @returns {StoredUser | undefined} - if found, otherwise undefined.
  */
 export function findUserByEmail(email: string): StoredUser | undefined {
@@ -56,10 +56,10 @@ export function findUserByEmail(email: string): StoredUser | undefined {
 
 /**
  * Finds a quiz by its quizId and verifies whether they own that quiz or not.
- * 
+ *
  * @param userId - The ID of the user who should own the quiz.
  * @param quizId - The ID of the quiz to find.
- * 
+ *
  * @returns {{ quiz: StoredQuiz } | ErrorObject} - An object containing the quiz if found, otherwise error object.
  */
 export function findAndVerifyQuizOwner(userId: number, quizId: number): { quiz: StoredQuiz } | ErrorObject {
@@ -76,10 +76,10 @@ export function findAndVerifyQuizOwner(userId: number, quizId: number): { quiz: 
 
 /**
  * Validates the format and of an email address and whether it is available or not.
- * 
+ *
  * @param email - The email to validate.
  * @param currentUserId (optional) - ID of the user being updated, to exclude their own email from the availability check.
- * 
+ *
  * @returns {ErrorObject | null} - Error object if validation fails, otherwise null.
  */
 export function validateEmail(email: string, currentUserId?: number): ErrorObject | null {
@@ -97,10 +97,10 @@ export function validateEmail(email: string, currentUserId?: number): ErrorObjec
 
 /**
  * Validates the format of a user's first/last name.
- * 
+ *
  * @param name - The name string to validate.
  * @param nameType - A string to customize error message. e.g. first/last name
- * 
+ *
  * @returns {ErrorObject | null} - Error object if validation fails, otherwise null.
  */
 export function validateName(name: string, nameType: string): ErrorObject | null {
@@ -109,11 +109,9 @@ export function validateName(name: string, nameType: string): ErrorObject | null
 
   if (nameType === 'first') {
     errorType = 'INVALID_FIRST_NAME';
-  }
-  else if (nameType === 'last') {
+  } else if (nameType === 'last') {
     errorType = 'INVALID_LAST_NAME';
-  }
-  else {
+  } else {
     return null;
   }
 
@@ -131,9 +129,9 @@ export function validateName(name: string, nameType: string): ErrorObject | null
 
 /**
  * Validates the format of a password.
- * 
+ *
  * @param password - The password string to validate.
- * 
+ *
  * @returns {ErrorObject | null} - Error object if validation fails, otherwise null.
  */
 export function validatePassword(password: string): ErrorObject | null {
@@ -152,11 +150,11 @@ export function validatePassword(password: string): ErrorObject | null {
 
 /**
  * Validates the format and uniqueness of a quiz name for a specific user
- * 
+ *
  * @param name - The quiz name to validate
  * @param userId - The ID of the user who owns the quiz
  * @param quizId (optional) - The ID of the quiz being updated, for exclusion from the duplicate checked
- * 
+ *
  * @returns {ErrorObject | null} - Error object if validation fails, otherwise null.
  */
 export function validateQuizName(name: string, userId: number, quizId?: number): ErrorObject | null {
@@ -179,9 +177,9 @@ export function validateQuizName(name: string, userId: number, quizId?: number):
 
 /**
  * Validates the length of a quiz description
- * 
+ *
  * @param description - The description string to validate
- * 
+ *
  * @returns {ErrorObject | null} - Error object if validation fails, otherwise null
  */
 export function validateQuizDescription(description: string): ErrorObject | null {
@@ -194,11 +192,11 @@ export function validateQuizDescription(description: string): ErrorObject | null
 
 /**
  * Big helper function that validates all properties of a question body object for creating/updating a question
- * 
+ *
  * @param questionBody - The question object from the request
  * @param quiz - The parent quiz object, needed to check total duration
  * @param existingQuestionId (optional) - ID of the question being updated, for duration calculation
- * 
+ *
  * @returns {ErrorObject | null} - Error object if any validation fails, otherwise null
  */
 export function validateQuestionBody(
@@ -212,7 +210,6 @@ export function validateQuestionBody(
   quiz: StoredQuiz,
   existingQuestionId?: number
 ): ErrorObject | null {
-
   // INVALID_QUESTION error handling
   if (questionBody.question.length < 5 || questionBody.question.length > 50) {
     return createError('INVALID_QUESTION', 'Question string must be between 5 and 50 characters');
@@ -246,11 +243,10 @@ export function validateQuestionBody(
   }
 
   // INVALID_TIMELIMIT error handling
-  let currentDuration = quiz.questions.reduce((sum, question) => {
+  const currentDuration = quiz.questions.reduce((sum, question) => {
     if (question.questionId === existingQuestionId) {
       return sum;
-    }
-    else {
+    } else {
       return sum + question.duration;
     }
   }, 0);

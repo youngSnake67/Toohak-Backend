@@ -1,12 +1,10 @@
 import { getData } from './dataStore';
-import validator from 'validator';
 import { DataStore, StoredUser, EmptyObject, ErrorObject, AuthSuccess, UserDetails } from './interfaces';
 import { generateSessionId, getUserIdFromSession, removeSession } from './sessions';
 import {
   createError,
   findUserById,
   findUserByEmail,
-  findAndVerifyQuizOwner,
   validateEmail,
   validateName,
   validatePassword
@@ -66,7 +64,7 @@ function adminAuthLogin(email: string, password: string): ErrorObject | AuthSucc
  */
 function adminAuthLogout(session: string) {
   if (!getUserIdFromSession(session)) {
-     return createError('UNAUTHORISED', 'Session is empty or invalid.');
+    return createError('UNAUTHORISED', 'Session is empty or invalid.');
   }
 
   // remove the session
@@ -110,7 +108,7 @@ function adminUserDetailsUpdate(userId: number, email: string, nameFirst: string
   const lastNameError = validateName(nameLast, 'last');
   if (lastNameError) {
     return lastNameError;
-  }  
+  }
 
   // Main logic for updating user details
   user.email = email;

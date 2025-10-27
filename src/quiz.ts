@@ -6,8 +6,6 @@ import {
   QuizIdReturn,
   EmptyObject,
   StoredQuiz,
-  StoredUser,
-  QuizListItem,
   QuizListReturn,
   QuestionIdReturn,
   StoredQuestion,
@@ -71,7 +69,7 @@ function adminQuizNameUpdate(userId: number, quizId: number, name: string): Empt
 
   // Error handling for UNAUTHORISED user
   if (!user) {
-     return createError('UNAUTHORISED', 'userId is not a valid user.');
+    return createError('UNAUTHORISED', 'userId is not a valid user.');
   }
 
   // Verify existence of user and quiz and the owner of the quiz
@@ -115,7 +113,7 @@ function adminQuizRemove(userId: number, quizId: number): EmptyObject | ErrorObj
 
   // Error handling for UNAUTHORISED user
   if (!user) {
-     return createError('UNAUTHORISED', 'userId is not a valid user.');
+    return createError('UNAUTHORISED', 'userId is not a valid user.');
   }
 
   // Error handling for finding and verifying quiz ownership and existence
@@ -149,7 +147,7 @@ function adminQuizCreate(userId: number, name: string, description: string): Qui
 
   // Error handling for UNAUTHORISED user
   if (!user) {
-     return createError('UNAUTHORISED', 'userId is not a valid user.');
+    return createError('UNAUTHORISED', 'userId is not a valid user.');
   }
 
   // Error handling for invalid quiz name due to invalid length or characters
@@ -361,7 +359,7 @@ function adminQuizList(userId: number): QuizListReturn | ErrorObject {
 
   // Main functionality to create new (not reference) an array to return with list of quizzes
   const quizList = data.quizzes.filter(quiz => quiz.ownerId === userId).map(quiz => ({ quizId: quiz.quizId, name: quiz.name }));
-    
+
   return { quizzes: quizList };
 }
 
@@ -382,7 +380,7 @@ function adminQuizInfo(
 
   // Error handling for UNAUTHORISED user
   if (!user) {
-     return createError('UNAUTHORISED', 'userId is not a valid user.');
+    return createError('UNAUTHORISED', 'userId is not a valid user.');
   }
 
   // Error handling for verification of ownership and existence of quiz
@@ -438,9 +436,9 @@ function adminQuizDescriptionUpdate(userId: number, quizId: number, description:
 
   // Error handling for UNAUTHORISED user
   if (!user) {
-     return createError('UNAUTHORISED', 'userId is not a valid user.');
+    return createError('UNAUTHORISED', 'userId is not a valid user.');
   }
-  
+
   // Error handling for verification of ownership and existence of quiz
   const quizResult = findAndVerifyQuizOwner(userId, quizId);
   if ('error' in quizResult) {
