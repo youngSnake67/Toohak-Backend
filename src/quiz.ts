@@ -66,6 +66,14 @@ function adminQuizQuestionRemove(userId: number, quizId: number, questionId: num
  * @returns {object} - Returns an empty object if successful, otherwise an error object.
  */
 function adminQuizNameUpdate(userId: number, quizId: number, name: string): EmptyObject | ErrorObject {
+  // Check if the user with the given userId exists
+  const user = findUserById(userId);
+
+  // Error handling for UNAUTHORISED user
+  if (!user) {
+     return createError('UNAUTHORISED', 'userId is not a valid user.');
+  }
+
   // Verify existence of user and quiz and the owner of the quiz
   const quizResult = findAndVerifyQuizOwner(userId, quizId);
 
@@ -102,6 +110,14 @@ function adminQuizRemove(userId: number, quizId: number): EmptyObject | ErrorObj
   // Fetch data from dataStore.ts
   const data: DataStore = getData();
 
+  // Check if the user with the given userId exists
+  const user = findUserById(userId);
+
+  // Error handling for UNAUTHORISED user
+  if (!user) {
+     return createError('UNAUTHORISED', 'userId is not a valid user.');
+  }
+
   // Error handling for finding and verifying quiz ownership and existence
   const quizResult = findAndVerifyQuizOwner(userId, quizId);
   if ('error' in quizResult) {
@@ -133,10 +149,7 @@ function adminQuizCreate(userId: number, name: string, description: string): Qui
 
   // Error handling for UNAUTHORISED user
   if (!user) {
-    return {
-      error: 'UNAUTHORISED',
-      message: 'userId is not a valid user.'
-    };
+     return createError('UNAUTHORISED', 'userId is not a valid user.');
   }
 
   // Error handling for invalid quiz name due to invalid length or characters
@@ -346,19 +359,8 @@ function adminQuizList(userId: number): QuizListReturn | ErrorObject {
     return createError('UNAUTHORISED', 'No user was found with that Id');
   }
 
-  // Adds each quiz that the owner owns to the quiz list
-  const quizList: Array<QuizListItem> = [];
-  for (const quiz of data.quizzes) {
-    if (quiz.ownerId === userId) {
-      quizList.push({
-        quizId: quiz.quizId,
-        name: quiz.name
-      });
-    }
-  }
-
   // Main functionality to create new (not reference) an array to return with list of quizzes
-  const userQuizzes = data.quizzes.filter(quiz => quiz.ownerId === userId).map(quiz => ({ quizId: quiz.quizId, name: quiz.name }));
+  const quizList = data.quizzes.filter(quiz => quiz.ownerId === userId).map(quiz => ({ quizId: quiz.quizId, name: quiz.name }));
     
   return { quizzes: quizList };
 }
@@ -375,6 +377,14 @@ function adminQuizInfo(
   userId: number,
   quizId: number
 ): QuizInfo | ErrorObject {
+  // Check if the user with the given userId exists
+  const user = findUserById(userId);
+
+  // Error handling for UNAUTHORISED user
+  if (!user) {
+     return createError('UNAUTHORISED', 'userId is not a valid user.');
+  }
+
   // Error handling for verification of ownership and existence of quiz
   const quizResult = findAndVerifyQuizOwner(userId, quizId);
   if ('error' in quizResult) {
@@ -423,6 +433,14 @@ function adminQuizInfo(
  * @returns {object} - Returns an empty object.
 */
 function adminQuizDescriptionUpdate(userId: number, quizId: number, description: string): ErrorObject | EmptyObject {
+  // Check if the user with the given userId exists
+  const user = findUserById(userId);
+
+  // Error handling for UNAUTHORISED user
+  if (!user) {
+     return createError('UNAUTHORISED', 'userId is not a valid user.');
+  }
+  
   // Error handling for verification of ownership and existence of quiz
   const quizResult = findAndVerifyQuizOwner(userId, quizId);
   if ('error' in quizResult) {
