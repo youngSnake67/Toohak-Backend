@@ -70,12 +70,12 @@ export function findAndVerifyQuizOwner(userId: number, quizId: number): { quiz: 
  */
 export function validateEmail(email: string, currentUserId?: number): ErrorObject | null {
   if (!validator.isEmail(email)) {
-    return createError('INVALID_EMAIL', 'Email format is invalid.');
+    return createError('INVALID_EMAIL', 'The email format is not valid');
   }
 
   const emailTaken = getData().users.find(user => user.email === email && user.userId !== currentUserId);
   if (emailTaken) {
-    return createError('INVALID_EMAIL', 'Email has been taken.');
+    return createError('INVALID_EMAIL', 'Email has been taken');
   }
 
   return null;
@@ -105,7 +105,7 @@ export function validateName(name: string, nameType: string): ErrorObject | null
 
   // Error handling for incorrect name format
   if (name.length < 2 || name.length > 20) {
-    return createError(errorType as string, `${nameType} name must be between 2 and 20 characters long`);
+    return createError(errorType as string, `${nameType} name has invalid length`);
   }
 
   if (!/^[a-zA-Z\s'-]+$/.test(name)) {
