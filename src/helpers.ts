@@ -176,3 +176,18 @@ export function validateQuizName(name: string, userId: number, quizId?: number):
 
   return null;
 }
+
+/**
+ * Validates the length of a quiz description
+ * 
+ * @param description - The description string to validate
+ * 
+ * @returns {ErrorObject | null} - Error object if validation fails, otherwise null
+ */
+export function validateQuizDescription(description: string): ErrorObject | null {
+  if (description.length > 100) {
+    return createError('INVALID_DESCRIPTION', 'Description cannot be more 100 characters long');
+  }
+
+  return null;
+}
