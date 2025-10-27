@@ -65,14 +65,8 @@ function adminAuthLogin(email: string, password: string): ErrorObject | AuthSucc
  * @returns {EmptyObject} - Returns an empty object indicating successful logout of session.
  */
 function adminAuthLogout(session: string) {
-  // Only remove a session that exists
-  const userId = getUserIdFromSession(session);
-
-  if (!userId) {
-    return {
-      error: 'UNAUTHORISED',
-      message: 'Session is empty or invalid',
-    };
+  if (!getUserIdFromSession(session)) {
+     return createError('UNAUTHORISED', 'Session is empty or invalid.');
   }
 
   // remove the session
