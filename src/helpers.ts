@@ -150,3 +150,29 @@ export function validatePassword(password: string): ErrorObject | null {
   return null;
 }
 
+/**
+ * Validates the format and uniqueness of a quiz name for a specific user
+ * 
+ * @param name - The quiz name to validate
+ * @param userId - The ID of the user who owns the quiz
+ * @param quizId (optional) - The ID of the quiz being updated, for exclusion from the duplicate checked
+ * 
+ * @returns {ErrorObject | null} - Error object if validation fails, otherwise null.
+ */
+export function validateQuizName(name: string, userId: number, quizId?: number): ErrorObject | null {
+  if (name.length < 3 || name.length > 30) {
+    return createError('INVALID_QUIZ_NAME', 'Name must be between 3 and 30 characters long');
+  }
+
+  if (!/^[a-zA-Z0-9 ]+$/.test(name)) {
+    return createError('INVALID_QUIZ_NAME', 'Name has invalid characters bro');
+  }
+
+  const isDuplicate = getData().quizzes.some(quiz => quiz.ownerId === userId && quiz.name === name && quiz.quizId !== quizId);
+
+  if (isDuplicate) {
+    return createError('DUPLICATE_QUIZ_NAME', 'Name is already used by another quiz you own');
+  }
+
+  return null;
+}
