@@ -102,34 +102,14 @@ function adminQuizRemove(userId: number, quizId: number): EmptyObject | ErrorObj
   // Fetch data from dataStore.ts
   const data: DataStore = getData();
 
-  // Check if the user exists
-  const user: StoredUser | undefined = data.users.find(currUser => currUser.userId === userId);
-  if (!user) {
-    return {
-      error: 'UNAUTHORISED',
-      message: 'No user was found with that Id'
-    };
+  // Error handling for finding and verifying quiz ownership and existence
+  const quizResult = findAndVerifyQuizOwner(userId, quizId);
+  if ('error' in quizResult) {
+    return quizResult;
   }
 
-  // Ensure quiz exists
-  const quiz: StoredQuiz | undefined = data.quizzes.find(currQuiz => currQuiz.quizId === quizId);
-  if (!quiz) {
-    return {
-      error: 'INVALID_QUIZ_ID',
-      message: 'Could not find that quiz'
-    };
-  };
-
-  // Check if the quiz belongs to the given user
-  if (quiz.ownerId !== userId) {
-    return {
-      error: 'INVALID_QUIZ_ID',
-      message: 'The quiz does not belong to this user'
-    };
-  };
-
   // Find the quiz index and remove it from the array of quizzes in data
-  const quizIndex: number = data.quizzes.findIndex(q => q.quizId === quizId);
+  const quizIndex: number = data.quizzes.findIndex(quiz => quiz.quizId === quizId);
   data.quizzes.splice(quizIndex, 1);
 
   return {};
