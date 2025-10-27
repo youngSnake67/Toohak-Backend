@@ -27,3 +27,14 @@ export function createError(type: string, message: string): ErrorObject {
 export function findUserById(userId: number): StoredUser | undefined {
   return getData().users.find(user => user.userId === userId);
 }
+
+/**
+ * Finds a user by their email.
+ * 
+ * @param email - The email of the user to find.
+ * 
+ * @returns {StoredUser | undefined} - if found, otherwise undefined.
+ */
+export function findUserByEmail(email: string): StoredUser | undefined {
+  return getData().users.find(user => user.email === email);
+}
