@@ -122,7 +122,7 @@ export function validateName(name: string, nameType: string): ErrorObject | null
  * 
  * @returns {ErrorObject | null} - Error object if validation fails, otherwise null.
  */
-export function validatePasswordFormat(password: string): ErrorObject | null {
+export function validatePassword(password: string): ErrorObject | null {
   // Error handling for invalid password length
   if (password.length < 8) {
     return createError('INVALID_PASSWORD', 'Password must be at least 8 characters long.');
