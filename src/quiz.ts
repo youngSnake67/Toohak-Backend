@@ -457,20 +457,14 @@ function adminQuizDescriptionUpdate(userId: number, quizId: number, description:
  * @returns {object} - Returns the quizId value of the newly created quiz.
  */
 function adminQuizThumbnailUpdate(userId: number, quizId: number, thumbnailUrl: string): EmptyObject | ErrorObject {
-  // Fetch data from dataStore
-  const data: DataStore = getData();
-  const quizData = data.quizzes;
-
-  // Find selected quiz in dataStore array
-  const quiz = quizData.find(quiz => quiz.quizId === quizId);
-
-  // Error handling for non-existent quiz or incorrect user owner
-  if (!quiz || quiz.ownerId !== userId) {
-    return {
-      error: 'INVALID_QUIZ_ID',
-      message: 'Valid session is provided, but user is not an owner of this quiz, or quiz does not exist'
-    };
+  // Error handling for verification of ownership and existence of quiz
+  const quizResult = findAndVerifyQuizOwner(userId, quizId);
+  if ('error' in quizResult) {
+    return quizResult;
   }
+
+  // Otherwise success case
+  const { quiz } = quizResult;
 
   // Error handling for invalid extension or protocol in URL
   const lowercaseUrl = thumbnailUrl.toLowerCase();
@@ -478,10 +472,7 @@ function adminQuizThumbnailUpdate(userId: number, quizId: number, thumbnailUrl: 
   const validProtocol = lowercaseUrl.startsWith('http://') || lowercaseUrl.startsWith('https://');
 
   if (!validExtension || !validProtocol) {
-    return {
-      error: 'INVALID_THUMBNAIL',
-      message: 'The thumbnailUrl does not end with one of the following filetypes (case insensitive): jpg, jpeg, png OR oes not begin with http:// or https://'
-    };
+    return createError('INVALID_THUMBNAIL', 'The thumbnailUrl does not end with one of the following filetypes (case insensitive): jpg, jpeg, png OR oes not begin with http:// or https://');
   }
 
   // Success case and main functionality
