@@ -257,18 +257,12 @@ function adminAuthRegister(
  * @property {number} user.numFailedPasswordsSinceLastLogin - Number of failed attempts since last login.
  */
 function adminUserDetails(userId: number): UserDetails | ErrorObject {
-  // Fetch current data for users
-  const data: DataStore = getData();
-
-  // Check if the user with the given userId exists
-  const user = data.users.find(user => user.userId === userId);
+  // Fetch and find user in data
+  const user = findUserById(userId);
 
   // Handle invalid userId
   if (!user) {
-    return {
-      error: 'UNAUTHORISED',
-      message: 'userId is not a valid user'
-    };
+    return createError('UNAUTHORISED', 'userId is not a valid user.');
   }
 
   // On success, return the user's details in the specified format
