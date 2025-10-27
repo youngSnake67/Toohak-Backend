@@ -17,3 +17,13 @@ export function createError(type: string, message: string): ErrorObject {
   };
 }
 
+/**
+ * Finds a user by their userId.
+ * 
+ * @param userId - The ID of the user to find.
+ * 
+ * @returns {StoredUser | undefined} - if found, otherwise undefined.
+ */
+export function findUserById(userId: number): StoredUser | undefined {
+  return getData().users.find(user => user.userId === userId);
+}
