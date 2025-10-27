@@ -341,12 +341,9 @@ function adminQuizList(userId: number): QuizListReturn | ErrorObject {
   const data: DataStore = getData();
 
   // Checks if the user exists
-  const user: StoredUser | undefined = data.users.find(currUser => currUser.userId === userId);
+  const user = findUserById(userId);
   if (!user) {
-    return {
-      error: 'UNAUTHORISED',
-      message: 'No user was found with that Id'
-    };
+    return createError('UNAUTHORISED', 'No user was found with that Id');
   }
 
   // Adds each quiz that the owner owns to the quiz list
@@ -360,6 +357,9 @@ function adminQuizList(userId: number): QuizListReturn | ErrorObject {
     }
   }
 
+  // Main functionality to create new (not reference) an array to return with list of quizzes
+  const userQuizzes = data.quizzes.filter(quiz => quiz.ownerId === userId).map(quiz => ({ quizId: quiz.quizId, name: quiz.name }));
+    
   return { quizzes: quizList };
 }
 
