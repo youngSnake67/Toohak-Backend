@@ -189,97 +189,28 @@ function adminAuthRegister(
   // Fetch data from dataStore
   const data: DataStore = getData();
 
-  // Error handling for a invalid email
-  if (!validator.isEmail(email)) {
-    return {
-      error: 'INVALID_EMAIL',
-      message: 'Email format is invalid'
-    };
+  // All error handling for invalid email due to unavailability or incorrect format
+  const emailError = validateEmail(email);
+  if (emailError) {
+    return emailError;
   }
 
-  // Error handling an email registration to an email that already exists
-  if (data.users.find((user: StoredUser) => user.email === email)) {
-    return {
-      error: 'INVALID_EMAIL',
-      message: 'Email is already registered'
-    };
+  // All error handling for invalid password due to invalid characters or length
+  const passwordError = validatePassword(password);
+  if (passwordError) {
+    return passwordError;
   }
 
-  // Error handling for a invalid password length
-  if (password.length < 8) {
-    return {
-      error: 'INVALID_PASSWORD',
-      message: 'Password must be at least 8 characters long'
-    };
+  // All error handling for invalid first name due to invalid characters or length
+  const firstNameError = validateName(nameFirst, 'first');
+  if (firstNameError) {
+    return firstNameError;
   }
 
-  // Error handling for a invalid password due to a missing letter or number
-  const hasLetter = /[a-zA-Z]/.test(password);
-  const hasNumber = /\d/.test(password);
-
-  if (!hasLetter || !hasNumber) {
-    return {
-      error: 'INVALID_PASSWORD',
-      message: 'Password must contain at least one letter and one number'
-    };
-  }
-
-  // Error handling for invalid firstname character lengths
-  if (nameFirst.length < 2 || nameFirst.length > 20) {
-    return {
-      error: 'INVALID_FIRST_NAME',
-      message: 'First name has invalid length'
-    };
-  }
-
-  // Error handling for invalid firstname due to an invalid character.
-  // VALID characters include:
-  // - Characters in the alphabet
-  // - Spaces
-  // - Hyphens
-  // - Apostrophes
-  for (const letter of nameFirst) {
-    if (
-      !(letter >= 'a' && letter <= 'z')
-      && !(letter >= 'A' && letter <= 'Z')
-      && letter !== ' '
-      && letter !== '-'
-      && letter !== '\''
-    ) {
-      return {
-        error: 'INVALID_FIRST_NAME',
-        message: 'First name contains invalid character'
-      };
-    }
-  }
-
-  // Error handling for invalid lastname character lengths
-  if (nameLast.length < 2 || nameLast.length > 20) {
-    return {
-      error: 'INVALID_LAST_NAME',
-      message: 'Last name has invalid length'
-    };
-  }
-
-  // Error handling for invalid lastname due to an invalid character.
-  // VALID characters include:
-  // - Characters in the alphabet
-  // - Spaces
-  // - Hyphens
-  // - Apostrophes
-  for (const letter of nameLast) {
-    if (
-      !(letter >= 'a' && letter <= 'z')
-      && !(letter >= 'A' && letter <= 'Z')
-      && letter !== ' '
-      && letter !== '-'
-      && letter !== '\''
-    ) {
-      return {
-        error: 'INVALID_LAST_NAME',
-        message: 'Last name contains invalid character'
-      };
-    }
+  // All error handling for invalid last name due to invalid characters or length
+  const lastNameError = validateName(nameLast, 'last');
+  if (lastNameError) {
+    return lastNameError;
   }
 
   // Create new user main logic
