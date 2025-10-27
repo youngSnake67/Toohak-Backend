@@ -6,26 +6,19 @@ import {
   QuizIdReturn,
   EmptyObject,
   StoredQuiz,
-  StoredUser,
-  QuizListItem,
   QuizListReturn,
   QuestionIdReturn,
   StoredQuestion,
 } from './interfaces';
-
-// Helper Functions
-const VALID_COLOURS = ['red', 'blue', 'green', 'yellow', 'purple', 'pink', 'orange'];
-
-/**
- * Generates a specified number of unique, random colors from the valid set.
- *
- * @param {number} count - The number of unique colors to generate.
- * @returns {string[]} An array of unique color strings.
- */
-function getRandomColors(count: number): string[] {
-  const shuffled = [...VALID_COLOURS].sort(() => 0.5 - Math.random());
-  return shuffled.slice(0, count);
-}
+import {
+  createError,
+  findUserById,
+  findAndVerifyQuizOwner,
+  validateQuizName,
+  validateQuizDescription,
+  validateQuestionBody,
+  getRandomColours
+} from './helpers';
 
 /**
  * Removes a question from a given quiz.
@@ -37,42 +30,21 @@ function getRandomColors(count: number): string[] {
  * @returns {object} - Returns an empty object if successful, otherwise an error object.
  */
 function adminQuizQuestionRemove(userId: number, quizId: number, questionId: number): EmptyObject | ErrorObject {
-  // Fetch data from dataStore.ts
-  const data: DataStore = getData();
+  // Verify existence of user and quiz and the owner of the quiz
+  const quizResult = findAndVerifyQuizOwner(userId, quizId);
 
-  // Check if the user exists
-  const user: StoredUser | undefined = data.users.find(currUser => currUser.userId === userId);
-  if (!user) {
-    return {
-      error: 'UNAUTHORISED',
-      message: 'No user was found with that Id'
-    };
+  // Error handling after verification
+  if ('error' in quizResult) {
+    return quizResult;
   }
 
-  // Ensure quiz exists
-  const quiz: StoredQuiz | undefined = data.quizzes.find(currQuiz => currQuiz.quizId === quizId);
-  if (!quiz) {
-    return {
-      error: 'INVALID_QUIZ_ID',
-      message: 'Could not find that quiz'
-    };
-  };
-
-  // ensure quiz belongs to user
-  if (quiz.ownerId !== userId) {
-    return {
-      error: 'INVALID_QUIZ_ID',
-      message: 'Quiz does not belong to the user'
-    };
-  }
+  // Otherwise on success
+  const { quiz } = quizResult;
 
   // Ensure question exists in the quiz
   const questionIndex = quiz.questions.findIndex(currQues => currQues.questionId === questionId);
   if (questionIndex === -1) {
-    return {
-      error: 'INVALID_QUESTION_ID',
-      message: 'Could not find that question in the quiz'
-    };
+    return createError('INVALID_QUESTION_ID', 'Could not find that question in the quiz');
   };
 
   // Delete the question from the quiz list of questions
@@ -92,64 +64,29 @@ function adminQuizQuestionRemove(userId: number, quizId: number, questionId: num
  * @returns {object} - Returns an empty object if successful, otherwise an error object.
  */
 function adminQuizNameUpdate(userId: number, quizId: number, name: string): EmptyObject | ErrorObject {
-  // Fetch data from dataStore.ts
-  const data: DataStore = getData();
+  // Check if the user with the given userId exists
+  const user = findUserById(userId);
 
-  // Check if the user exists
-  const user: StoredUser | undefined = data.users.find(currUser => currUser.userId === userId);
+  // Error handling for UNAUTHORISED user
   if (!user) {
-    return {
-      error: 'UNAUTHORISED',
-      message: 'No user was found with that Id'
-    };
+    return createError('UNAUTHORISED', 'userId is not a valid user.');
   }
 
-  // Check if the quiz name has any special characters
-  const hasInvalidChar: boolean = /[^a-zA-Z0-9 ]/.test(name);
-  if (hasInvalidChar) {
-    return {
-      error: 'INVALID_QUIZ_NAME',
-      message: 'Only use alphanumeric characters and space in the name'
-    };
+  // Verify existence of user and quiz and the owner of the quiz
+  const quizResult = findAndVerifyQuizOwner(userId, quizId);
+
+  // Error handling after verification
+  if ('error' in quizResult) {
+    return quizResult;
   }
 
-  // Ensure quiz exists
-  const quiz: StoredQuiz | undefined = data.quizzes.find(currQuiz => currQuiz.quizId === quizId);
-  if (!quiz) {
-    return {
-      error: 'INVALID_QUIZ_ID',
-      message: 'Could not find that quiz'
-    };
-  };
+  // Otherwise on success
+  const { quiz } = quizResult;
 
-  // Check if the quiz belongs to the given user
-  if (quiz.ownerId !== userId) {
-    return {
-      error: 'INVALID_QUIZ_ID',
-      message: 'The quiz does not belong to this user'
-    };
-  };
-
-  // Check that the new quiz name does not already exist in the user's quizzes
-  const existingName: StoredQuiz | undefined = data.quizzes.find(
-    aQuiz => aQuiz.name === name
-      && aQuiz.ownerId === userId
-      && aQuiz.quizId !== quizId
-  );
-
-  if (existingName) {
-    return {
-      error: 'DUPLICATE_QUIZ_NAME',
-      message: 'This name is already taken by another quiz owned by the same user'
-    };
-  }
-
-  // Check that the new quiz name is the correct length
-  if (name.length < 3 || name.length > 30) {
-    return {
-      error: 'INVALID_QUIZ_NAME',
-      message: 'The new quiz name must be between 3 to 30 characters long inclusive'
-    };
+  // Error handling for invalid quiz name
+  const nameError = validateQuizName(name, userId, quizId);
+  if (nameError) {
+    return nameError;
   }
 
   // Update quiz name and time of last edit.
@@ -171,34 +108,22 @@ function adminQuizRemove(userId: number, quizId: number): EmptyObject | ErrorObj
   // Fetch data from dataStore.ts
   const data: DataStore = getData();
 
-  // Check if the user exists
-  const user: StoredUser | undefined = data.users.find(currUser => currUser.userId === userId);
+  // Check if the user with the given userId exists
+  const user = findUserById(userId);
+
+  // Error handling for UNAUTHORISED user
   if (!user) {
-    return {
-      error: 'UNAUTHORISED',
-      message: 'No user was found with that Id'
-    };
+    return createError('UNAUTHORISED', 'userId is not a valid user.');
   }
 
-  // Ensure quiz exists
-  const quiz: StoredQuiz | undefined = data.quizzes.find(currQuiz => currQuiz.quizId === quizId);
-  if (!quiz) {
-    return {
-      error: 'INVALID_QUIZ_ID',
-      message: 'Could not find that quiz'
-    };
-  };
-
-  // Check if the quiz belongs to the given user
-  if (quiz.ownerId !== userId) {
-    return {
-      error: 'INVALID_QUIZ_ID',
-      message: 'The quiz does not belong to this user'
-    };
-  };
+  // Error handling for finding and verifying quiz ownership and existence
+  const quizResult = findAndVerifyQuizOwner(userId, quizId);
+  if ('error' in quizResult) {
+    return quizResult;
+  }
 
   // Find the quiz index and remove it from the array of quizzes in data
-  const quizIndex: number = data.quizzes.findIndex(q => q.quizId === quizId);
+  const quizIndex: number = data.quizzes.findIndex(quiz => quiz.quizId === quizId);
   data.quizzes.splice(quizIndex, 1);
 
   return {};
@@ -216,48 +141,25 @@ function adminQuizRemove(userId: number, quizId: number): EmptyObject | ErrorObj
 function adminQuizCreate(userId: number, name: string, description: string): QuizIdReturn | ErrorObject {
   // Fetch data for users and quizzes in dataStore
   const data: DataStore = getData();
-  const userData = data.users;
-  const quizData = data.quizzes;
 
   // Check if the user with the given userId exists
-  const user = userData.find(user => user.userId === userId);
+  const user = findUserById(userId);
 
   // Error handling for UNAUTHORISED user
   if (!user) {
-    return {
-      error: 'UNAUTHORISED',
-      message: 'userId is not a valid user.'
-    };
+    return createError('UNAUTHORISED', 'userId is not a valid user.');
   }
 
-  // Error handling for INVALID_QUIZ_NAME
-  if (name.length < 3 || name.length > 30) {
-    return {
-      error: 'INVALID_QUIZ_NAME',
-      message: 'Name is either less than 3 characters long or more than 30 characters long.'
-    };
-  } else if (!/^[a-zA-Z0-9 ]+$/.test(name)) {
-    return {
-      error: 'INVALID_QUIZ_NAME',
-      message: 'Name contains invalid characters. Valid characters are alphanumeric and spaces.'
-    };
+  // Error handling for invalid quiz name due to invalid length or characters
+  const nameError = validateQuizName(name, userId);
+  if (nameError) {
+    return nameError;
   }
 
-  // Error handling DUPLICATE_QUIZ_NAME
-  const isDuplicate = quizData.some(quiz => quiz.ownerId === userId && quiz.name === name);
-  if (isDuplicate) {
-    return {
-      error: 'DUPLICATE_QUIZ_NAME',
-      message: 'Name is already used by the current logged in user for another quiz.'
-    };
-  }
-
-  // Error handling INVALID_DESCRIPTION
-  if (description.length > 100) {
-    return {
-      error: 'INVALID_DESCRIPTION',
-      message: 'Description is more than 100 characters in length (note: empty strings are OK).'
-    };
+  // Error handling for invalid quiz description due to invalid length
+  const descError = validateQuizDescription(description);
+  if (descError) {
+    return descError;
   }
 
   // Increment and assign the new unique quizId
@@ -279,7 +181,7 @@ function adminQuizCreate(userId: number, name: string, description: string): Qui
   };
 
   // Update dataStore with the newQuiz
-  quizData.push(newQuiz);
+  data.quizzes.push(newQuiz);
 
   // Return the new quizId
   return {
@@ -312,61 +214,24 @@ function adminQuizQuestionCreate(
     answers: { answer: string; correct: boolean }[];
   }
 ): QuestionIdReturn | ErrorObject {
+  // Fetch data from dataStore
   const data: DataStore = getData();
 
-  // Authorisation Checks (403)
-  const quiz = data.quizzes.find(q => q.quizId === quizId);
-  if (!quiz) {
-    return { error: 'INVALID_QUIZ_ID', message: 'Quiz ID does not refer to a valid quiz.' };
-  }
-  if (quiz.ownerId !== userId) {
-    return { error: 'INVALID_QUIZ_ID', message: 'User is not an owner of this quiz.' };
+  // Verify existence and ownership of quiz
+  const quizResult = findAndVerifyQuizOwner(userId, quizId);
+
+  // Error handling
+  if ('error' in quizResult) {
+    return quizResult;
   }
 
-  // Input Validation (400)
-  // INVALID_QUESTION
-  if (questionBody.question.length < 5 || questionBody.question.length > 50) {
-    return { error: 'INVALID_QUESTION', message: 'Question string must be between 5 and 50 characters.' };
-  }
-  if (questionBody.points < 1 || questionBody.points > 10) {
-    return { error: 'INVALID_QUESTION', message: 'Points must be between 1 and 10.' };
-  }
+  // Otherwise on a success case
+  const { quiz } = quizResult;
 
-  // INVALID_ANSWERS
-  if (questionBody.answers.length < 2 || questionBody.answers.length > 6) {
-    return { error: 'INVALID_ANSWERS', message: 'Must provide between 2 and 6 answers.' };
-  }
-  if (!questionBody.answers.some(a => a.correct)) {
-    return { error: 'INVALID_ANSWERS', message: 'At least one answer must be correct.' };
-  }
-  const answerStrings = questionBody.answers.map(a => a.answer);
-  if (new Set(answerStrings).size !== answerStrings.length) {
-    return { error: 'INVALID_ANSWERS', message: 'Answer strings must not be duplicates.' };
-  }
-  for (const answer of questionBody.answers) {
-    if (answer.answer.length < 1 || answer.answer.length > 30) {
-      return { error: 'INVALID_ANSWERS', message: 'Each answer must be between 1 and 30 characters.' };
-    }
-  }
-
-  // INVALID_TIMELIMIT
-  const currentDuration = quiz.questions.reduce((sum, q) => sum + q.duration, 0);
-  if (questionBody.duration <= 0) {
-    return { error: 'INVALID_TIMELIMIT', message: 'Question duration must be a positive number.' };
-  }
-  if (currentDuration + questionBody.duration > 180) {
-    return { error: 'INVALID_TIMELIMIT', message: 'Total quiz duration cannot exceed 3 minutes.' };
-  }
-
-  // INVALID_THUMBNAIL
-  if (questionBody.thumbnailUrl === '') {
-    return { error: 'INVALID_THUMBNAIL', message: 'Thumbnail URL cannot be an empty string.' };
-  }
-  if (!questionBody.thumbnailUrl.startsWith('http://') && !questionBody.thumbnailUrl.startsWith('https://')) {
-    return { error: 'INVALID_THUMBNAIL', message: 'Thumbnail URL must start with http:// or https://.' };
-  }
-  if (!/\.(jpg|jpeg|png)$/i.test(questionBody.thumbnailUrl)) {
-    return { error: 'INVALID_THUMBNAIL', message: 'Thumbnail URL must end with .jpg, .jpeg, or .png.' };
+  // Error handling for invalid or valid elements in question body
+  const validationError = validateQuestionBody(questionBody, quiz);
+  if (validationError) {
+    return validationError;
   }
 
   // Success Logic
@@ -375,7 +240,7 @@ function adminQuizQuestionCreate(
   const newQuestionId = data.questionIdCounter;
 
   // Generate unique random colors for the answers
-  const uniqueColors = getRandomColors(questionBody.answers.length);
+  const uniqueColors = getRandomColours(questionBody.answers.length);
 
   // Construct the new StoredQuestion object
   const newQuestion: StoredQuestion = {
@@ -432,81 +297,38 @@ function adminQuizQuestionUpdate(
     answers: { answer: string; correct: boolean }[];
   }
 ): EmptyObject | ErrorObject {
+  // Fetch data
   const data: DataStore = getData();
 
-  // --- Authorisation & Ownership Checks ---
-  const quiz = data.quizzes.find(q => q.quizId === quizId);
-  if (!quiz) {
-    return { error: 'INVALID_QUIZ_ID', message: 'Quiz does not exist.' };
-  }
-  if (quiz.ownerId !== userId) {
-    return { error: 'INVALID_QUIZ_ID', message: 'User is not the owner of this quiz.' };
+  // Error handling for verification of ownership and existence of quiz
+  const quizResult = findAndVerifyQuizOwner(userId, quizId);
+  if ('error' in quizResult) {
+    return quizResult;
   }
 
-  const question = quiz.questions.find(q => q.questionId === questionId);
+  // Otherwise success case
+  const { quiz } = quizResult;
+
+  // Error handling for invalid question ID
+  const question = quiz.questions.find(quiz => quiz.questionId === questionId);
   if (!question) {
-    return { error: 'INVALID_QUESTION_ID', message: 'Question ID does not exist in this quiz.' };
+    return createError('INVALID_QUESTION_ID', 'Question ID does not exist in this quiz');
   }
 
-  // --- Validation Section ---
-  // INVALID_QUESTION
-  if (questionBody.question.length < 5 || questionBody.question.length > 50) {
-    return { error: 'INVALID_QUESTION', message: 'Question text must be between 5 and 50 characters.' };
-  }
-  if (questionBody.points < 1 || questionBody.points > 10) {
-    return { error: 'INVALID_QUESTION', message: 'Points must be between 1 and 10.' };
-  }
-
-  // INVALID_ANSWERS
-  const answers = questionBody.answers;
-  if (answers.length < 2 || answers.length > 6) {
-    return { error: 'INVALID_ANSWERS', message: 'Number of answers must be between 2 and 6.' };
-  }
-  const answerStrings = answers.map(a => a.answer);
-  if (new Set(answerStrings).size !== answers.length) {
-    return { error: 'INVALID_ANSWERS', message: 'Duplicate answers are not allowed.' };
-  }
-  for (const a of answers) {
-    if (a.answer.length < 1 || a.answer.length > 30) {
-      return { error: 'INVALID_ANSWERS', message: 'Each answer must be between 1 and 30 characters.' };
-    }
-  }
-  if (!answers.some(a => a.correct)) {
-    return { error: 'INVALID_ANSWERS', message: 'At least one answer must be correct.' };
-  }
-
-  // INVALID_TIMELIMIT
-  const otherQuestionsDuration = quiz.questions
-    .filter(q => q.questionId !== questionId)
-    .reduce((sum, q) => sum + q.duration, 0);
-
-  if (questionBody.duration <= 0) {
-    return { error: 'INVALID_TIMELIMIT', message: 'Time limit must be greater than 0.' };
-  }
-  if (otherQuestionsDuration + questionBody.duration > 180) {
-    return { error: 'INVALID_TIMELIMIT', message: 'Total quiz duration cannot exceed 3 minutes (180 seconds).' };
-  }
-
-  // INVALID_THUMBNAIL
-  const url = questionBody.thumbnailUrl.toLowerCase();
-  if (url === '') {
-    return { error: 'INVALID_THUMBNAIL', message: 'Thumbnail URL cannot be empty.' };
-  }
-  if (!url.startsWith('http://') && !url.startsWith('https://')) {
-    return { error: 'INVALID_THUMBNAIL', message: 'Thumbnail must start with http:// or https://.' };
-  }
-  if (!url.endsWith('.jpg') && !url.endsWith('.jpeg') && !url.endsWith('.png')) {
-    return { error: 'INVALID_THUMBNAIL', message: 'Thumbnail must end with .jpg, .jpeg, or .png.' };
+  // Error handling for invalid or valid elements in question body
+  const validationError = validateQuestionBody(questionBody, quiz, questionId);
+  if (validationError) {
+    return validationError;
   }
 
   // --- Success: Update Question ---
-  const randomColors = getRandomColors(answers.length);
+  const randomColors = getRandomColours(questionBody.answers.length);
 
   question.question = questionBody.question;
   question.duration = questionBody.duration;
   question.points = questionBody.points;
   question.thumbnailUrl = questionBody.thumbnailUrl;
-  question.answers = answers.map((a, i) => ({
+  question.answers = questionBody.answers.map((a, i) => ({
     answerId: question.answers[i]?.answerId ?? ++data.answerIdCounter,
     answer: a.answer,
     correct: a.correct,
@@ -530,24 +352,13 @@ function adminQuizList(userId: number): QuizListReturn | ErrorObject {
   const data: DataStore = getData();
 
   // Checks if the user exists
-  const user: StoredUser | undefined = data.users.find(currUser => currUser.userId === userId);
+  const user = findUserById(userId);
   if (!user) {
-    return {
-      error: 'UNAUTHORISED',
-      message: 'No user was found with that Id'
-    };
+    return createError('UNAUTHORISED', 'No user was found with that Id');
   }
 
-  // Adds each quiz that the owner owns to the quiz list
-  const quizList: Array<QuizListItem> = [];
-  for (const quiz of data.quizzes) {
-    if (quiz.ownerId === userId) {
-      quizList.push({
-        quizId: quiz.quizId,
-        name: quiz.name
-      });
-    }
-  }
+  // Main functionality to create new (not reference) an array to return with list of quizzes
+  const quizList = data.quizzes.filter(quiz => quiz.ownerId === userId).map(quiz => ({ quizId: quiz.quizId, name: quiz.name }));
 
   return { quizzes: quizList };
 }
@@ -564,34 +375,22 @@ function adminQuizInfo(
   userId: number,
   quizId: number
 ): QuizInfo | ErrorObject {
-  // Fetch data from dataStore.ts
-  const data: DataStore = getData();
+  // Check if the user with the given userId exists
+  const user = findUserById(userId);
 
-  // Check userId is a valid user
-  const user = data.users.find(u => u.userId === userId);
+  // Error handling for UNAUTHORISED user
   if (!user) {
-    return {
-      error: 'UNAUTHORISED',
-      message: 'userId is not valid'
-    };
+    return createError('UNAUTHORISED', 'userId is not a valid user.');
   }
 
-  // Check quizId refers to a valid quiz
-  const quiz = data.quizzes.find(q => q.quizId === quizId);
-  if (!quiz) {
-    return {
-      error: 'INVALID_QUIZ_ID',
-      message: 'quizId does not refer to a valid quiz'
-    };
+  // Error handling for verification of ownership and existence of quiz
+  const quizResult = findAndVerifyQuizOwner(userId, quizId);
+  if ('error' in quizResult) {
+    return quizResult;
   }
 
-  // Check quizId refers to a quiz that this user owns
-  if (quiz.ownerId !== userId) {
-    return {
-      error: 'INVALID_QUIZ_ID',
-      message: 'quizId does not refer to a quiz that this user owns'
-    };
-  }
+  // Otherwise success case
+  const { quiz } = quizResult;
 
   // Calculate total quiz duration by summing up the duration of each question
   const totalDuration = quiz.questions.reduce((sum, question) => sum + question.duration, 0);
@@ -632,35 +431,27 @@ function adminQuizInfo(
  * @returns {object} - Returns an empty object.
 */
 function adminQuizDescriptionUpdate(userId: number, quizId: number, description: string): ErrorObject | EmptyObject {
-  // Fetch latest user and quiz data
-  const data: DataStore = getData();
+  // Check if the user with the given userId exists
+  const user = findUserById(userId);
 
-  // Get user object that matches the userId parameter
-  const user = data.users.find(user => user.userId === userId);
-  // Get quiz object that matches the quiz
-  const quiz = data.quizzes.find(quiz => quiz.quizId === quizId);
-
-  // Error checking for user, quiz, description length
+  // Error handling for UNAUTHORISED user
   if (!user) {
-    return {
-      error: 'UNAUTHORISED',
-      message: 'userId is not a valid user'
-    };
-  } else if (!quiz) {
-    return {
-      error: 'INVALID_QUIZ_ID',
-      message: 'quizId does not refer to a valid quiz'
-    };
-  } else if (quiz.ownerId !== userId) {
-    return {
-      error: 'INVALID_QUIZ_ID',
-      message: 'quizId does not refer to a quiz that this user owns'
-    };
-  } else if (description.length > 100) {
-    return {
-      error: 'INVALID_DESCRIPTION',
-      message: 'Description is more than 100 characters in length'
-    };
+    return createError('UNAUTHORISED', 'userId is not a valid user.');
+  }
+
+  // Error handling for verification of ownership and existence of quiz
+  const quizResult = findAndVerifyQuizOwner(userId, quizId);
+  if ('error' in quizResult) {
+    return quizResult;
+  }
+
+  // Otherwise success case
+  const { quiz } = quizResult;
+
+  // Error handling for invalid quiz description due to invalid length
+  const descError = validateQuizDescription(description);
+  if (descError) {
+    return descError;
   }
 
   // Update quiz's description
@@ -682,20 +473,14 @@ function adminQuizDescriptionUpdate(userId: number, quizId: number, description:
  * @returns {object} - Returns the quizId value of the newly created quiz.
  */
 function adminQuizThumbnailUpdate(userId: number, quizId: number, thumbnailUrl: string): EmptyObject | ErrorObject {
-  // Fetch data from dataStore
-  const data: DataStore = getData();
-  const quizData = data.quizzes;
-
-  // Find selected quiz in dataStore array
-  const quiz = quizData.find(quiz => quiz.quizId === quizId);
-
-  // Error handling for non-existent quiz or incorrect user owner
-  if (!quiz || quiz.ownerId !== userId) {
-    return {
-      error: 'INVALID_QUIZ_ID',
-      message: 'Valid session is provided, but user is not an owner of this quiz, or quiz does not exist'
-    };
+  // Error handling for verification of ownership and existence of quiz
+  const quizResult = findAndVerifyQuizOwner(userId, quizId);
+  if ('error' in quizResult) {
+    return quizResult;
   }
+
+  // Otherwise success case
+  const { quiz } = quizResult;
 
   // Error handling for invalid extension or protocol in URL
   const lowercaseUrl = thumbnailUrl.toLowerCase();
@@ -703,10 +488,7 @@ function adminQuizThumbnailUpdate(userId: number, quizId: number, thumbnailUrl: 
   const validProtocol = lowercaseUrl.startsWith('http://') || lowercaseUrl.startsWith('https://');
 
   if (!validExtension || !validProtocol) {
-    return {
-      error: 'INVALID_THUMBNAIL',
-      message: 'The thumbnailUrl does not end with one of the following filetypes (case insensitive): jpg, jpeg, png OR oes not begin with http:// or https://'
-    };
+    return createError('INVALID_THUMBNAIL', 'The thumbnailUrl does not end with one of the following filetypes (case insensitive): jpg, jpeg, png OR oes not begin with http:// or https://');
   }
 
   // Success case and main functionality
