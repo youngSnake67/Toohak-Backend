@@ -25,23 +25,17 @@ function adminAuthLogin(email: string, password: string): ErrorObject | AuthSucc
   const data: DataStore = getData();
 
   // Find the relevant user in dataStore using the email and error handling
-  const user = data.users.find(userName => userName.email === email);
+  const user = findUserByEmail(email);
 
   if (!user) {
-    return {
-      error: 'INVALID_CREDENTIALS',
-      message: 'Email address does not exist'
-    };
+    return createError('INVALID_CREDENTIALS', 'Email address does not exist.');
   }
 
   // Error handling for incorrect given password when attempting to login
   // Increment numFailedPasswordsSinceLastLogin in dataStore as required
   if (user.password !== password) {
     user.numFailedPasswordsSinceLastLogin++;
-    return {
-      error: 'INVALID_CREDENTIALS',
-      message: 'Wrong password for provided email'
-    };
+    return createError('INVALID_CREDENTIALS', 'Wrong password for provided email');
   }
 
   // Main successful login logic
