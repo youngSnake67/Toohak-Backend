@@ -375,34 +375,14 @@ function adminQuizInfo(
   userId: number,
   quizId: number
 ): QuizInfo | ErrorObject {
-  // Fetch data from dataStore.ts
-  const data: DataStore = getData();
-
-  // Check userId is a valid user
-  const user = data.users.find(u => u.userId === userId);
-  if (!user) {
-    return {
-      error: 'UNAUTHORISED',
-      message: 'userId is not valid'
-    };
+  // Error handling for verification of ownership and existence of quiz
+  const quizResult = findAndVerifyQuizOwner(userId, quizId);
+  if ('error' in quizResult) {
+    return quizResult;
   }
 
-  // Check quizId refers to a valid quiz
-  const quiz = data.quizzes.find(q => q.quizId === quizId);
-  if (!quiz) {
-    return {
-      error: 'INVALID_QUIZ_ID',
-      message: 'quizId does not refer to a valid quiz'
-    };
-  }
-
-  // Check quizId refers to a quiz that this user owns
-  if (quiz.ownerId !== userId) {
-    return {
-      error: 'INVALID_QUIZ_ID',
-      message: 'quizId does not refer to a quiz that this user owns'
-    };
-  }
+  // Otherwise success case
+  const { quiz } = quizResult;
 
   // Calculate total quiz duration by summing up the duration of each question
   const totalDuration = quiz.questions.reduce((sum, question) => sum + question.duration, 0);
