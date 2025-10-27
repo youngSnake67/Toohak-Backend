@@ -203,61 +203,24 @@ function adminQuizQuestionCreate(
     answers: { answer: string; correct: boolean }[];
   }
 ): QuestionIdReturn | ErrorObject {
+  // Fetch data from dataStore
   const data: DataStore = getData();
 
-  // Authorisation Checks (403)
-  const quiz = data.quizzes.find(q => q.quizId === quizId);
-  if (!quiz) {
-    return { error: 'INVALID_QUIZ_ID', message: 'Quiz ID does not refer to a valid quiz.' };
-  }
-  if (quiz.ownerId !== userId) {
-    return { error: 'INVALID_QUIZ_ID', message: 'User is not an owner of this quiz.' };
+  // Verify existence and ownership of quiz
+  const quizResult = findAndVerifyQuizOwner(userId, quizId);
+
+  // Error handling
+  if ('error' in quizResult) {
+    return quizResult;
   }
 
-  // Input Validation (400)
-  // INVALID_QUESTION
-  if (questionBody.question.length < 5 || questionBody.question.length > 50) {
-    return { error: 'INVALID_QUESTION', message: 'Question string must be between 5 and 50 characters.' };
-  }
-  if (questionBody.points < 1 || questionBody.points > 10) {
-    return { error: 'INVALID_QUESTION', message: 'Points must be between 1 and 10.' };
-  }
+  // Otherwise on a success case
+  const { quiz } = quizResult;
 
-  // INVALID_ANSWERS
-  if (questionBody.answers.length < 2 || questionBody.answers.length > 6) {
-    return { error: 'INVALID_ANSWERS', message: 'Must provide between 2 and 6 answers.' };
-  }
-  if (!questionBody.answers.some(a => a.correct)) {
-    return { error: 'INVALID_ANSWERS', message: 'At least one answer must be correct.' };
-  }
-  const answerStrings = questionBody.answers.map(a => a.answer);
-  if (new Set(answerStrings).size !== answerStrings.length) {
-    return { error: 'INVALID_ANSWERS', message: 'Answer strings must not be duplicates.' };
-  }
-  for (const answer of questionBody.answers) {
-    if (answer.answer.length < 1 || answer.answer.length > 30) {
-      return { error: 'INVALID_ANSWERS', message: 'Each answer must be between 1 and 30 characters.' };
-    }
-  }
-
-  // INVALID_TIMELIMIT
-  const currentDuration = quiz.questions.reduce((sum, q) => sum + q.duration, 0);
-  if (questionBody.duration <= 0) {
-    return { error: 'INVALID_TIMELIMIT', message: 'Question duration must be a positive number.' };
-  }
-  if (currentDuration + questionBody.duration > 180) {
-    return { error: 'INVALID_TIMELIMIT', message: 'Total quiz duration cannot exceed 3 minutes.' };
-  }
-
-  // INVALID_THUMBNAIL
-  if (questionBody.thumbnailUrl === '') {
-    return { error: 'INVALID_THUMBNAIL', message: 'Thumbnail URL cannot be an empty string.' };
-  }
-  if (!questionBody.thumbnailUrl.startsWith('http://') && !questionBody.thumbnailUrl.startsWith('https://')) {
-    return { error: 'INVALID_THUMBNAIL', message: 'Thumbnail URL must start with http:// or https://.' };
-  }
-  if (!/\.(jpg|jpeg|png)$/i.test(questionBody.thumbnailUrl)) {
-    return { error: 'INVALID_THUMBNAIL', message: 'Thumbnail URL must end with .jpg, .jpeg, or .png.' };
+  // Error handling for invalid or valid elements in question body
+  const validationError = validateQuestionBody(questionBody, quiz);
+  if (validationError) {
+    return validationError;
   }
 
   // Success Logic
