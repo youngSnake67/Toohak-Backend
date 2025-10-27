@@ -114,3 +114,24 @@ export function validateName(name: string, nameType: string): ErrorObject | null
 
   return null;
 }
+
+/**
+ * Validates the format of a password.
+ * 
+ * @param password - The password string to validate.
+ * 
+ * @returns {ErrorObject | null} - Error object if validation fails, otherwise null.
+ */
+export function validatePasswordFormat(password: string): ErrorObject | null {
+  // Error handling for invalid password length
+  if (password.length < 8) {
+    return createError('INVALID_PASSWORD', 'Password must be at least 8 characters long.');
+  }
+
+  // Error handling for invalid characters
+  if (!/[a-zA-Z]/.test(password) || !/\d/.test(password)) {
+    return createError('INVALID_PASSWORD', 'Password must contain at least one letter and one number.');
+  }
+
+  return null;
+}
