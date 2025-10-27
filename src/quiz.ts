@@ -423,35 +423,19 @@ function adminQuizInfo(
  * @returns {object} - Returns an empty object.
 */
 function adminQuizDescriptionUpdate(userId: number, quizId: number, description: string): ErrorObject | EmptyObject {
-  // Fetch latest user and quiz data
-  const data: DataStore = getData();
+  // Error handling for verification of ownership and existence of quiz
+  const quizResult = findAndVerifyQuizOwner(userId, quizId);
+  if ('error' in quizResult) {
+    return quizResult;
+  }
 
-  // Get user object that matches the userId parameter
-  const user = data.users.find(user => user.userId === userId);
-  // Get quiz object that matches the quiz
-  const quiz = data.quizzes.find(quiz => quiz.quizId === quizId);
+  // Otherwise success case
+  const { quiz } = quizResult;
 
-  // Error checking for user, quiz, description length
-  if (!user) {
-    return {
-      error: 'UNAUTHORISED',
-      message: 'userId is not a valid user'
-    };
-  } else if (!quiz) {
-    return {
-      error: 'INVALID_QUIZ_ID',
-      message: 'quizId does not refer to a valid quiz'
-    };
-  } else if (quiz.ownerId !== userId) {
-    return {
-      error: 'INVALID_QUIZ_ID',
-      message: 'quizId does not refer to a quiz that this user owns'
-    };
-  } else if (description.length > 100) {
-    return {
-      error: 'INVALID_DESCRIPTION',
-      message: 'Description is more than 100 characters in length'
-    };
+  // Error handling for invalid quiz description due to invalid length
+  const descError = validateQuizDescription(description);
+  if (descError) {
+    return descError;
   }
 
   // Update quiz's description
