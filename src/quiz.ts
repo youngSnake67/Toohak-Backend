@@ -21,6 +21,12 @@ import {
   getRandomColours,
   getCurrentUnixTimestamp,
 } from './helpers';
+import {
+  ERROR_MESSAGES,
+  ERROR_TYPES,
+  THUMBNAIL_VALID_EXTENSIONS,
+  THUMBNAIL_VALID_PROTOCOLS,
+} from './constants';
 
 /**
  * Removes a specified question from a given quiz.
@@ -46,7 +52,7 @@ function adminQuizQuestionRemove(userId: number, quizId: number, questionId: num
   // Ensure question exists in the quiz
   const questionIndex = quiz.questions.findIndex(currQues => currQues.questionId === questionId);
   if (questionIndex === -1) {
-    return createError('INVALID_QUESTION_ID', 'Could not find that question in the quiz');
+    return createError(ERROR_TYPES.INVALID_QUESTION_ID, ERROR_MESSAGES.QUESTION_ID_NOT_IN_QUIZ);
   };
 
   // Delete the question from the quiz list of questions
@@ -71,7 +77,7 @@ function adminQuizNameUpdate(userId: number, quizId: number, name: string): Empt
 
   // Error handling for UNAUTHORISED user
   if (!user) {
-    return createError('UNAUTHORISED', 'userId is not a valid user.');
+    return createError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
   }
 
   // Verify existence of user and quiz and the owner of the quiz
@@ -115,7 +121,7 @@ function adminQuizRemove(userId: number, quizId: number): EmptyObject | ErrorObj
 
   // Error handling for UNAUTHORISED user
   if (!user) {
-    return createError('UNAUTHORISED', 'userId is not a valid user.');
+    return createError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
   }
 
   // Error handling for finding and verifying quiz ownership and existence
@@ -149,7 +155,7 @@ function adminQuizCreate(userId: number, name: string, description: string): Qui
 
   // Error handling for UNAUTHORISED user
   if (!user) {
-    return createError('UNAUTHORISED', 'userId is not a valid user.');
+    return createError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
   }
 
   // Error handling for invalid quiz name due to invalid length or characters
@@ -290,7 +296,7 @@ function adminQuizQuestionUpdate(
   // Error handling for invalid question ID
   const question = quiz.questions.find(quiz => quiz.questionId === questionId);
   if (!question) {
-    return createError('INVALID_QUESTION_ID', 'Question ID does not exist in this quiz');
+    return createError(ERROR_TYPES.INVALID_QUESTION_ID, ERROR_MESSAGES.QUESTION_ID_NOT_IN_QUIZ);
   }
 
   // Error handling for invalid or valid elements in question body
@@ -332,7 +338,7 @@ function adminQuizList(userId: number): QuizListReturn | ErrorObject {
   // Checks if the user exists
   const user = findUserById(userId);
   if (!user) {
-    return createError('UNAUTHORISED', 'No user was found with that Id');
+    return createError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
   }
 
   // Main functionality to create new (not reference) an array to return with list of quizzes
@@ -358,7 +364,7 @@ function adminQuizInfo(
 
   // Error handling for UNAUTHORISED user
   if (!user) {
-    return createError('UNAUTHORISED', 'userId is not a valid user.');
+    return createError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
   }
 
   // Error handling for verification of ownership and existence of quiz
@@ -414,7 +420,7 @@ function adminQuizDescriptionUpdate(userId: number, quizId: number, description:
 
   // Error handling for UNAUTHORISED user
   if (!user) {
-    return createError('UNAUTHORISED', 'userId is not a valid user.');
+    return createError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
   }
 
   // Error handling for verification of ownership and existence of quiz
@@ -462,11 +468,11 @@ function adminQuizThumbnailUpdate(userId: number, quizId: number, thumbnailUrl: 
 
   // Error handling for invalid extension or protocol in URL
   const lowercaseUrl = thumbnailUrl.toLowerCase();
-  const validExtension = lowercaseUrl.endsWith('.jpg') || lowercaseUrl.endsWith('.jpeg') || lowercaseUrl.endsWith('.png');
-  const validProtocol = lowercaseUrl.startsWith('http://') || lowercaseUrl.startsWith('https://');
+  const hasValidExtension = THUMBNAIL_VALID_EXTENSIONS.some(ext => lowercaseUrl.endsWith(ext));
+  const hasValidProtocol = THUMBNAIL_VALID_PROTOCOLS.some(proto => lowercaseUrl.startsWith(proto));
 
-  if (!validExtension || !validProtocol) {
-    return createError('INVALID_THUMBNAIL', 'The thumbnailUrl does not end with one of the following filetypes (case insensitive): jpg, jpeg, png OR oes not begin with http:// or https://');
+  if (!hasValidExtension || !hasValidProtocol) {
+    return createError(ERROR_TYPES.INVALID_THUMBNAIL, ERROR_MESSAGES.THUMBNAIL_INVALID_FORMAT);
   }
 
   // Success case and main functionality
