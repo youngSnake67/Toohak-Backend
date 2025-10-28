@@ -102,7 +102,7 @@ describe('Tests for reqQuizNameUpdate', () => {
         description: VALID_DESCRIPTION,
         numQuestions: 0,
         questions: [],
-        duration: 0,
+        timeLimit: 0,
       });
       // Check that the timeLastEdited was updated
       expect((res.body as QuizInfo).timeLastEdited).toBeGreaterThanOrEqual(BEFORE_UPDATE);

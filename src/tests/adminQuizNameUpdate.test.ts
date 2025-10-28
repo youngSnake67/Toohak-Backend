@@ -98,7 +98,7 @@ describe('Tests for adminQuizNameUpdate', () => {
         description: VALID_DESCRIPTION,
         numQuestions: 0,
         questions: [],
-        duration: 0,
+        timeLimit: 0,
         thumbnailUrl: undefined
       });
       // Check that the timeLastEdited was updated

@@ -24,10 +24,10 @@ const NON_EXISTENT_QUIZ_ID = 123141323132;
 // Can be used for creating a valid question
 const VALID_QUESTION_BODY = {
   question: 'What is the capital of Australia?',
-  duration: 10,
+  timeLimit: 10,
   points: 5,
   thumbnailUrl: 'http://valid.com/image.jpg',
-  answers: [
+  answerOptions: [
     { answer: 'Sydney', correct: false },
     { answer: 'Melbourne', correct: false },
     { answer: 'Canberra', correct: true },
@@ -141,13 +141,13 @@ describe('Tests for reqQuizQuestionRemove', () => {
         [{
           questionId: quiz2Question1,
           question: VALID_QUESTION_BODY.question,
-          duration: VALID_QUESTION_BODY.duration,
+          timeLimit: VALID_QUESTION_BODY.timeLimit,
           points: VALID_QUESTION_BODY.points,
           thumbnailUrl: VALID_QUESTION_BODY.thumbnailUrl,
         }, {
           questionId: quiz2Question3,
           question: VALID_QUESTION_BODY.question,
-          duration: VALID_QUESTION_BODY.duration,
+          timeLimit: VALID_QUESTION_BODY.timeLimit,
           points: VALID_QUESTION_BODY.points,
           thumbnailUrl: VALID_QUESTION_BODY.thumbnailUrl,
         }]);
@@ -163,13 +163,13 @@ describe('Tests for reqQuizQuestionRemove', () => {
         [{
           questionId: quiz2Question1,
           question: VALID_QUESTION_BODY.question,
-          duration: VALID_QUESTION_BODY.duration,
+          timeLimit: VALID_QUESTION_BODY.timeLimit,
           points: VALID_QUESTION_BODY.points,
           thumbnailUrl: VALID_QUESTION_BODY.thumbnailUrl,
         }, {
           questionId: quiz2Question2,
           question: VALID_QUESTION_BODY.question,
-          duration: VALID_QUESTION_BODY.duration,
+          timeLimit: VALID_QUESTION_BODY.timeLimit,
           points: VALID_QUESTION_BODY.points,
           thumbnailUrl: VALID_QUESTION_BODY.thumbnailUrl,
         }]
@@ -188,13 +188,13 @@ describe('Tests for reqQuizQuestionRemove', () => {
         [{
           questionId: quiz2Question1,
           question: VALID_QUESTION_BODY.question,
-          duration: VALID_QUESTION_BODY.duration,
+          timeLimit: VALID_QUESTION_BODY.timeLimit,
           points: VALID_QUESTION_BODY.points,
           thumbnailUrl: VALID_QUESTION_BODY.thumbnailUrl,
         }, {
           questionId: quiz2Question2,
           question: VALID_QUESTION_BODY.question,
-          duration: VALID_QUESTION_BODY.duration,
+          timeLimit: VALID_QUESTION_BODY.timeLimit,
           points: VALID_QUESTION_BODY.points,
           thumbnailUrl: VALID_QUESTION_BODY.thumbnailUrl,
         }]

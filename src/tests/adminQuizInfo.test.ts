@@ -69,7 +69,7 @@ describe('adminQuizInfo', () => {
       description: QUIZ_DESCRIPTION,
       numQuestions: 0,
       questions: [],
-      duration: 0,
+      timeLimit: 0,
       thumbnailUrl: undefined
     });
   });
@@ -101,7 +101,7 @@ describe('adminQuizInfo', () => {
       description: QUIZ_DESCRIPTION_EMPTY,
       numQuestions: 0,
       questions: [],
-      duration: 0,
+      timeLimit: 0,
       thumbnailUrl: undefined
     });
   });
@@ -141,7 +141,7 @@ describe('adminQuizInfo', () => {
       description: QUIZ_DESCRIPTION1,
       numQuestions: 0,
       questions: [],
-      duration: 0,
+      timeLimit: 0,
       thumbnailUrl: undefined
     });
 
@@ -154,7 +154,7 @@ describe('adminQuizInfo', () => {
       description: QUIZ_DESCRIPTION2,
       numQuestions: 0,
       questions: [],
-      duration: 0,
+      timeLimit: 0,
       thumbnailUrl: undefined
     });
   });

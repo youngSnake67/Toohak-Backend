@@ -62,7 +62,7 @@ describe('Success test cases', () => {
       description: VALID_DESC,
       numQuestions: 0,
       questions: [],
-      duration: 0,
+      timeLimit: 0,
       thumbnailUrl: undefined // (Unitialised state)
     });
   });

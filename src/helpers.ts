@@ -219,26 +219,26 @@ export function validateQuestionBody(
     return createError('INVALID_QUESTION', 'Points must be between 1 and 10');
   }
 
-  // INVALID_answerOptions error handling
+  // INVALID_ANSWERS error handling
   const { answerOptions } = questionBody;
 
   if (answerOptions.length < 2 || answerOptions.length > 6) {
-    return createError('INVALID_answerOptions', 'Must provide between 2 and 6 answerOptions');
+    return createError('INVALID_ANSWERS', 'Must provide between 2 and 6 answerOptions');
   }
 
   if (!answerOptions.some(answer => answer.correct)) {
-    return createError('INVALID_answerOptions', 'At least one answer must be correct');
+    return createError('INVALID_ANSWERS', 'At least one answer must be correct');
   }
 
   const answerOptionstrings = answerOptions.map(answer => answer.answer);
 
   if (new Set(answerOptionstrings).size !== answerOptionstrings.length) {
-    return createError('INVALID_answerOptions', 'Answer strings must not be duplicates');
+    return createError('INVALID_ANSWERS', 'Answer strings must not be duplicates');
   }
 
   for (const answer of answerOptions) {
     if (answer.answer.length < 1 || answer.answer.length > 30) {
-      return createError('INVALID_answerOptions', 'Each answer must be between 1 and 30 characters');
+      return createError('INVALID_ANSWERS', 'Each answer must be between 1 and 30 characters');
     }
   }
 
