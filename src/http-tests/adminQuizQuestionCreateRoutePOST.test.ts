@@ -32,10 +32,10 @@ const QUIZ_ONE = {
 // A valid question body for success case testing
 const VALID_QUESTION_BODY = {
   question: 'What is the capital of Australia?',
-  duration: 10,
+  timeLimit: 10,
   points: 5,
   thumbnailUrl: 'http://valid.com/image.jpg',
-  answers: [
+  answerOptions: [
     { answer: 'Sydney', correct: false },
     { answer: 'Melbourne', correct: false },
     { answer: 'Canberra', correct: true },
@@ -98,7 +98,7 @@ describe('POST /v1/admin/quiz/{quizid}/question: reqQuizQuestionCreate', () => {
 
       // Check quiz-level properties have been updated
       expect(quizDetails.numQuestions).toBe(1);
-      expect(quizDetails.duration).toBe(VALID_QUESTION_BODY.duration);
+      expect(quizDetails.timeLimit).toBe(VALID_QUESTION_BODY.timeLimit);
       expect(quizDetails.timeLastEdited).toBeGreaterThanOrEqual(timeBeforeCreation);
 
       // Check the created question details are correct
@@ -107,14 +107,14 @@ describe('POST /v1/admin/quiz/{quizid}/question: reqQuizQuestionCreate', () => {
       expect(createdQuestion).toMatchObject({
         questionId: questionId,
         question: VALID_QUESTION_BODY.question,
-        duration: VALID_QUESTION_BODY.duration,
+        timeLimit: VALID_QUESTION_BODY.timeLimit,
         points: VALID_QUESTION_BODY.points,
         thumbnailUrl: VALID_QUESTION_BODY.thumbnailUrl,
       });
 
-      // Verify the answers array is also correct
-      expect(createdQuestion.answers).toHaveLength(VALID_QUESTION_BODY.answers.length);
-      expect(createdQuestion.answers).toEqual(
+      // Verify the answerOptions array is also correct
+      expect(createdQuestion.answerOptions).toHaveLength(VALID_QUESTION_BODY.answerOptions.length);
+      expect(createdQuestion.answerOptions).toEqual(
         expect.arrayContaining([
           expect.objectContaining({ answer: 'Canberra', correct: true }),
           expect.objectContaining({ answer: 'Sydney', correct: false }),
@@ -166,31 +166,31 @@ describe('POST /v1/admin/quiz/{quizid}/question: reqQuizQuestionCreate', () => {
         expect(res.body).toStrictEqual({ error: 'INVALID_QUESTION', message: expect.any(String) });
       });
 
-      // Test cases for invalid answers
+      // Test cases for invalid answerOptions
       test.each([
-        ['less than 2 answers are provided', { ...VALID_QUESTION_BODY, answers: [{ answer: 'A', correct: true }] }],
+        ['less than 2 answers are provided', { ...VALID_QUESTION_BODY, answerOptions: [{ answer: 'A', correct: true }] }],
         ['more than 6 answers are provided', {
           ...VALID_QUESTION_BODY,
-          answers: [
+          answerOptions: [
             { answer: 'A', correct: true }, { answer: 'B', correct: false }, { answer: 'C', correct: false },
             { answer: 'D', correct: false }, { answer: 'E', correct: false }, { answer: 'F', correct: false },
             { answer: 'G', correct: false },
           ]
         }],
-        ['no correct answer is provided', { ...VALID_QUESTION_BODY, answers: VALID_QUESTION_BODY.answers.map(a => ({ ...a, correct: false })) }],
-        ['answer strings are duplicates', { ...VALID_QUESTION_BODY, answers: [{ answer: 'Same', correct: true }, { answer: 'Same', correct: false }] }],
-        ['an answer string is less than 1 character', { ...VALID_QUESTION_BODY, answers: [{ answer: '', correct: true }, { answer: 'B', correct: false }] }],
-        ['an answer string is more than 30 characters', { ...VALID_QUESTION_BODY, answers: [{ answer: 'a'.repeat(31), correct: true }, { answer: 'B', correct: false }] }],
+        ['no correct answer is provided', { ...VALID_QUESTION_BODY, answerOptions: VALID_QUESTION_BODY.answerOptions.map(a => ({ ...a, correct: false })) }],
+        ['answer strings are duplicates', { ...VALID_QUESTION_BODY, answerOptions: [{ answer: 'Same', correct: true }, { answer: 'Same', correct: false }] }],
+        ['an answer string is less than 1 character', { ...VALID_QUESTION_BODY, answerOptions: [{ answer: '', correct: true }, { answer: 'B', correct: false }] }],
+        ['an answer string is more than 30 characters', { ...VALID_QUESTION_BODY, answerOptions: [{ answer: 'a'.repeat(31), correct: true }, { answer: 'B', correct: false }] }],
       ])('Returns 400 INVALID_ANSWERS when %s', (desc, body) => {
         const res = reqQuizQuestionCreate(session, quizId, body);
         expect(res.statusCode).toBe(400);
         expect(res.body).toStrictEqual({ error: 'INVALID_ANSWERS', message: expect.any(String) });
       });
 
-      // Test cases for invalid duration
+      // Test cases for invalid timeLimit
       test.each([
-        ['duration is not a positive number', { ...VALID_QUESTION_BODY, duration: 0 }],
-        ['total quiz duration would exceed 3 minutes', { ...VALID_QUESTION_BODY, duration: 181 }],
+        ['timeLimit is not a positive number', { ...VALID_QUESTION_BODY, timeLimit: 0 }],
+        ['total quiz timeLimit would exceed 3 minutes', { ...VALID_QUESTION_BODY, timeLimit: 181 }],
       ])('Returns 400 INVALID_TIMELIMIT when %s', (desc, body) => {
         const res = reqQuizQuestionCreate(session, quizId, body);
         expect(res.statusCode).toBe(400);

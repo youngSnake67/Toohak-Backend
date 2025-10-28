@@ -58,7 +58,7 @@ describe('GET /v1/admin/quiz/:quizid', () => {
       timeLastEdited: expect.any(Number),
       numQuestions: 0,
       questions: [],
-      duration: 0,
+      timeLimit: 0,
     });
   });
 
@@ -81,7 +81,7 @@ describe('GET /v1/admin/quiz/:quizid', () => {
       timeLastEdited: expect.any(Number),
       numQuestions: 0,
       questions: [],
-      duration: 0,
+      timeLimit: 0,
     });
   });
 
@@ -110,7 +110,7 @@ describe('GET /v1/admin/quiz/:quizid', () => {
       timeLastEdited: expect.any(Number),
       numQuestions: 0,
       questions: [],
-      duration: 0,
+      timeLimit: 0,
     });
 
     expect(result2).toMatchObject({
@@ -121,7 +121,7 @@ describe('GET /v1/admin/quiz/:quizid', () => {
       timeLastEdited: expect.any(Number),
       numQuestions: 0,
       questions: [],
-      duration: 0,
+      timeLimit: 0,
     });
   });
 

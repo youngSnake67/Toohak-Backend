@@ -27,9 +27,9 @@ const QUIZ_DESC = 'Quiz for question update tests';
 // --- Question setup constants ---
 const VALID_QUESTION_BODY = {
   question: 'What is 2 + 2?',
-  duration: 10,
+  timeLimit: 10,
   points: 5,
-  answers: [
+  answerOptions: [
     { answer: '4', correct: true },
     { answer: '3', correct: false },
   ],
@@ -38,9 +38,9 @@ const VALID_QUESTION_BODY = {
 
 const UPDATED_QUESTION_BODY = {
   question: 'What is 3 + 3?',
-  duration: 15,
+  timeLimit: 15,
   points: 10,
-  answers: [
+  answerOptions: [
     { answer: '6', correct: true },
     { answer: '5', correct: false },
   ],
@@ -85,7 +85,7 @@ describe('PUT /v1/admin/quiz/:quizid/question/:questionid', () => {
 
     expect(updatedQuestion).toMatchObject({
       question: UPDATED_QUESTION_BODY.question,
-      duration: UPDATED_QUESTION_BODY.duration,
+      timeLimit: UPDATED_QUESTION_BODY.timeLimit,
       points: UPDATED_QUESTION_BODY.points,
       thumbnailUrl: UPDATED_QUESTION_BODY.thumbnailUrl,
     });
@@ -155,23 +155,23 @@ describe('PUT /v1/admin/quiz/:quizid/question/:questionid', () => {
 
     // INVALID_ANSWERS
     test.each([
-      ['less than 2 answers', { ...UPDATED_QUESTION_BODY, answers: [{ answer: 'A', correct: true }] }],
-      ['more than 6 answers', { ...UPDATED_QUESTION_BODY, answers: [
+      ['less than 2 answers', { ...UPDATED_QUESTION_BODY, answerOptions: [{ answer: 'A', correct: true }] }],
+      ['more than 6 answers', { ...UPDATED_QUESTION_BODY, answerOptions: [
         { answer: 'A', correct: true }, { answer: 'B', correct: false },
         { answer: 'C', correct: false }, { answer: 'D', correct: false },
         { answer: 'E', correct: false }, { answer: 'F', correct: false },
         { answer: 'G', correct: false },
       ] }],
-      ['no correct answers', { ...UPDATED_QUESTION_BODY, answers: [
+      ['no correct answers', { ...UPDATED_QUESTION_BODY, answerOptions: [
         { answer: 'A', correct: false }, { answer: 'B', correct: false }
       ] }],
-      ['duplicate answer strings', { ...UPDATED_QUESTION_BODY, answers: [
+      ['duplicate answer strings', { ...UPDATED_QUESTION_BODY, answerOptions: [
         { answer: 'Same', correct: true }, { answer: 'Same', correct: false }
       ] }],
-      ['answer too short', { ...UPDATED_QUESTION_BODY, answers: [
+      ['answer too short', { ...UPDATED_QUESTION_BODY, answerOptions: [
         { answer: '', correct: true }, { answer: 'B', correct: false }
       ] }],
-      ['answer too long', { ...UPDATED_QUESTION_BODY, answers: [
+      ['answer too long', { ...UPDATED_QUESTION_BODY, answerOptions: [
         { answer: 'a'.repeat(31), correct: true }, { answer: 'B', correct: false }
       ] }],
     ])('Returns INVALID_ANSWERS when %s', (desc, body) => {
@@ -182,8 +182,8 @@ describe('PUT /v1/admin/quiz/:quizid/question/:questionid', () => {
 
     // INVALID_TIMELIMIT
     test.each([
-      ['duration not positive', { ...UPDATED_QUESTION_BODY, duration: 0 }],
-      ['total duration exceeds 180', { ...UPDATED_QUESTION_BODY, duration: 181 }],
+      ['timeLimit not positive', { ...UPDATED_QUESTION_BODY, timeLimit: 0 }],
+      ['total timeLimit exceeds 180', { ...UPDATED_QUESTION_BODY, timeLimit: 181 }],
     ])('Returns INVALID_TIMELIMIT when %s', (desc, body) => {
       const res = reqQuizQuestionUpdate(session, quizId, questionId, body);
       expect(res.statusCode).toBe(400);

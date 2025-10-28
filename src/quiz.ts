@@ -43,7 +43,7 @@ function adminQuizQuestionRemove(userId: number, quizId: number, questionId: num
   const quizResult = findAndVerifyQuizOwner(userId, quizId);
 
   // Error handling after verification
-  if (hasError(quizResult)) {
+  if ('error' in quizResult) {
     return quizResult;
   }
 
@@ -237,17 +237,17 @@ function adminQuizQuestionCreate(
   data.questionIdCounter += 1;
   const newQuestionId = data.questionIdCounter;
 
-  // Generate unique random colors for the answers
-  const uniqueColors = getRandomColours(questionBody.answers.length);
+  // Generate unique random colors for the answerOptions
+  const uniqueColors = getRandomColours(questionBody.answerOptions.length);
 
   // Construct the new StoredQuestion object
   const newQuestion: StoredQuestion = {
     questionId: newQuestionId,
     question: questionBody.question,
-    duration: questionBody.duration,
+    timeLimit: questionBody.timeLimit,
     points: questionBody.points,
     thumbnailUrl: questionBody.thumbnailUrl,
-    answers: questionBody.answers.map((ans, index) => {
+    answerOptions: questionBody.answerOptions.map((ans, index) => {
       data.answerIdCounter += 1;
       return {
         answerId: data.answerIdCounter,
@@ -307,14 +307,14 @@ function adminQuizQuestionUpdate(
   }
 
   // --- Success: Update Question ---
-  const randomColors = getRandomColours(questionBody.answers.length);
+  const randomColors = getRandomColours(questionBody.answerOptions.length);
 
   question.question = questionBody.question;
-  question.duration = questionBody.duration;
+  question.timeLimit = questionBody.timeLimit;
   question.points = questionBody.points;
   question.thumbnailUrl = questionBody.thumbnailUrl;
-  question.answers = questionBody.answers.map((a, i) => ({
-    answerId: question.answers[i]?.answerId ?? ++data.answerIdCounter,
+  question.answerOptions = questionBody.answerOptions.map((a, i) => ({
+    answerId: question.answerOptions[i]?.answerId ?? ++data.answerIdCounter,
     answer: a.answer,
     correct: a.correct,
     colour: randomColors[i],
@@ -370,15 +370,15 @@ function adminQuizInfo(
 
   // Error handling for verification of ownership and existence of quiz
   const quizResult = findAndVerifyQuizOwner(userId, quizId);
-  if (hasError(quizResult)) {
+  if ('error' in quizResult) {
     return quizResult;
   }
 
   // Otherwise success case
   const { quiz } = quizResult;
 
-  // Calculate total quiz duration by summing up the duration of each question
-  const totalDuration = quiz.questions.reduce((sum, question) => sum + question.duration, 0);
+  // Calculate total quiz timeLimit by summing up the timeLimit of each question
+  const totalTimeLimit = quiz.questions.reduce((sum, question) => sum + question.timeLimit, 0);
 
   // Success case: return the detailed quiz info object
   return {
@@ -391,17 +391,17 @@ function adminQuizInfo(
     questions: quiz.questions.map(q => ({
       questionId: q.questionId,
       question: q.question,
-      duration: q.duration,
+      timeLimit: q.timeLimit,
       thumbnailUrl: q.thumbnailUrl,
       points: q.points,
-      answers: q.answers.map(a => ({
+      answerOptions: q.answerOptions.map(a => ({
         answerId: a.answerId,
         answer: a.answer,
         colour: a.colour,
         correct: a.correct
       }))
     })),
-    duration: totalDuration,
+    timeLimit: totalTimeLimit,
     thumbnailUrl: quiz.thumbnailUrl
   };
 }
@@ -426,7 +426,7 @@ function adminQuizDescriptionUpdate(userId: number, quizId: number, description:
 
   // Error handling for verification of ownership and existence of quiz
   const quizResult = findAndVerifyQuizOwner(userId, quizId);
-  if (hasError(quizResult)) {
+  if ('error' in quizResult) {
     return quizResult;
   }
 
@@ -460,7 +460,7 @@ function adminQuizDescriptionUpdate(userId: number, quizId: number, description:
 function adminQuizThumbnailUpdate(userId: number, quizId: number, thumbnailUrl: string): EmptyObject | ErrorObject {
   // Error handling for verification of ownership and existence of quiz
   const quizResult = findAndVerifyQuizOwner(userId, quizId);
-  if (hasError(quizResult)) {
+  if ('error' in quizResult) {
     return quizResult;
   }
 
