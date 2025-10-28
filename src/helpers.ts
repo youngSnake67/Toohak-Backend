@@ -278,7 +278,7 @@ export function validateQuestionBody(
 
 /**
  * Returns the current time as a Unix timestamp in seconds.
- * 
+ *
  * @returns {number} - The current Unix timestamp.
  */
 export function getCurrentUnixTimestamp(): number {
@@ -287,7 +287,7 @@ export function getCurrentUnixTimestamp(): number {
 
 /**
  * Checks if a given result object is an ErrorObject.
- * 
+ *
  * @param result - The object to check, which potentailly is an ErrorObject from a function result.
  * @returns {boolean} - True if the object is an ErrorObject, false otherwise.
  */

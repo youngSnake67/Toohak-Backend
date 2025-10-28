@@ -28,7 +28,7 @@ export const ERROR_MESSAGES = {
   OLD_PASSWORD_INCORRECT: 'Old Password is not the correct old password.',
   NEW_PASSWORD_SAME_AS_OLD: 'Old Password and New Password match exactly.',
   NEW_PASSWORD_USED_BEFORE: 'New Password has already been used before by this user.',
-  
+
   // Quiz errors
   QUESTION_ID_NOT_IN_QUIZ: 'The provided questionId does not exist in this quiz.',
   THUMBNAIL_INVALID_FORMAT: 'The thumbnailUrl must be a JPG, JPEG, or PNG file and must begin with http:// or https://.',
