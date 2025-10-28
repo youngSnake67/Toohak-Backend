@@ -9,6 +9,7 @@ import {
   QuizListReturn,
   QuestionIdReturn,
   StoredQuestion,
+  QuestionBody,
 } from './interfaces';
 import {
   createError,
@@ -195,20 +196,14 @@ function adminQuizCreate(userId: number, name: string, description: string): Qui
  *
  * @param {number} userId - The ID of the authenticated user.
  * @param {number} quizId - The ID of the quiz to add the question to.
- * @param {object} questionBody - An object containing the new question's details.
+ * @param {QuestionBody} questionBody - An object containing the new question's details.
  *
  * @returns {QuestionIdReturn | ErrorObject} - The new question's ID or an error object.
  */
 function adminQuizQuestionCreate(
   userId: number,
   quizId: number,
-  questionBody: {
-    question: string;
-    duration: number;
-    points: number;
-    thumbnailUrl: string;
-    answers: { answer: string; correct: boolean }[];
-  }
+  questionBody: QuestionBody
 ): QuestionIdReturn | ErrorObject {
   // Fetch data from dataStore
   const data: DataStore = getData();
@@ -270,7 +265,7 @@ function adminQuizQuestionCreate(
  * @param {number} userId - The ID of the authenticated user.
  * @param {number} quizId - The ID of the quiz containing the question.
  * @param {number} questionId - The ID of the question to update.
- * @param {object} questionBody - The updated question details.
+ * @param {QuestionBody} questionBody - The updated question details.
  *
  * @returns {EmptyObject | ErrorObject} - An empty object on success, or an error object.
  */
@@ -278,13 +273,7 @@ function adminQuizQuestionUpdate(
   userId: number,
   quizId: number,
   questionId: number,
-  questionBody: {
-    question: string;
-    duration: number;
-    points: number;
-    thumbnailUrl: string;
-    answers: { answer: string; correct: boolean }[];
-  }
+  questionBody: QuestionBody
 ): EmptyObject | ErrorObject {
   // Fetch data
   const data: DataStore = getData();
