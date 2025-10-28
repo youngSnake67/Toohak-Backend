@@ -48,10 +48,10 @@ export interface StoredAnswer {
  */
 export interface QuestionBody {
   question: string;
-  duration: number;
+  timeLimit: number;
   points: number;
   thumbnailUrl: string;
-  answers: StoredAnswer[];
+  answerOptions: StoredAnswer[];
 }
 
 /**
@@ -60,10 +60,10 @@ export interface QuestionBody {
 export interface StoredQuestion {
   questionId: number;
   question: string;
-  duration: number; // Duration in seconds
+  timeLimit: number; // timeLimit in seconds
   points: number;
   thumbnailUrl: string;
-  answers: StoredAnswer[];
+  answerOptions: StoredAnswer[];
 }
 
 /**
@@ -173,10 +173,10 @@ export interface AnswerReturn {
 export interface QuestionReturn {
   questionId: number;
   question: string;
-  duration: number;
+  timeLimit: number;
   thumbnailUrl: string;
   points: number;
-  answers: AnswerReturn[];
+  answerOptions: AnswerReturn[];
 }
 
 /**
@@ -191,6 +191,6 @@ export interface QuizInfo {
   description: string;
   numQuestions: number;
   questions: QuestionReturn[];
-  duration: number; // Sum of the duration of all questions in the quiz.
+  timeLimit: number; // Sum of the timeLimit of all questions in the quiz.
   thumbnailUrl?: string;
 }

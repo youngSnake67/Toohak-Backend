@@ -194,18 +194,18 @@ export function validateQuizDescription(description: string): ErrorObject | null
  * Big helper function that validates all properties of a question body object for creating/updating a question
  *
  * @param questionBody - The question object from the request
- * @param quiz - The parent quiz object, needed to check total duration
- * @param existingQuestionId (optional) - ID of the question being updated, for duration calculation
+ * @param quiz - The parent quiz object, needed to check total timeLimit
+ * @param existingQuestionId (optional) - ID of the question being updated, for timeLimit calculation
  *
  * @returns {ErrorObject | null} - Error object if any validation fails, otherwise null
  */
 export function validateQuestionBody(
   questionBody: {
     question: string;
-    duration: number;
+    timeLimit: number;
     points: number;
     thumbnailUrl: string;
-    answers: { answer: string; correct: boolean }[];
+    answerOptions: { answer: string; correct: boolean }[];
   },
   quiz: StoredQuiz,
   existingQuestionId?: number
@@ -219,44 +219,44 @@ export function validateQuestionBody(
     return createError('INVALID_QUESTION', 'Points must be between 1 and 10');
   }
 
-  // INVALID_ANSWERS error handling
-  const { answers } = questionBody;
+  // INVALID_answerOptions error handling
+  const { answerOptions } = questionBody;
 
-  if (answers.length < 2 || answers.length > 6) {
-    return createError('INVALID_ANSWERS', 'Must provide between 2 and 6 answers');
+  if (answerOptions.length < 2 || answerOptions.length > 6) {
+    return createError('INVALID_answerOptions', 'Must provide between 2 and 6 answerOptions');
   }
 
-  if (!answers.some(answer => answer.correct)) {
-    return createError('INVALID_ANSWERS', 'At least one answer must be correct');
+  if (!answerOptions.some(answer => answer.correct)) {
+    return createError('INVALID_answerOptions', 'At least one answer must be correct');
   }
 
-  const answerStrings = answers.map(answer => answer.answer);
+  const answerOptionstrings = answerOptions.map(answer => answer.answer);
 
-  if (new Set(answerStrings).size !== answerStrings.length) {
-    return createError('INVALID_ANSWERS', 'Answer strings must not be duplicates');
+  if (new Set(answerOptionstrings).size !== answerOptionstrings.length) {
+    return createError('INVALID_answerOptions', 'Answer strings must not be duplicates');
   }
 
-  for (const answer of answers) {
+  for (const answer of answerOptions) {
     if (answer.answer.length < 1 || answer.answer.length > 30) {
-      return createError('INVALID_ANSWERS', 'Each answer must be between 1 and 30 characters');
+      return createError('INVALID_answerOptions', 'Each answer must be between 1 and 30 characters');
     }
   }
 
   // INVALID_TIMELIMIT error handling
-  const currentDuration = quiz.questions.reduce((sum, question) => {
+  const currentTimeLimit = quiz.questions.reduce((sum, question) => {
     if (question.questionId === existingQuestionId) {
       return sum;
     } else {
-      return sum + question.duration;
+      return sum + question.timeLimit;
     }
   }, 0);
 
-  if (questionBody.duration <= 0) {
-    return createError('INVALID_TIMELIMIT', 'Question duration must be a positive number.');
+  if (questionBody.timeLimit <= 0) {
+    return createError('INVALID_TIMELIMIT', 'Question timeLimit must be a positive number.');
   }
 
-  if (currentDuration + questionBody.duration > 180) {
-    return createError('INVALID_TIMELIMIT', 'Total quiz duration cannot exceed 3 minutes');
+  if (currentTimeLimit + questionBody.timeLimit > 180) {
+    return createError('INVALID_TIMELIMIT', 'Total quiz timeLimit cannot exceed 3 minutes');
   }
 
   // INVALID_THUMBNAIL error handling
