@@ -275,3 +275,11 @@ export function validateQuestionBody(
 
   return null;
 }
+
+/**
+ * Returns the current time as a Unix timestamp in seconds.
+ * @returns {number} - The current Unix timestamp.
+ */
+export function getCurrentUnixTimestamp(): number {
+  return Math.floor(Date.now() / 1000);
+};
