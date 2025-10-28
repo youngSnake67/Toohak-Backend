@@ -44,6 +44,17 @@ export interface StoredAnswer {
 }
 
 /**
+ * Represents a single question body within a quiz (without questionId).
+ */
+export interface QuestionBody {
+  question: string;
+  duration: number;
+  points: number;
+  thumbnailUrl: string;
+  answers: StoredAnswer[];
+}
+
+/**
  * Represents a single question within a quiz, as stored internally.
  */
 export interface StoredQuestion {
