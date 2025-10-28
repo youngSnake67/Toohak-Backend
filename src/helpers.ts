@@ -278,8 +278,19 @@ export function validateQuestionBody(
 
 /**
  * Returns the current time as a Unix timestamp in seconds.
+ * 
  * @returns {number} - The current Unix timestamp.
  */
 export function getCurrentUnixTimestamp(): number {
   return Math.floor(Date.now() / 1000);
 };
+
+/**
+ * Checks if a given result object is an ErrorObject.
+ * 
+ * @param result - The object to check, which potentailly is an ErrorObject from a function result.
+ * @returns {boolean} - True if the object is an ErrorObject, false otherwise.
+ */
+export function hasError(result: object): result is ErrorObject {
+  return (result as ErrorObject).error !== undefined;
+}
