@@ -9,6 +9,7 @@ import {
   validateName,
   validatePassword
 } from './helpers';
+import { AUTH_DEFAULTS, ERROR_MESSAGES, ERROR_TYPES, NameType } from './constants';
 
 /**
  * Given a registered user's email and password, returns their sessionId.
@@ -16,101 +17,85 @@ import {
  * @param {string} email - A string containing the user's email.
  * @param {string} password - A string containing the user's password.
  *
- * @returns {object} - Returns an object containing the user's sessionId.
+ * @returns {ErrorObject | AuthSuccess} - On success, an object containing the new sessionId.
+ *                                        On failure, an error object.
  */
 function adminAuthLogin(email: string, password: string): ErrorObject | AuthSuccess {
-  // Fetch data from dataStore.ts
   const data: DataStore = getData();
-
-  // Find the relevant user in dataStore using the email and error handling
   const user = findUserByEmail(email);
 
   if (!user) {
-    return createError('INVALID_CREDENTIALS', 'Email address does not exist.');
+    return createError(ERROR_TYPES.INVALID_CREDENTIALS, ERROR_MESSAGES.EMAIL_NONEXISTENT);
   }
 
-  // Error handling for incorrect given password when attempting to login
-  // Increment numFailedPasswordsSinceLastLogin in dataStore as required
   if (user.password !== password) {
     user.numFailedPasswordsSinceLastLogin++;
-    return createError('INVALID_CREDENTIALS', 'Wrong password for provided email');
+    return createError(ERROR_TYPES.INVALID_CREDENTIALS, ERROR_MESSAGES.PASSWORD_INCORRECT);
   }
 
-  // Main successful login logic
+  // Successful login
   user.numSuccessfulLogins++;
-  user.numFailedPasswordsSinceLastLogin = 0;
+  user.numFailedPasswordsSinceLastLogin = AUTH_DEFAULTS.NUM_FAILED_PASSWORDS_ON_SUCCESS;
 
-  // Generate new, random sessionId
   const sessionId = generateSessionId();
-
-  // Store the new session in the dataStore
   data.sessions.push({
     sessionId: sessionId,
     userId: user.userId
   });
 
-  // Return the sessionId to the user
   return {
     session: sessionId
   };
 }
 
 /**
- * Given an active session, logs the user out.
+ * Given an active session, logs the user out by removing the session from the data store.
  *
- * @param {string} session - A string containing the user's session.
+ * @param {string} session - A string containing the user's session token.
  *
- * @returns {EmptyObject} - Returns an empty object indicating successful logout of session.
+ * @returns {EmptyObject | ErrorObject} - Returns an empty object on success, otherwise an error object.
  */
-function adminAuthLogout(session: string) {
+function adminAuthLogout(session: string): EmptyObject | ErrorObject {
   if (!getUserIdFromSession(session)) {
-    return createError('UNAUTHORISED', 'Session is empty or invalid.');
+    return createError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.SESSION_INVALID);
   }
 
-  // remove the session
   removeSession(session);
-
-  // return empty object
   return {};
 }
 
 /**
- * Given a valid userId for an admin user and a set of properties,
- * updates the properties of this logged in admin user.
+ * Updates the details (email, first name, last name) for a logged-in admin user.
  *
  * @param {number} userId - The ID of the authenticated user.
  * @param {string} email - The new email for the user.
  * @param {string} nameFirst - The new first name for the user.
  * @param {string} nameLast - The new last name for the user.
  *
- * @returns {object} - Returns an empty object on success.
+ * @returns {EmptyObject | ErrorObject} - Returns an empty object on success, otherwise an error object.
  */
 function adminUserDetailsUpdate(userId: number, email: string, nameFirst: string, nameLast: string): EmptyObject | ErrorObject {
-  // Find the relevant user in dataStore using the userId and error handling
   const user = findUserById(userId);
   if (!user) {
-    return createError('UNAUTHORISED', 'This UserId does not exist.');
+    return createError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
   }
 
-  // All error handling for invalid email or email taken etc.
   const emailError = validateEmail(email, userId);
   if (emailError) {
     return emailError;
   }
 
-  // All error handling for invalid first name due to invalid character or length
-  const firstNameError = validateName(nameFirst, 'first');
+  const firstNameError = validateName(nameFirst, NameType.FIRST);
   if (firstNameError) {
     return firstNameError;
   }
 
-  // All error handling for invalid first name due to invalid character or length
-  const lastNameError = validateName(nameLast, 'last');
+  const lastNameError = validateName(nameLast, NameType.LAST);
   if (lastNameError) {
     return lastNameError;
   }
 
-  // Main logic for updating user details
+  // Update user details
   user.email = email;
   user.nameFirst = nameFirst;
   user.nameLast = nameLast;
@@ -119,48 +104,39 @@ function adminUserDetailsUpdate(userId: number, email: string, nameFirst: string
 }
 
 /**
- * Given a valid userId and details relating to a password change,
- * updates the password of the logged in user.
+ * Updates the password for a logged-in user, given their old and new passwords.
  *
  * @param {number} userId - The ID of the authenticated user.
- * @param {string} oldPassword - The user's current password they wish to change.
- * @param {string} newPassword - The user's new password.
+ * @param {string} oldPassword - The user's current password.
+ * @param {string} newPassword - The user's desired new password.
  *
- * @returns {object} - Returns an empty object on success.
+ * @returns {EmptyObject | ErrorObject} - Returns an empty object on success, otherwise an error object.
  */
 function adminUserPasswordUpdate(userId: number, oldPassword: string, newPassword: string): EmptyObject | ErrorObject {
-  // Find the given user and error handle UNAUTHORISED
   const user = findUserById(userId);
   if (!user) {
-    return createError('UNAUTHORISED', 'userId is not a valid user');
+    return createError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
   }
 
-  // Error handle if oldPassword is invalid
   if (user.password !== oldPassword) {
-    return createError('INVALID_OLD_PASSWORD', 'Old Password is not the correct old password');
+    return createError(ERROR_TYPES.INVALID_OLD_PASSWORD, ERROR_MESSAGES.OLD_PASSWORD_INCORRECT);
   }
 
-  // Error handle if newPassword is the same as oldPassword
   if (oldPassword === newPassword) {
-    return createError('INVALID_NEW_PASSWORD', 'Old Password and New Password match exactly');
+    return createError(ERROR_TYPES.INVALID_NEW_PASSWORD, ERROR_MESSAGES.NEW_PASSWORD_SAME_AS_OLD);
   }
 
-  // Error handle newPassword has been used before by the user
   if (user.passwordHistory.includes(newPassword)) {
-    return createError('INVALID_NEW_PASSWORD', 'New Password has already been used before by this user');
+    return createError(ERROR_TYPES.INVALID_NEW_PASSWORD, ERROR_MESSAGES.NEW_PASSWORD_USED_BEFORE);
   }
 
-  // All error handling for invalid new passwords due to invalid length or characters
   const passwordFormatError = validatePassword(newPassword);
   if (passwordFormatError) {
-    // Reformat .error since the helper function is intended to be universal
-    // But still needed to modify here due to the spec
-    passwordFormatError.error = 'INVALID_NEW_PASSWORD';
-    return passwordFormatError;
+    // Re-create the error with the correct type
+    return createError(ERROR_TYPES.INVALID_NEW_PASSWORD, passwordFormatError.message);
   }
 
-  // If there are no errors, proceed to main logic and update the user's password
-  // Add the new password to passwordHistory for future error handling
+  // Update password and history
   user.passwordHistory.push(oldPassword);
   user.password = newPassword;
 
@@ -168,50 +144,39 @@ function adminUserPasswordUpdate(userId: number, oldPassword: string, newPasswor
 }
 
 /**
- * Registers a new user with the given email, password, first name and last name,
- * and returns a sessionId.
+ * Registers a new user and creates a new session for them.
  *
  * @param {string} email - The email of the user to register.
  * @param {string} password - The password of the user to register.
  * @param {string} nameFirst - The first name of the user.
  * @param {string} nameLast - The last name of the user.
  *
- * @returns {object} - Object containing the sessionId of the newly registered user.
+ * @returns {ErrorObject | AuthSuccess} - On success, an object with the new sessionId.
+ *                                        On failure, an error object.
  */
-function adminAuthRegister(
-  email: string,
-  password: string,
-  nameFirst: string,
-  nameLast: string
-): ErrorObject | AuthSuccess {
-  // Fetch data from dataStore
+function adminAuthRegister(email: string, password: string, nameFirst: string, nameLast: string): ErrorObject | AuthSuccess {
   const data: DataStore = getData();
 
-  // All error handling for invalid email due to unavailability or incorrect format
   const emailError = validateEmail(email);
   if (emailError) {
     return emailError;
   }
 
-  // All error handling for invalid password due to invalid characters or length
   const passwordError = validatePassword(password);
   if (passwordError) {
     return passwordError;
   }
 
-  // All error handling for invalid first name due to invalid characters or length
-  const firstNameError = validateName(nameFirst, 'first');
+  const firstNameError = validateName(nameFirst, NameType.FIRST);
   if (firstNameError) {
     return firstNameError;
   }
 
-  // All error handling for invalid last name due to invalid characters or length
-  const lastNameError = validateName(nameLast, 'last');
+  const lastNameError = validateName(nameLast, NameType.LAST);
   if (lastNameError) {
     return lastNameError;
   }
 
-  // Create new user main logic
   const newUser: StoredUser = {
     userId: data.users.length + 1,
     email,
@@ -219,23 +184,17 @@ function adminAuthRegister(
     nameFirst,
     nameLast,
     passwordHistory: [],
-    numSuccessfulLogins: 1,
-    numFailedPasswordsSinceLastLogin: 0,
+    numSuccessfulLogins: AUTH_DEFAULTS.NUM_SUCCESSFUL_LOGINS,
+    numFailedPasswordsSinceLastLogin: AUTH_DEFAULTS.NUM_FAILED_PASSWORDS_ON_SUCCESS,
   };
-
-  // Add new user to users array
   data.users.push(newUser);
 
-  // Generate new, random sessionId
   const sessionId = generateSessionId();
-
-  // Store the new session in the dataStore
   data.sessions.push({
     sessionId: sessionId,
     userId: newUser.userId
   });
 
-  // Return the sessionid to the user
   return {
     session: sessionId
   };
@@ -246,24 +205,16 @@ function adminAuthRegister(
  *
  * @param {number} userId - The ID of the authenticated user.
  *
- * @returns {{user: object}|{error: string}} - On success, an object containing the user's details.
- *                                             On failure, an object containing an error message.
- * @property {number} user.userId - The user's ID.
- * @property {string} user.name - The user's full name (first and last).
- * @property {string} user.email - The user's email.
- * @property {number} user.numSuccessfulLogins - Number of successful logins.
- * @property {number} user.numFailedPasswordsSinceLastLogin - Number of failed attempts since last login.
+ * @returns {UserDetails | ErrorObject} - On success, an object containing the user's details.
+ *                                        On failure, an error object.
  */
 function adminUserDetails(userId: number): UserDetails | ErrorObject {
-  // Fetch and find user in data
   const user = findUserById(userId);
 
-  // Handle invalid userId
   if (!user) {
-    return createError('UNAUTHORISED', 'userId is not a valid user.');
+    return createError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
   }
 
-  // On success, return the user's details in the specified format
   return {
     user: {
       userId: user.userId,

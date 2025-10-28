@@ -9,6 +9,7 @@ import {
   QuizListReturn,
   QuestionIdReturn,
   StoredQuestion,
+  QuestionBody,
 } from './interfaces';
 import {
   createError,
@@ -17,24 +18,32 @@ import {
   validateQuizName,
   validateQuizDescription,
   validateQuestionBody,
-  getRandomColours
+  getRandomColours,
+  getCurrentUnixTimestamp,
+  hasError,
 } from './helpers';
+import {
+  ERROR_MESSAGES,
+  ERROR_TYPES,
+  THUMBNAIL_VALID_EXTENSIONS,
+  THUMBNAIL_VALID_PROTOCOLS,
+} from './constants';
 
 /**
- * Removes a question from a given quiz.
+ * Removes a specified question from a given quiz.
  *
  * @param {number} userId - The ID of the authenticated user.
  * @param {number} quizId - The numeric identifier of the quiz.
- * @param {number} questionId - The new name of the quiz.
+ * @param {number} questionId - The ID of the question to remove.
  *
- * @returns {object} - Returns an empty object if successful, otherwise an error object.
+ * @returns {EmptyObject | ErrorObject} - An empty object on success, otherwise an error object.
  */
 function adminQuizQuestionRemove(userId: number, quizId: number, questionId: number): EmptyObject | ErrorObject {
   // Verify existence of user and quiz and the owner of the quiz
   const quizResult = findAndVerifyQuizOwner(userId, quizId);
 
   // Error handling after verification
-  if ('error' in quizResult) {
+  if (hasError(quizResult)) {
     return quizResult;
   }
 
@@ -44,12 +53,12 @@ function adminQuizQuestionRemove(userId: number, quizId: number, questionId: num
   // Ensure question exists in the quiz
   const questionIndex = quiz.questions.findIndex(currQues => currQues.questionId === questionId);
   if (questionIndex === -1) {
-    return createError('INVALID_QUESTION_ID', 'Could not find that question in the quiz');
+    return createError(ERROR_TYPES.INVALID_QUESTION_ID, ERROR_MESSAGES.QUESTION_ID_NOT_IN_QUIZ);
   };
 
   // Delete the question from the quiz list of questions
   quiz.questions.splice(questionIndex, 1);
-  quiz.timeLastEdited = Math.floor(Date.now() / 1000);
+  quiz.timeLastEdited = getCurrentUnixTimestamp();
 
   return {};
 }
@@ -59,9 +68,9 @@ function adminQuizQuestionRemove(userId: number, quizId: number, questionId: num
  *
  * @param {number} userId - The ID of the authenticated user.
  * @param {number} quizId - The numeric identifier of the quiz.
- * @param {string} name - The new name of the quiz.
+ * @param {string} name - The new name for the quiz.
  *
- * @returns {object} - Returns an empty object if successful, otherwise an error object.
+ * @returns {EmptyObject | ErrorObject} - An empty object on success, otherwise an error object.
  */
 function adminQuizNameUpdate(userId: number, quizId: number, name: string): EmptyObject | ErrorObject {
   // Check if the user with the given userId exists
@@ -69,14 +78,14 @@ function adminQuizNameUpdate(userId: number, quizId: number, name: string): Empt
 
   // Error handling for UNAUTHORISED user
   if (!user) {
-    return createError('UNAUTHORISED', 'userId is not a valid user.');
+    return createError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
   }
 
   // Verify existence of user and quiz and the owner of the quiz
   const quizResult = findAndVerifyQuizOwner(userId, quizId);
 
   // Error handling after verification
-  if ('error' in quizResult) {
+  if (hasError(quizResult)) {
     return quizResult;
   }
 
@@ -91,7 +100,7 @@ function adminQuizNameUpdate(userId: number, quizId: number, name: string): Empt
 
   // Update quiz name and time of last edit.
   quiz.name = name;
-  quiz.timeLastEdited = Math.floor(Date.now() / 1000);
+  quiz.timeLastEdited = getCurrentUnixTimestamp();
 
   return {};
 }
@@ -100,9 +109,9 @@ function adminQuizNameUpdate(userId: number, quizId: number, name: string): Empt
  * Deletes a quiz permanently for an authenticated user.
  *
  * @param {number} userId - The ID of the authenticated user.
- * @param {number} quizId - The quiz indentifier.
+ * @param {number} quizId - The identifier of the quiz to remove.
  *
- * @returns {object} - Returns an empty object if successful, otherwise an error object.
+ * @returns {EmptyObject | ErrorObject} - An empty object on success, otherwise an error object.
  */
 function adminQuizRemove(userId: number, quizId: number): EmptyObject | ErrorObject {
   // Fetch data from dataStore.ts
@@ -113,12 +122,12 @@ function adminQuizRemove(userId: number, quizId: number): EmptyObject | ErrorObj
 
   // Error handling for UNAUTHORISED user
   if (!user) {
-    return createError('UNAUTHORISED', 'userId is not a valid user.');
+    return createError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
   }
 
   // Error handling for finding and verifying quiz ownership and existence
   const quizResult = findAndVerifyQuizOwner(userId, quizId);
-  if ('error' in quizResult) {
+  if (hasError(quizResult)) {
     return quizResult;
   }
 
@@ -130,13 +139,13 @@ function adminQuizRemove(userId: number, quizId: number): EmptyObject | ErrorObj
 }
 
 /**
- * Given basic details about a new quiz, creates one for the authenticated user.
+ * Creates a new quiz for the authenticated user.
  *
  * @param {number} userId - The ID of the authenticated user.
- * @param {string} name - The name of the quiz.
- * @param {string} description - The description of the quiz.
+ * @param {string} name - The name of the new quiz.
+ * @param {string} description - The description of the new quiz.
  *
- * @returns {object} - Returns the quizId value of the newly created quiz.
+ * @returns {QuizIdReturn | ErrorObject} - The quizId of the newly created quiz, or an error object.
  */
 function adminQuizCreate(userId: number, name: string, description: string): QuizIdReturn | ErrorObject {
   // Fetch data for users and quizzes in dataStore
@@ -147,7 +156,7 @@ function adminQuizCreate(userId: number, name: string, description: string): Qui
 
   // Error handling for UNAUTHORISED user
   if (!user) {
-    return createError('UNAUTHORISED', 'userId is not a valid user.');
+    return createError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
   }
 
   // Error handling for invalid quiz name due to invalid length or characters
@@ -167,7 +176,7 @@ function adminQuizCreate(userId: number, name: string, description: string): Qui
   const newQuizId = data.quizIdCounter;
 
   // Get the current Unix timestamp in seconds
-  const createdTimestamp = Math.floor(Date.now() / 1000);
+  const createdTimestamp = getCurrentUnixTimestamp();
 
   // Create new quiz object with new fields for Iteration 2
   const newQuiz: StoredQuiz = {
@@ -194,25 +203,14 @@ function adminQuizCreate(userId: number, name: string, description: string): Qui
  *
  * @param {number} userId - The ID of the authenticated user.
  * @param {number} quizId - The ID of the quiz to add the question to.
- * @param {object} questionBody - An object containing the new question's details.
- * @param {string} questionBody.question - The question text.
- * @param {number} questionBody.duration - The question's duration in seconds.
- * @param {number} questionBody.points - The points awarded for the question.
- * @param {string} questionBody.thumbnailUrl - URL for the question's thumbnail image.
- * @param {object[]} questionBody.answers - An array of possible answers.
+ * @param {QuestionBody} questionBody - An object containing the new question's details.
  *
  * @returns {QuestionIdReturn | ErrorObject} - The new question's ID or an error object.
  */
 function adminQuizQuestionCreate(
   userId: number,
   quizId: number,
-  questionBody: {
-    question: string;
-    duration: number;
-    points: number;
-    thumbnailUrl: string;
-    answers: { answer: string; correct: boolean }[];
-  }
+  questionBody: QuestionBody
 ): QuestionIdReturn | ErrorObject {
   // Fetch data from dataStore
   const data: DataStore = getData();
@@ -221,7 +219,7 @@ function adminQuizQuestionCreate(
   const quizResult = findAndVerifyQuizOwner(userId, quizId);
 
   // Error handling
-  if ('error' in quizResult) {
+  if (hasError(quizResult)) {
     return quizResult;
   }
 
@@ -262,47 +260,34 @@ function adminQuizQuestionCreate(
 
   // Update the quiz with the new question and update its last edited time
   quiz.questions.push(newQuestion);
-  quiz.timeLastEdited = Math.floor(Date.now() / 1000);
+  quiz.timeLastEdited = getCurrentUnixTimestamp();
 
   // Return the new questionId
   return { questionId: newQuestionId };
 }
 
 /**
-* Updates the relevant details of a specific question within a quiz.
-* When successful, updates the quiz's last edited time and randomly regenerates
-* colours for all answers in that question.
-*
-* @param {number} userId - The ID of the authenticated user.
-* @param {number} quizId - The ID of the quiz containing the question.
-* @param {number} questionId - The ID of the question to update.
-* @param {object} questionBody - The updated question details.
-* @param {string} questionBody.question - The question text.
-* @param {number} questionBody.duration - The time limit in seconds.
-* @param {number} questionBody.points - The points for the question.
-* @param {string} questionBody.thumbnailUrl - The thumbnail URL.
-* @param {Array} questionBody.answerOptions - Array of answers with text and correctness.
-*
-* @returns {EmptyObject | ErrorObject} - Returns {} on success, or an error object on failure.
-*/
+ * Updates the details of a specific question within a quiz.
+ *
+ * @param {number} userId - The ID of the authenticated user.
+ * @param {number} quizId - The ID of the quiz containing the question.
+ * @param {number} questionId - The ID of the question to update.
+ * @param {QuestionBody} questionBody - The updated question details.
+ *
+ * @returns {EmptyObject | ErrorObject} - An empty object on success, or an error object.
+ */
 function adminQuizQuestionUpdate(
   userId: number,
   quizId: number,
   questionId: number,
-  questionBody: {
-    question: string;
-    duration: number;
-    points: number;
-    thumbnailUrl: string;
-    answers: { answer: string; correct: boolean }[];
-  }
+  questionBody: QuestionBody
 ): EmptyObject | ErrorObject {
   // Fetch data
   const data: DataStore = getData();
 
   // Error handling for verification of ownership and existence of quiz
   const quizResult = findAndVerifyQuizOwner(userId, quizId);
-  if ('error' in quizResult) {
+  if (hasError(quizResult)) {
     return quizResult;
   }
 
@@ -312,7 +297,7 @@ function adminQuizQuestionUpdate(
   // Error handling for invalid question ID
   const question = quiz.questions.find(quiz => quiz.questionId === questionId);
   if (!question) {
-    return createError('INVALID_QUESTION_ID', 'Question ID does not exist in this quiz');
+    return createError(ERROR_TYPES.INVALID_QUESTION_ID, ERROR_MESSAGES.QUESTION_ID_NOT_IN_QUIZ);
   }
 
   // Error handling for invalid or valid elements in question body
@@ -335,7 +320,7 @@ function adminQuizQuestionUpdate(
     colour: randomColors[i],
   }));
 
-  quiz.timeLastEdited = Math.floor(Date.now() / 1000);
+  quiz.timeLastEdited = getCurrentUnixTimestamp();
 
   return {};
 }
@@ -345,7 +330,7 @@ function adminQuizQuestionUpdate(
  *
  * @param {number} userId - The ID of the authenticated user.
  *
- * @returns {object} - An object which contains the list of quizzes of the user, each including the quizId and name.
+ * @returns {QuizListReturn | ErrorObject} - An object containing the user's quiz list, or an error object.
  */
 function adminQuizList(userId: number): QuizListReturn | ErrorObject {
   // Fetch data from dataStore.ts
@@ -354,7 +339,7 @@ function adminQuizList(userId: number): QuizListReturn | ErrorObject {
   // Checks if the user exists
   const user = findUserById(userId);
   if (!user) {
-    return createError('UNAUTHORISED', 'No user was found with that Id');
+    return createError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
   }
 
   // Main functionality to create new (not reference) an array to return with list of quizzes
@@ -364,7 +349,7 @@ function adminQuizList(userId: number): QuizListReturn | ErrorObject {
 }
 
 /**
- * Retrieves all relevant information about a quiz for an authenticated user.
+ * Retrieves all relevant information about a specific quiz for an authenticated user.
  *
  * @param {number} userId - The ID of the authenticated user.
  * @param {number} quizId - The unique ID of the quiz.
@@ -380,12 +365,12 @@ function adminQuizInfo(
 
   // Error handling for UNAUTHORISED user
   if (!user) {
-    return createError('UNAUTHORISED', 'userId is not a valid user.');
+    return createError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
   }
 
   // Error handling for verification of ownership and existence of quiz
   const quizResult = findAndVerifyQuizOwner(userId, quizId);
-  if ('error' in quizResult) {
+  if (hasError(quizResult)) {
     return quizResult;
   }
 
@@ -428,20 +413,20 @@ function adminQuizInfo(
  * @param {number} quizId - The unique identifier for the quiz.
  * @param {string} description - The new description for the quiz.
  *
- * @returns {object} - Returns an empty object.
+ * @returns {EmptyObject | ErrorObject} - An empty object on success, or an error object.
 */
-function adminQuizDescriptionUpdate(userId: number, quizId: number, description: string): ErrorObject | EmptyObject {
+function adminQuizDescriptionUpdate(userId: number, quizId: number, description: string): EmptyObject | ErrorObject {
   // Check if the user with the given userId exists
   const user = findUserById(userId);
 
   // Error handling for UNAUTHORISED user
   if (!user) {
-    return createError('UNAUTHORISED', 'userId is not a valid user.');
+    return createError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
   }
 
   // Error handling for verification of ownership and existence of quiz
   const quizResult = findAndVerifyQuizOwner(userId, quizId);
-  if ('error' in quizResult) {
+  if (hasError(quizResult)) {
     return quizResult;
   }
 
@@ -458,24 +443,24 @@ function adminQuizDescriptionUpdate(userId: number, quizId: number, description:
   quiz.description = description;
 
   // Update timeLastEdited timestamp
-  quiz.timeLastEdited = Math.floor(Date.now() / 1000);
+  quiz.timeLastEdited = getCurrentUnixTimestamp();
 
   return {};
 }
 
 /**
- * Given basic details about a new quiz, creates one for the authenticated user.
+ * Updates the thumbnail URL for a quiz.
  *
  * @param {number} userId - The ID of the authenticated user.
  * @param {number} quizId - The ID of the quiz.
  * @param {string} thumbnailUrl - The URL of the updated thumbnail.
  *
- * @returns {object} - Returns the quizId value of the newly created quiz.
+ * @returns {EmptyObject | ErrorObject} - An empty object on success, or an error object.
  */
 function adminQuizThumbnailUpdate(userId: number, quizId: number, thumbnailUrl: string): EmptyObject | ErrorObject {
   // Error handling for verification of ownership and existence of quiz
   const quizResult = findAndVerifyQuizOwner(userId, quizId);
-  if ('error' in quizResult) {
+  if (hasError(quizResult)) {
     return quizResult;
   }
 
@@ -484,16 +469,16 @@ function adminQuizThumbnailUpdate(userId: number, quizId: number, thumbnailUrl: 
 
   // Error handling for invalid extension or protocol in URL
   const lowercaseUrl = thumbnailUrl.toLowerCase();
-  const validExtension = lowercaseUrl.endsWith('.jpg') || lowercaseUrl.endsWith('.jpeg') || lowercaseUrl.endsWith('.png');
-  const validProtocol = lowercaseUrl.startsWith('http://') || lowercaseUrl.startsWith('https://');
+  const hasValidExtension = THUMBNAIL_VALID_EXTENSIONS.some(ext => lowercaseUrl.endsWith(ext));
+  const hasValidProtocol = THUMBNAIL_VALID_PROTOCOLS.some(proto => lowercaseUrl.startsWith(proto));
 
-  if (!validExtension || !validProtocol) {
-    return createError('INVALID_THUMBNAIL', 'The thumbnailUrl does not end with one of the following filetypes (case insensitive): jpg, jpeg, png OR oes not begin with http:// or https://');
+  if (!hasValidExtension || !hasValidProtocol) {
+    return createError(ERROR_TYPES.INVALID_THUMBNAIL, ERROR_MESSAGES.THUMBNAIL_INVALID_FORMAT);
   }
 
   // Success case and main functionality
   quiz.thumbnailUrl = thumbnailUrl;
-  quiz.timeLastEdited = Math.floor(Date.now() / 1000);
+  quiz.timeLastEdited = getCurrentUnixTimestamp();
 
   return {};
 }
