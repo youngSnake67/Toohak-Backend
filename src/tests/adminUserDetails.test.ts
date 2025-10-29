@@ -186,8 +186,8 @@ describe('adminUserDetails', () => {
       // Get details for this invalid id
       const details = adminUserDetails(invalidUserId) as ErrorObject;
 
-  // Check error type is correct
-  expect(details.error).toBe(ERROR_TYPES.UNAUTHORISED);
+      // Check error type is correct
+      expect(details.error).toBe(ERROR_TYPES.UNAUTHORISED);
     });
 
     // UNAUTHORISED error for userId used after calling clear()
@@ -207,7 +207,7 @@ describe('adminUserDetails', () => {
       // Try to use id that was once valid
       const details = adminUserDetails(userId) as ErrorObject;
 
-  expect(details.error).toBe(ERROR_TYPES.UNAUTHORISED);
+      expect(details.error).toBe(ERROR_TYPES.UNAUTHORISED);
     });
   });
 });
