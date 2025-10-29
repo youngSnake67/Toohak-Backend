@@ -2,10 +2,11 @@ import {
   reqClear,
   reqAuthRegister,
   reqQuizCreate,
-  reqQuizInfo
+  reqQuizInfo,
+  reqQuizQuestionCreate
 } from './wrappers';
 
-import { AuthSuccess, QuizIdReturn, QuizInfo, ErrorObject } from '../interfaces';
+import { AuthSuccess, QuizIdReturn, QuizInfo, ErrorObject, QuestionIdReturn } from '../interfaces';
 
 // Reusable test data variables
 const VALID_EMAIL = 'test@gmail.com';
@@ -122,6 +123,79 @@ describe('GET /v1/admin/quiz/:quizid', () => {
       numQuestions: 0,
       questions: [],
       timeLimit: 0,
+    });
+  });
+
+  // New iteration-2 test for a quiz with multiple questions
+  test('Returns correct quiz info for a quiz with multiple questions', () => {
+    const userRes = reqAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_FIRST_NAME, VALID_LAST_NAME);
+    const session = (userRes.body as AuthSuccess).session as string;
+
+    const quizRes = reqQuizCreate(session, QUIZ_NAME, QUIZ_DESCRIPTION);
+    const quizId = (quizRes.body as QuizIdReturn).quizId as number;
+
+    // Create two questions for the quiz
+    const questionBody1 = {
+      question: 'What is the capital of France?',
+      timeLimit: 20,
+      points: 5,
+      thumbnailUrl: 'http://example.com/paris.jpg',
+      answerOptions: [{ answer: 'Paris', correct: true }, { answer: 'London', correct: false }]
+    };
+    const questionBody2 = {
+      question: 'Which planet is known as the Red Planet?',
+      timeLimit: 15,
+      points: 4,
+      thumbnailUrl: 'http://example.com/mars.jpg',
+      answerOptions: [{ answer: 'Mars', correct: true }, { answer: 'Jupiter', correct: false }]
+    };
+    const question1Res = reqQuizQuestionCreate(session, quizId, questionBody1);
+    const question2Res = reqQuizQuestionCreate(session, quizId, questionBody2);
+    const question1Id = (question1Res.body as QuestionIdReturn).questionId;
+    const question2Id = (question2Res.body as QuestionIdReturn).questionId;
+
+    const resultRes = reqQuizInfo(session, quizId);
+    const result = resultRes.body as QuizInfo;
+
+    expect(resultRes.statusCode).toBe(200);
+
+    // Sort questions and answers by their text to guarantee correct sorting (ensure blackbox)
+    result.questions.sort((a, b) => a.question.localeCompare(b.question));
+    result.questions.forEach(q => q.answerOptions.sort((a, b) => a.answer.localeCompare(b.answer)));
+
+    expect(result).toStrictEqual({
+      quizId,
+      name: QUIZ_NAME,
+      description: QUIZ_DESCRIPTION,
+      timeCreated: expect.any(Number),
+      timeLastEdited: expect.any(Number),
+      numQuestions: 2,
+      timeLimit: 35, // 20 + 15
+      thumbnailUrl: '',
+      questions: [
+        {
+          questionId: question1Id,
+          question: 'What is the capital of France?',
+          timeLimit: 20,
+          points: 5,
+          thumbnailUrl: 'http://example.com/paris.jpg',
+          answerOptions: [
+            { answerId: expect.any(Number), answer: 'London', colour: expect.any(String), correct: false },
+            { answerId: expect.any(Number), answer: 'Paris', colour: expect.any(String), correct: true },
+          ]
+        },
+        {
+          questionId: question2Id,
+          question: 'Which planet is known as the Red Planet?',
+          timeLimit: 15,
+          points: 4,
+          thumbnailUrl: 'http://example.com/mars.jpg',
+          answerOptions: [
+            { answerId: expect.any(Number), answer: 'Jupiter', colour: expect.any(String), correct: false },
+            { answerId: expect.any(Number), answer: 'Mars', colour: expect.any(String), correct: true },
+          ]
+        },
+      ]
     });
   });
 
