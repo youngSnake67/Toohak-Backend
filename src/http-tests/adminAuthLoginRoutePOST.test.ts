@@ -1,5 +1,6 @@
 import { reqAuthRegister, reqAuthLogin, reqClear, reqUserDetails } from './wrappers';
 import { AuthSuccess, UserDetails } from '../interfaces';
+import { HTTP_STATUS, ERROR_TYPES } from '../constants';
 
 // Test variables
 const VALID_EMAIL = 'test@example.com';
@@ -41,7 +42,7 @@ describe('POST /v1/admin/auth/login: reqAuthLogin', () => {
       const res = reqAuthLogin(VALID_EMAIL, VALID_PASSWORD);
 
       // Success status
-      expect(res.statusCode).toBe(200);
+      expect(res.statusCode).toBe(HTTP_STATUS.OK);
 
       // Response body should contain a session
       expect(res.body).toStrictEqual({
@@ -59,8 +60,8 @@ describe('POST /v1/admin/auth/login: reqAuthLogin', () => {
       const body2 = res2.body as AuthSuccess;
 
       // Success status for both users
-      expect(res.statusCode).toBe(200);
-      expect(res2.statusCode).toBe(200);
+      expect(res.statusCode).toBe(HTTP_STATUS.OK);
+      expect(res2.statusCode).toBe(HTTP_STATUS.OK);
 
       // Response body should contain a session
 
@@ -90,7 +91,7 @@ describe('POST /v1/admin/auth/login: reqAuthLogin', () => {
 
       const detailsBody = details.body as UserDetails;
 
-      expect(details.statusCode).toBe(200);
+      expect(details.statusCode).toBe(HTTP_STATUS.OK);
 
       // registration + 2 logins
       expect(detailsBody.user.numSuccessfulLogins).toBe(3);
@@ -101,10 +102,10 @@ describe('POST /v1/admin/auth/login: reqAuthLogin', () => {
     test('Login fails if email does not exist', () => {
       const res = reqAuthLogin(RANDOM_EMAIL, VALID_PASSWORD);
 
-      expect(res.statusCode).toBe(400);
+      expect(res.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
 
       expect(res.body).toStrictEqual({
-        error: 'INVALID_CREDENTIALS',
+        error: ERROR_TYPES.INVALID_CREDENTIALS,
         message: expect.any(String),
       });
     });
@@ -112,10 +113,10 @@ describe('POST /v1/admin/auth/login: reqAuthLogin', () => {
     test('Login fails if password is incorrect', () => {
       const res = reqAuthLogin(VALID_EMAIL, RANDOM_PASSWORD);
 
-      expect(res.statusCode).toBe(400);
+      expect(res.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
 
       expect(res.body).toStrictEqual({
-        error: 'INVALID_CREDENTIALS',
+        error: ERROR_TYPES.INVALID_CREDENTIALS,
         message: expect.any(String),
       });
     });
@@ -123,10 +124,10 @@ describe('POST /v1/admin/auth/login: reqAuthLogin', () => {
     test('Login fails if both email and password are incorrect', () => {
       const res = reqAuthLogin(RANDOM_EMAIL, RANDOM_PASSWORD);
 
-      expect(res.statusCode).toBe(400);
+      expect(res.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
 
       expect(res.body).toStrictEqual({
-        error: 'INVALID_CREDENTIALS',
+        error: ERROR_TYPES.INVALID_CREDENTIALS,
         message: expect.any(String),
       });
     });
@@ -139,11 +140,11 @@ describe('POST /v1/admin/auth/login: reqAuthLogin', () => {
       reqClear();
 
       const res2 = reqAuthLogin(VALID_EMAIL, VALID_PASSWORD);
-      expect(res2.statusCode).toBe(400);
+      expect(res2.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
 
       // wouldn't work since the user hasnt been registered due to clear
       expect(res2.body).toStrictEqual({
-        error: 'INVALID_CREDENTIALS',
+        error: ERROR_TYPES.INVALID_CREDENTIALS,
         message: expect.any(String),
       });
     });

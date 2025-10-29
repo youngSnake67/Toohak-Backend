@@ -10,6 +10,7 @@ import {
   ErrorObject,
   QuizInfo,
 } from '../interfaces';
+import { HTTP_STATUS, ERROR_TYPES } from '../constants';
 
 // Main user variables
 const USER_EMAIL = 'z5476687@unsw.edu.au';
@@ -55,7 +56,7 @@ describe('Success test cases', () => {
     const quiz = reqQuizCreate(session, VALID_NAME, VALID_DESC);
 
     expect(quiz.body).toStrictEqual({ quizId: expect.any(Number) });
-    expect(quiz.statusCode).toStrictEqual(200);
+    expect(quiz.statusCode).toStrictEqual(HTTP_STATUS.OK);
   });
 
   // Test the state of a newly created quiz using the QuizInfo interface
@@ -72,7 +73,7 @@ describe('Success test cases', () => {
     const infoRes = reqQuizInfo(session, quizId);
     const infoBody = infoRes.body as QuizInfo;
 
-    expect(infoRes.statusCode).toStrictEqual(200);
+    expect(infoRes.statusCode).toStrictEqual(HTTP_STATUS.OK);
 
     // Timestamps should be within 1 second inclusive
     expect(infoBody.timeCreated).toBeGreaterThanOrEqual(timeBeforeRequest);
@@ -98,7 +99,7 @@ describe('Success test cases', () => {
     const res = reqQuizCreate(session, THREE_CHAR_NAME, VALID_DESC);
 
     expect(res.body as QuizIdReturn).toStrictEqual({ quizId: expect.any(Number) });
-    expect(res.statusCode).toStrictEqual(200);
+    expect(res.statusCode).toStrictEqual(HTTP_STATUS.OK);
   });
 
   // A valid user can create a quiz of name that is exactly 30 characters
@@ -107,7 +108,7 @@ describe('Success test cases', () => {
     const res = reqQuizCreate(session, THIRTY_CHAR_NAME, VALID_DESC);
 
     expect(res.body as QuizIdReturn).toStrictEqual({ quizId: expect.any(Number) });
-    expect(res.statusCode).toStrictEqual(200);
+    expect(res.statusCode).toStrictEqual(HTTP_STATUS.OK);
   });
 
   // A valid user can create a quiz with an empty description
@@ -116,7 +117,7 @@ describe('Success test cases', () => {
     const res = reqQuizCreate(session, VALID_NAME, NO_DESC);
 
     expect(res.body as QuizIdReturn).toStrictEqual({ quizId: expect.any(Number) });
-    expect(res.statusCode).toStrictEqual(200);
+    expect(res.statusCode).toStrictEqual(HTTP_STATUS.OK);
   });
 
   // A valid user can create a quiz with a desciption that is exactly 100 characters long
@@ -125,7 +126,7 @@ describe('Success test cases', () => {
     const res = reqQuizCreate(session, VALID_NAME, HUNDRED_CHAR);
 
     expect(res.body as QuizIdReturn).toStrictEqual({ quizId: expect.any(Number) });
-    expect(res.statusCode).toStrictEqual(200);
+    expect(res.statusCode).toStrictEqual(HTTP_STATUS.OK);
   });
 
   // A valid user can create a multiple unique quizzes
@@ -133,11 +134,11 @@ describe('Success test cases', () => {
   test('Valid user successfully creates more than one quiz that each have unique quizIds', () => {
     const res1 = reqQuizCreate(session, VALID_NAME, VALID_DESC);
     const body1 = res1.body as QuizIdReturn;
-    expect(res1.statusCode).toStrictEqual(200);
+    expect(res1.statusCode).toStrictEqual(HTTP_STATUS.OK);
 
     const res2 = reqQuizCreate(session, SECOND_VALID_NAME, VALID_DESC);
     const body2 = res2.body as QuizIdReturn;
-    expect(res2.statusCode).toStrictEqual(200);
+    expect(res2.statusCode).toStrictEqual(HTTP_STATUS.OK);
 
     expect(body1.quizId).not.toStrictEqual(body2.quizId);
   });
@@ -161,10 +162,10 @@ describe('Error test cases', () => {
     const res = reqQuizCreate(INVALID_SESSION, VALID_NAME, VALID_DESC);
 
     expect(res.body as ErrorObject).toStrictEqual({
-      error: 'UNAUTHORISED',
+      error: ERROR_TYPES.UNAUTHORISED,
       message: expect.any(String),
     });
-    expect(res.statusCode).toStrictEqual(401);
+    expect(res.statusCode).toStrictEqual(HTTP_STATUS.UNAUTHORISED);
   });
 
   // Error handling INVALID_QUIZ_NAME
@@ -173,10 +174,10 @@ describe('Error test cases', () => {
     const res = reqQuizCreate(session, SHORT_NAME, VALID_DESC);
 
     expect(res.body as ErrorObject).toStrictEqual({
-      error: 'INVALID_QUIZ_NAME',
+      error: ERROR_TYPES.INVALID_QUIZ_NAME,
       message: expect.any(String),
     });
-    expect(res.statusCode).toStrictEqual(400);
+    expect(res.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
   });
 
   // Error handling INVALID_QUIZ_NAME
@@ -185,10 +186,10 @@ describe('Error test cases', () => {
     const res = reqQuizCreate(session, LONG_NAME, VALID_DESC);
 
     expect(res.body as ErrorObject).toStrictEqual({
-      error: 'INVALID_QUIZ_NAME',
+      error: ERROR_TYPES.INVALID_QUIZ_NAME,
       message: expect.any(String),
     });
-    expect(res.statusCode).toStrictEqual(400);
+    expect(res.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
   });
 
   // Error handling INVALID_QUIZ_NAME
@@ -197,10 +198,10 @@ describe('Error test cases', () => {
     const res = reqQuizCreate(session, INVALID_CHAR_NAME, VALID_DESC);
 
     expect(res.body as ErrorObject).toStrictEqual({
-      error: 'INVALID_QUIZ_NAME',
+      error: ERROR_TYPES.INVALID_QUIZ_NAME,
       message: expect.any(String),
     });
-    expect(res.statusCode).toStrictEqual(400);
+    expect(res.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
   });
 
   // Error handling DUPLICATE_QUIZ_NAME
@@ -210,10 +211,10 @@ describe('Error test cases', () => {
     const res = reqQuizCreate(session, VALID_NAME, VALID_DESC);
 
     expect(res.body as ErrorObject).toStrictEqual({
-      error: 'DUPLICATE_QUIZ_NAME',
+      error: ERROR_TYPES.DUPLICATE_QUIZ_NAME,
       message: expect.any(String),
     });
-    expect(res.statusCode).toStrictEqual(400);
+    expect(res.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
   });
 
   // Error handling INVALID_DESCRIPTION
@@ -222,9 +223,9 @@ describe('Error test cases', () => {
     const res = reqQuizCreate(session, VALID_NAME, OVER_HUNDRED_CHAR);
 
     expect(res.body as ErrorObject).toStrictEqual({
-      error: 'INVALID_DESCRIPTION',
+      error: ERROR_TYPES.INVALID_DESCRIPTION,
       message: expect.any(String),
     });
-    expect(res.statusCode).toStrictEqual(400);
+    expect(res.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
   });
 });

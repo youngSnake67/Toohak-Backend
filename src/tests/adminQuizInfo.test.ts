@@ -3,6 +3,7 @@ import { adminQuizCreate, adminQuizInfo } from '../quiz';
 import { clear } from '../other';
 import { getUserIdFromSession } from '../sessions';
 import { AuthSuccess, ErrorObject, QuizIdReturn, QuizInfo } from '../interfaces';
+import { ERROR_TYPES } from '../constants';
 
 // Reusable test data variables
 
@@ -167,7 +168,7 @@ describe('adminQuizInfo', () => {
     const result = adminQuizInfo(INVALID_USER_ID, INVALID_QUIZ_ID) as ErrorObject;
 
     expect(result).toStrictEqual({
-      error: 'UNAUTHORISED',
+      error: ERROR_TYPES.UNAUTHORISED,
       message: expect.any(String),
     });
   });
@@ -186,7 +187,7 @@ describe('adminQuizInfo', () => {
     const result = adminQuizInfo(userId, 9999) as ErrorObject;
 
     expect(result).toStrictEqual({
-      error: 'INVALID_QUIZ_ID',
+      error: ERROR_TYPES.INVALID_QUIZ_ID,
       message: expect.any(String),
     });
   });
@@ -219,7 +220,7 @@ describe('adminQuizInfo', () => {
     const result = adminQuizInfo(user2Id, quiz.quizId) as ErrorObject;
 
     expect(result).toStrictEqual({
-      error: 'INVALID_QUIZ_ID',
+      error: ERROR_TYPES.INVALID_QUIZ_ID,
       message: expect.any(String),
     });
   });

@@ -12,6 +12,7 @@ import {
   EmptyObject,
   ErrorObject
 } from '../interfaces';
+import { HTTP_STATUS, ERROR_TYPES } from '../constants';
 
 // Main user variables
 const USER_EMAIL = 'z5476687@unsw.edu.au';
@@ -66,7 +67,7 @@ describe('PUT /v1/admin/quiz/:quizid/thumbnail', () => {
     const res = reqQuizThumbnailUpdate(session, quizId, VALID_JPG_URL);
 
     expect(res.body as EmptyObject).toStrictEqual({});
-    expect(res.statusCode).toStrictEqual(200);
+    expect(res.statusCode).toStrictEqual(HTTP_STATUS.OK);
   });
 
   // Time base testing for last edited as per Iteration-2 spec
@@ -85,7 +86,7 @@ describe('PUT /v1/admin/quiz/:quizid/thumbnail', () => {
     // Compare timestamps
     expect(updatedInfoBody.thumbnailUrl).toStrictEqual(VALID_PNG_URL);
     expect(updatedInfoBody.timeLastEdited).toBeGreaterThanOrEqual(initialTime);
-    expect(updatedInfoRes.statusCode).toStrictEqual(200);
+    expect(updatedInfoRes.statusCode).toStrictEqual(HTTP_STATUS.OK);
   });
 
   // ERROR TEST CASES
@@ -95,10 +96,10 @@ describe('PUT /v1/admin/quiz/:quizid/thumbnail', () => {
     const res = reqQuizThumbnailUpdate(INVALID_SESSION, quizId, VALID_JPG_URL);
 
     expect(res.body as ErrorObject).toStrictEqual({
-      error: 'UNAUTHORISED',
+      error: ERROR_TYPES.UNAUTHORISED,
       message: expect.any(String)
     });
-    expect(res.statusCode).toStrictEqual(401);
+    expect(res.statusCode).toStrictEqual(HTTP_STATUS.UNAUTHORISED);
   });
 
   // Error handling for thumbnail updating an invalid quizId or non-existent quiz
@@ -106,10 +107,10 @@ describe('PUT /v1/admin/quiz/:quizid/thumbnail', () => {
     const res = reqQuizThumbnailUpdate(session, INVALID_QUIZ_ID, VALID_JPG_URL);
 
     expect(res.body as ErrorObject).toStrictEqual({
-      error: 'INVALID_QUIZ_ID',
+      error: ERROR_TYPES.INVALID_QUIZ_ID,
       message: expect.any(String)
     });
-    expect(res.statusCode).toStrictEqual(403);
+    expect(res.statusCode).toStrictEqual(HTTP_STATUS.FORBIDDEN);
   });
 
   // Error handling for thumbnail updating another quiz that the user did not create
@@ -121,10 +122,10 @@ describe('PUT /v1/admin/quiz/:quizid/thumbnail', () => {
     const res = reqQuizThumbnailUpdate(userSession, quizId, VALID_JPG_URL);
 
     expect(res.body as ErrorObject).toStrictEqual({
-      error: 'INVALID_QUIZ_ID',
+      error: ERROR_TYPES.INVALID_QUIZ_ID,
       message: expect.any(String)
     });
-    expect(res.statusCode).toStrictEqual(403);
+    expect(res.statusCode).toStrictEqual(HTTP_STATUS.FORBIDDEN);
   });
 
   // Error handling for invalud URL extensions
@@ -132,10 +133,10 @@ describe('PUT /v1/admin/quiz/:quizid/thumbnail', () => {
     const res = reqQuizThumbnailUpdate(session, quizId, INVALID_EXTENSION_URL);
 
     expect(res.body as ErrorObject).toStrictEqual(
-      { error: 'INVALID_THUMBNAIL',
+      { error: ERROR_TYPES.INVALID_THUMBNAIL,
         message: expect.any(String)
       });
-    expect(res.statusCode).toStrictEqual(400);
+    expect(res.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
   });
 
   // Error handling for invalid protocols
@@ -143,9 +144,9 @@ describe('PUT /v1/admin/quiz/:quizid/thumbnail', () => {
     const res = reqQuizThumbnailUpdate(session, quizId, INVALID_PROTOCOL_URL);
 
     expect(res.body as ErrorObject).toStrictEqual({
-      error: 'INVALID_THUMBNAIL',
+      error: ERROR_TYPES.INVALID_THUMBNAIL,
       message: expect.any(String)
     });
-    expect(res.statusCode).toStrictEqual(400);
+    expect(res.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
   });
 });

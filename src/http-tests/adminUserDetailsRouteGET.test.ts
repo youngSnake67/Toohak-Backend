@@ -1,5 +1,6 @@
 import { reqUserDetails, reqAuthRegister, reqAuthLogin, reqClear } from './wrappers';
 import { AuthSuccess, UserDetails } from '../interfaces';
+import { HTTP_STATUS, ERROR_TYPES } from '../constants';
 
 // Test data variables
 const USER_ONE = {
@@ -49,7 +50,7 @@ describe('GET /v1/admin/user/details: reqUserDetails', () => {
       const detailsRes = reqUserDetails(session);
 
       // Ensure status code is success
-      expect(detailsRes.statusCode).toStrictEqual(200);
+      expect(detailsRes.statusCode).toStrictEqual(HTTP_STATUS.OK);
 
       // Check that result is what we expect
       expect(detailsRes.body).toStrictEqual({
@@ -89,7 +90,7 @@ describe('GET /v1/admin/user/details: reqUserDetails', () => {
       detailsBody = detailsRes.body as UserDetails;
 
       // Total should be 1 (from registration) + 2 (from logins) = 3
-      expect(detailsRes.statusCode).toBe(200);
+      expect(detailsRes.statusCode).toBe(HTTP_STATUS.OK);
       expect(detailsBody.user.numSuccessfulLogins).toStrictEqual(3);
     });
 
@@ -126,7 +127,7 @@ describe('GET /v1/admin/user/details: reqUserDetails', () => {
       detailsRes = reqUserDetails(session);
       detailsBody = detailsRes.body as UserDetails;
 
-      expect(detailsRes.statusCode).toBe(200);
+      expect(detailsRes.statusCode).toBe(HTTP_STATUS.OK);
       expect(detailsBody.user.numFailedPasswordsSinceLastLogin).toStrictEqual(0);
     });
 
@@ -156,7 +157,7 @@ describe('GET /v1/admin/user/details: reqUserDetails', () => {
       const detailsTwo = reqUserDetails(sessionTwo);
 
       // Check that User One's failed login count is 1
-      expect(detailsOne.statusCode).toBe(200);
+      expect(detailsOne.statusCode).toBe(HTTP_STATUS.OK);
       expect(detailsOne.body).toStrictEqual({
         user: {
           userId: expect.any(Number),
@@ -168,7 +169,7 @@ describe('GET /v1/admin/user/details: reqUserDetails', () => {
       });
 
       // Check that User Two's stats are unaffected
-      expect(detailsTwo.statusCode).toBe(200);
+      expect(detailsTwo.statusCode).toBe(HTTP_STATUS.OK);
       expect(detailsTwo.body).toStrictEqual({
         user: {
           userId: expect.any(Number),
@@ -199,10 +200,10 @@ describe('GET /v1/admin/user/details: reqUserDetails', () => {
       const details = reqUserDetails(invalidSession);
 
       // Check that the server responded with a 401 Unauthorized status code
-      expect(details.statusCode).toBe(401);
+      expect(details.statusCode).toBe(HTTP_STATUS.UNAUTHORISED);
       // Check that the response body contains the correct error message
       expect(details.body).toStrictEqual({
-        error: 'UNAUTHORISED',
+        error: ERROR_TYPES.UNAUTHORISED,
         message: expect.any(String),
       });
     });
@@ -225,10 +226,10 @@ describe('GET /v1/admin/user/details: reqUserDetails', () => {
       const details = reqUserDetails(session);
 
       // Check that the server responded with a 401 Unauthorized status code
-      expect(details.statusCode).toBe(401);
+      expect(details.statusCode).toBe(HTTP_STATUS.UNAUTHORISED);
       // Check that the response body contains the correct error message
       expect(details.body).toStrictEqual({
-        error: 'UNAUTHORISED',
+        error: ERROR_TYPES.UNAUTHORISED,
         message: expect.any(String),
       });
     });

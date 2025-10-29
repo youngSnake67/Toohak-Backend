@@ -1,5 +1,6 @@
 import { reqQuizCreate, reqAuthRegister, reqQuizRemove, reqQuizList, reqClear } from './wrappers';
 import { AuthSuccess, QuizIdReturn } from '../interfaces';
+import { HTTP_STATUS, ERROR_TYPES } from '../constants';
 
 // Reusable Test Data
 
@@ -26,7 +27,7 @@ describe('Tests for reqQuizList', () => {
   // This block runs before each test to set up a consistent state
   beforeEach(() => {
     const clear = reqClear();
-    expect(clear.statusCode).toBe(200);
+    expect(clear.statusCode).toBe(HTTP_STATUS.OK);
 
     // Register a primary user who will own quizzes
     let res = reqAuthRegister(
@@ -35,7 +36,7 @@ describe('Tests for reqQuizList', () => {
       VALID_USER_NAME,
       VALID_USER_LAST_NAME
     );
-    expect(res.statusCode).toBe(200);
+    expect(res.statusCode).toBe(HTTP_STATUS.OK);
     firstUserSession = (res.body as AuthSuccess).session;
 
     // Create a first quiz for the primary user
@@ -44,7 +45,7 @@ describe('Tests for reqQuizList', () => {
       QUIZ_NAME,
       VALID_DESCRIPTION
     );
-    expect(res.statusCode).toBe(200);
+    expect(res.statusCode).toBe(HTTP_STATUS.OK);
     firstQuiz1 = (res.body as QuizIdReturn).quizId;
 
     // Create a second quiz for the primary user
@@ -53,7 +54,7 @@ describe('Tests for reqQuizList', () => {
       QUIZ_NAME2,
       VALID_DESCRIPTION
     );
-    expect(res.statusCode).toBe(200);
+    expect(res.statusCode).toBe(HTTP_STATUS.OK);
     firstQuiz2 = (res.body as QuizIdReturn).quizId;
     // Register a second user who will have no quizzes
     res = reqAuthRegister(
@@ -62,7 +63,7 @@ describe('Tests for reqQuizList', () => {
       VALID_USER_NAME,
       VALID_USER_LAST_NAME
     );
-    expect(res.statusCode).toBe(200);
+    expect(res.statusCode).toBe(HTTP_STATUS.OK);
     emptyUserId = (res.body as AuthSuccess).session;
 
     // At this point:
@@ -76,7 +77,7 @@ describe('Tests for reqQuizList', () => {
     test('No quizzes currently', () => {
       // User 'emptyUserId' has no quizzes, so the list should be empty
       const res = reqQuizList(emptyUserId);
-      expect(res.statusCode).toBe(200);
+      expect(res.statusCode).toBe(HTTP_STATUS.OK);
       expect(res.body).toStrictEqual({ quizzes: [] });
     });
 
@@ -84,7 +85,7 @@ describe('Tests for reqQuizList', () => {
     test('This user has 2 quizzes, so quiz list lists 2 quizzes in order', () => {
       // User 'firstUserSession' has two quizzes, check if both are returned correctly
       const res = reqQuizList(firstUserSession);
-      expect(res.statusCode).toBe(200);
+      expect(res.statusCode).toBe(HTTP_STATUS.OK);
       expect(res.body).toStrictEqual(
         {
           quizzes:
@@ -108,7 +109,7 @@ describe('Tests for reqQuizList', () => {
       // Remove one quiz and check if the list updates accordingly
       reqQuizRemove(firstUserSession, firstQuiz2);
       const res = reqQuizList(firstUserSession);
-      expect(res.statusCode).toBe(200);
+      expect(res.statusCode).toBe(HTTP_STATUS.OK);
       expect(res.body).toStrictEqual(
         {
           quizzes:
@@ -125,7 +126,7 @@ describe('Tests for reqQuizList', () => {
     // Checks that calling reqQuizList doesn't modify the data
     test('The objects are not modified after calling reqQuizList', () => {
       const initialList = reqQuizList(firstUserSession);
-      expect(initialList.statusCode).toBe(200);
+      expect(initialList.statusCode).toBe(HTTP_STATUS.OK);
       // Verify the initial list is correct
       expect(initialList.body).toStrictEqual(
         {
@@ -145,7 +146,7 @@ describe('Tests for reqQuizList', () => {
       );
       // Call the function again and verify the data hasn't changed
       const secondList = reqQuizList(firstUserSession);
-      expect(initialList.statusCode).toBe(200);
+      expect(initialList.statusCode).toBe(HTTP_STATUS.OK);
       expect(secondList).toStrictEqual(initialList);
     });
   });
@@ -156,9 +157,9 @@ describe('Tests for reqQuizList', () => {
     test('Invalid user ID', () => {
       // Use a non-existent user ID and expect an UNAUTHORISED error
       const res = reqQuizList(NON_EXISTENT_USER_ID);
-      expect(res.statusCode).toBe(401);
+      expect(res.statusCode).toBe(HTTP_STATUS.UNAUTHORISED);
       expect(res.body).toStrictEqual({
-        error: 'UNAUTHORISED',
+        error: ERROR_TYPES.UNAUTHORISED,
         message: expect.any(String)
       });
     });

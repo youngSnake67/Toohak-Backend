@@ -1,6 +1,7 @@
 import { adminAuthRegister } from '../auth';
 import { clear } from '../other';
 import { AuthSuccess, ErrorObject } from '../interfaces';
+import { ERROR_TYPES } from '../constants';
 
 // Reusable test data variables
 
@@ -151,7 +152,7 @@ describe('adminAuthRegister', () => {
     ) as ErrorObject;
 
     expect(result).toStrictEqual({
-      error: 'INVALID_EMAIL',
+      error: ERROR_TYPES.INVALID_EMAIL,
       message: expect.any(String),
     });
   });
@@ -175,7 +176,7 @@ describe('adminAuthRegister', () => {
     ) as ErrorObject;
 
     expect(result).toStrictEqual({
-      error: 'INVALID_EMAIL',
+      error: ERROR_TYPES.INVALID_EMAIL,
       message: expect.any(String),
     });
   });
@@ -191,7 +192,7 @@ describe('adminAuthRegister', () => {
     ) as ErrorObject;
 
     expect(result).toStrictEqual({
-      error: 'INVALID_PASSWORD',
+      error: ERROR_TYPES.INVALID_PASSWORD,
       message: expect.any(String),
     });
   });
@@ -206,7 +207,7 @@ describe('adminAuthRegister', () => {
     ) as ErrorObject;
 
     expect(result).toStrictEqual({
-      error: 'INVALID_PASSWORD',
+      error: ERROR_TYPES.INVALID_PASSWORD,
       message: expect.any(String),
     });
   });
@@ -221,7 +222,7 @@ describe('adminAuthRegister', () => {
     ) as ErrorObject;
 
     expect(result).toStrictEqual({
-      error: 'INVALID_PASSWORD',
+      error: ERROR_TYPES.INVALID_PASSWORD,
       message: expect.any(String),
     });
   });
@@ -236,7 +237,7 @@ describe('adminAuthRegister', () => {
     ) as ErrorObject;
 
     expect(result).toStrictEqual({
-      error: 'INVALID_PASSWORD',
+      error: ERROR_TYPES.INVALID_PASSWORD,
       message: expect.any(String),
     });
   });
@@ -252,7 +253,7 @@ describe('adminAuthRegister', () => {
     ) as ErrorObject;
 
     expect(result).toStrictEqual({
-      error: 'INVALID_FIRST_NAME',
+      error: ERROR_TYPES.INVALID_FIRST_NAME,
       message: expect.any(String),
     });
   });
@@ -267,7 +268,7 @@ describe('adminAuthRegister', () => {
     ) as ErrorObject;
 
     expect(result).toStrictEqual({
-      error: 'INVALID_FIRST_NAME',
+      error: ERROR_TYPES.INVALID_FIRST_NAME,
       message: expect.any(String),
     });
   });
@@ -282,7 +283,7 @@ describe('adminAuthRegister', () => {
     ) as ErrorObject;
 
     expect(result).toStrictEqual({
-      error: 'INVALID_FIRST_NAME',
+      error: ERROR_TYPES.INVALID_FIRST_NAME,
       message: expect.any(String),
     });
   });
@@ -298,7 +299,7 @@ describe('adminAuthRegister', () => {
     ) as ErrorObject;
 
     expect(result).toStrictEqual({
-      error: 'INVALID_LAST_NAME',
+      error: ERROR_TYPES.INVALID_LAST_NAME,
       message: expect.any(String),
     });
   });
@@ -313,7 +314,7 @@ describe('adminAuthRegister', () => {
     ) as ErrorObject;
 
     expect(result).toStrictEqual({
-      error: 'INVALID_LAST_NAME',
+      error: ERROR_TYPES.INVALID_LAST_NAME,
       message: expect.any(String),
     });
   });
@@ -328,7 +329,7 @@ describe('adminAuthRegister', () => {
     ) as ErrorObject;
 
     expect(result).toStrictEqual({
-      error: 'INVALID_LAST_NAME',
+      error: ERROR_TYPES.INVALID_LAST_NAME,
       message: expect.any(String),
     });
   });

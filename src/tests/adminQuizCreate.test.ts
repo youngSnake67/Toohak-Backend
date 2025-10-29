@@ -3,6 +3,7 @@ import { adminQuizCreate, adminQuizInfo } from '../quiz';
 import { clear } from '../other';
 import { getUserIdFromSession } from '../sessions';
 import { AuthSuccess, ErrorObject, QuizIdReturn, QuizInfo } from '../interfaces';
+import { ERROR_TYPES } from '../constants';
 
 // Main user variables
 const USER_EMAIL = 'z5476687@unsw.edu.au';
@@ -142,7 +143,7 @@ describe('Error test cases', () => {
     const quiz = adminQuizCreate(userInvalid, VALID_NAME, VALID_DESC) as ErrorObject;
 
     expect(quiz).toStrictEqual({
-      error: 'UNAUTHORISED',
+      error: ERROR_TYPES.UNAUTHORISED,
       message: expect.any(String)
     });
   });
@@ -153,7 +154,7 @@ describe('Error test cases', () => {
     const quiz = adminQuizCreate(userId, SHORT_NAME, VALID_DESC) as ErrorObject;
 
     expect(quiz).toStrictEqual({
-      error: 'INVALID_QUIZ_NAME',
+      error: ERROR_TYPES.INVALID_QUIZ_NAME,
       message: expect.any(String)
     });
   });
@@ -164,7 +165,7 @@ describe('Error test cases', () => {
     const quiz = adminQuizCreate(userId, LONG_NAME, VALID_DESC) as ErrorObject;
 
     expect(quiz).toStrictEqual({
-      error: 'INVALID_QUIZ_NAME',
+      error: ERROR_TYPES.INVALID_QUIZ_NAME,
       message: expect.any(String)
     });
   });
@@ -175,7 +176,7 @@ describe('Error test cases', () => {
     const quiz = adminQuizCreate(userId, INVALID_CHAR_NAME, VALID_DESC) as ErrorObject;
 
     expect(quiz).toStrictEqual({
-      error: 'INVALID_QUIZ_NAME',
+      error: ERROR_TYPES.INVALID_QUIZ_NAME,
       message: expect.any(String)
     });
   });
@@ -189,7 +190,7 @@ describe('Error test cases', () => {
     const quiz = adminQuizCreate(userId, VALID_NAME, VALID_DESC) as ErrorObject;
 
     expect(quiz).toStrictEqual({
-      error: 'DUPLICATE_QUIZ_NAME',
+      error: ERROR_TYPES.DUPLICATE_QUIZ_NAME,
       message: expect.any(String)
     });
   });
@@ -200,7 +201,7 @@ describe('Error test cases', () => {
     const quiz = adminQuizCreate(userId, VALID_NAME, OVER_HUNDRED_CHAR) as ErrorObject;
 
     expect(quiz).toStrictEqual({
-      error: 'INVALID_DESCRIPTION',
+      error: ERROR_TYPES.INVALID_DESCRIPTION,
       message: expect.any(String)
     });
   });

@@ -3,6 +3,7 @@ import { adminAuthRegister } from '../auth';
 import { clear } from '../other';
 import { getUserIdFromSession } from '../sessions';
 import { AuthSuccess, QuizIdReturn } from '../interfaces';
+import { ERROR_TYPES } from '../constants';
 
 // Test constants for users and quizzes
 const VALID_EMAIL = 'funky.email@gmail.com';
@@ -113,7 +114,7 @@ describe('Tests for adminQuizRemove', () => {
     // Test that an error is returned for a non-existent user ID
     test('UserId does not exist', () => {
       expect(adminQuizRemove(NON_EXISTENT_USER_ID, secondUserQuiz)).toStrictEqual({
-        error: 'UNAUTHORISED',
+        error: ERROR_TYPES.UNAUTHORISED,
         message: expect.any(String)
       });
     });
@@ -121,7 +122,7 @@ describe('Tests for adminQuizRemove', () => {
     // Test that an error is returned for a non-existent quiz ID
     test('QuizId does not match an existing quiz', () => {
       expect(adminQuizRemove(newUserId, NON_EXISTENT_QUIZ_ID)).toStrictEqual({
-        error: 'INVALID_QUIZ_ID',
+        error: ERROR_TYPES.INVALID_QUIZ_ID,
         message: expect.any(String)
       });
     });
@@ -129,7 +130,7 @@ describe('Tests for adminQuizRemove', () => {
     // Test that an error is returned when the quiz ID does not belong to the user
     test('QuizId does not match the given UserId', () => {
       expect(adminQuizRemove(newUserId, secondUserQuiz)).toStrictEqual({
-        error: 'INVALID_QUIZ_ID',
+        error: ERROR_TYPES.INVALID_QUIZ_ID,
         message: expect.any(String)
       });
     });

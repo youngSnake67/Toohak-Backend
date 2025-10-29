@@ -2,6 +2,7 @@ import { adminUserDetails, adminAuthRegister, adminAuthLogin } from '../auth';
 import { AuthSuccess, ErrorObject, UserDetails } from '../interfaces';
 import { clear } from '../other';
 import { getUserIdFromSession } from '../sessions';
+import { ERROR_TYPES } from '../constants';
 
 // Test data variables
 const USER_ONE = {
@@ -186,7 +187,7 @@ describe('adminUserDetails', () => {
       const details = adminUserDetails(invalidUserId) as ErrorObject;
 
       // Check error type is correct
-      expect(details.error).toBe('UNAUTHORISED');
+      expect(details.error).toBe(ERROR_TYPES.UNAUTHORISED);
     });
 
     // UNAUTHORISED error for userId used after calling clear()
@@ -206,7 +207,7 @@ describe('adminUserDetails', () => {
       // Try to use id that was once valid
       const details = adminUserDetails(userId) as ErrorObject;
 
-      expect(details.error).toBe('UNAUTHORISED');
+      expect(details.error).toBe(ERROR_TYPES.UNAUTHORISED);
     });
   });
 });

@@ -1,5 +1,6 @@
 import { reqQuizCreate, reqAuthRegister, reqQuizInfo, reqQuizNameUpdate, reqClear } from './wrappers';
 import { AuthSuccess, QuizIdReturn, QuizInfo } from '../interfaces';
+import { HTTP_STATUS, ERROR_TYPES } from '../constants';
 
 // Reusable Test Data
 
@@ -82,7 +83,7 @@ describe('Tests for reqQuizNameUpdate', () => {
     // Checks that the function returns an empty object on success
     test('The function returns an empty object', () => {
       const res = reqQuizNameUpdate(userSession, firstQuizId, NEW_NAME);
-      expect(res.statusCode).toBe(200);
+      expect(res.statusCode).toBe(HTTP_STATUS.OK);
       expect(res.body).toStrictEqual({});
     });
 
@@ -90,9 +91,9 @@ describe('Tests for reqQuizNameUpdate', () => {
     test('Updated name to "a better name"', () => {
       const BEFORE_UPDATE = Math.floor(Date.now() / 1000);
       let res = reqQuizNameUpdate(userSession, firstQuizId, NEW_NAME);
-      expect(res.statusCode).toBe(200);
+      expect(res.statusCode).toBe(HTTP_STATUS.OK);
       res = reqQuizInfo(userSession, firstQuizId);
-      expect(res.statusCode).toBe(200);
+      expect(res.statusCode).toBe(HTTP_STATUS.OK);
       // Verify the name and other details are correct
       expect(res.body).toStrictEqual({
         quizId: firstQuizId,
@@ -112,23 +113,23 @@ describe('Tests for reqQuizNameUpdate', () => {
     test('Updated to new name, then updated back to old name', () => {
       // First update: change the quiz to the new name
       let res = reqQuizNameUpdate(userSession, firstQuizId, NEW_NAME);
-      expect(res.statusCode).toBe(200);
+      expect(res.statusCode).toBe(HTTP_STATUS.OK);
       res = reqQuizInfo(userSession, firstQuizId);
-      expect(res.statusCode).toBe(200);
+      expect(res.statusCode).toBe(HTTP_STATUS.OK);
       expect((res.body as QuizInfo).name).toBe(NEW_NAME);
 
       // Second update: change the quiz back to the original name
       res = reqQuizNameUpdate(userSession, firstQuizId, QUIZ_NAME);
-      expect(res.statusCode).toBe(200);
+      expect(res.statusCode).toBe(HTTP_STATUS.OK);
       res = reqQuizInfo(userSession, firstQuizId);
-      expect(res.statusCode).toBe(200);
+      expect(res.statusCode).toBe(HTTP_STATUS.OK);
       expect((res.body as QuizInfo).name).toBe(QUIZ_NAME);
     });
 
     // Checks that updating a quiz to its current name is a valid operation
     test('No error when a quiz has the same name, owner and quizId', () => {
       const res = reqQuizNameUpdate(secondUserSession, secondQuizId, QUIZ_NAME2);
-      expect(res.statusCode).toBe(200);
+      expect(res.statusCode).toBe(HTTP_STATUS.OK);
       expect(res.body).toStrictEqual({});
     });
   });
@@ -138,9 +139,9 @@ describe('Tests for reqQuizNameUpdate', () => {
     // Test the case that the session given does not exist, expecting an error
     test('Session is not valid', () => {
       const res = reqQuizNameUpdate(INVALID_SESSION, secondQuizId, NEW_NAME);
-      expect(res.statusCode).toBe(401);
+      expect(res.statusCode).toBe(HTTP_STATUS.UNAUTHORISED);
       expect((res.body)).toStrictEqual({
-        error: 'UNAUTHORISED',
+        error: ERROR_TYPES.UNAUTHORISED,
         message: expect.any(String)
       });
     });
@@ -148,15 +149,15 @@ describe('Tests for reqQuizNameUpdate', () => {
     // Test the case that the name has non-alphanumeric characters other than a space
     test('Name has invalid characters', () => {
       let res = reqQuizNameUpdate(userSession, firstQuizId, INVALID_QUIZ_NAME);
-      expect(res.statusCode).toBe(400);
+      expect(res.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
       expect(res.body).toStrictEqual({
-        error: 'INVALID_QUIZ_NAME',
+        error: ERROR_TYPES.INVALID_QUIZ_NAME,
         message: expect.any(String)
       });
       res = reqQuizNameUpdate(userSession, firstQuizId, INVALID_QUIZ_NAME2);
-      expect(res.statusCode).toBe(400);
+      expect(res.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
       expect(res.body).toStrictEqual({
-        error: 'INVALID_QUIZ_NAME',
+        error: ERROR_TYPES.INVALID_QUIZ_NAME,
         message: expect.any(String)
       });
     });
@@ -164,9 +165,9 @@ describe('Tests for reqQuizNameUpdate', () => {
     // Test the case that the quizId does not match a quiz which exists
     test('QuizId does not match an existing quiz', () => {
       const res = reqQuizNameUpdate(userSession, NON_EXISTENT_QUIZ_ID, NEW_NAME);
-      expect(res.statusCode).toBe(403);
+      expect(res.statusCode).toBe(HTTP_STATUS.FORBIDDEN);
       expect(res.body).toStrictEqual({
-        error: 'INVALID_QUIZ_ID',
+        error: ERROR_TYPES.INVALID_QUIZ_ID,
         message: expect.any(String)
       });
     });
@@ -174,9 +175,9 @@ describe('Tests for reqQuizNameUpdate', () => {
     // Test the case that the quizId does not belong to a quiz which the user owns
     test('QuizId does not match the given user session', () => {
       const res = reqQuizNameUpdate(userSession, secondQuizId, NEW_NAME);
-      expect(res.statusCode).toBe(403);
+      expect(res.statusCode).toBe(HTTP_STATUS.FORBIDDEN);
       expect(res.body).toStrictEqual({
-        error: 'INVALID_QUIZ_ID',
+        error: ERROR_TYPES.INVALID_QUIZ_ID,
         message: expect.any(String)
       });
     });
@@ -185,9 +186,9 @@ describe('Tests for reqQuizNameUpdate', () => {
     test('Returns an error because the new name already exists in the quizzes of the owner', () => {
       // Attempt to rename 'Yuva quiz2' to 'Yuva quiz3', which already exists for this user
       const res = reqQuizNameUpdate(secondUserSession, secondQuizId, QUIZ_NAME3);
-      expect(res.statusCode).toBe(400);
+      expect(res.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
       expect(res.body).toStrictEqual({
-        error: 'DUPLICATE_QUIZ_NAME',
+        error: ERROR_TYPES.DUPLICATE_QUIZ_NAME,
         message: expect.any(String)
       });
     });
@@ -195,9 +196,9 @@ describe('Tests for reqQuizNameUpdate', () => {
     // If the name is less than 3 characters it is invalid
     test('Name too short', () => {
       const res = reqQuizNameUpdate(secondUserSession, secondQuizId, TOO_SHORT_NAME);
-      expect(res.statusCode).toBe(400);
+      expect(res.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
       expect(res.body).toStrictEqual({
-        error: 'INVALID_QUIZ_NAME',
+        error: ERROR_TYPES.INVALID_QUIZ_NAME,
         message: expect.any(String)
       });
     });
@@ -205,9 +206,9 @@ describe('Tests for reqQuizNameUpdate', () => {
     // If the name is more than 30 characters it is invalid
     test('Name too long', () => {
       const res = reqQuizNameUpdate(secondUserSession, secondQuizId, OVERLY_LONG_NAME);
-      expect(res.statusCode).toBe(400);
+      expect(res.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
       expect(res.body).toStrictEqual({
-        error: 'INVALID_QUIZ_NAME',
+        error: ERROR_TYPES.INVALID_QUIZ_NAME,
         message: expect.any(String)
       });
     });

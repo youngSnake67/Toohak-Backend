@@ -1,5 +1,6 @@
 import { adminAuthRegister, adminAuthLogin } from '../auth';
 import { AuthSuccess, ErrorObject } from '../interfaces';
+import { ERROR_TYPES } from '../constants';
 import { clear } from '../other';
 
 // Define valid user details for registration and successful login tests
@@ -43,7 +44,7 @@ describe('This tests the adminAuthLogin function', () => {
       const result: AuthSuccess | ErrorObject = adminAuthLogin(RANDOM_EMAIL, VALID_PASSWORD);
 
       // Expect an error indicating invalid credentials
-      expect(result).toStrictEqual({ error: 'INVALID_CREDENTIALS', message: expect.any(String) });
+      expect(result).toStrictEqual({ error: ERROR_TYPES.INVALID_CREDENTIALS, message: expect.any(String) });
     });
 
     // Test case: The email is correct, but the password is not
@@ -52,7 +53,7 @@ describe('This tests the adminAuthLogin function', () => {
       const result: AuthSuccess | ErrorObject = adminAuthLogin(VALID_EMAIL, RANDOM_PASSWORD);
 
       // Expect an error indicating invalid credentials
-      expect(result).toStrictEqual({ error: 'INVALID_CREDENTIALS', message: expect.any(String) });
+      expect(result).toStrictEqual({ error: ERROR_TYPES.INVALID_CREDENTIALS, message: expect.any(String) });
     });
 
     // Test case: Both the email and password are incorrect
@@ -61,7 +62,7 @@ describe('This tests the adminAuthLogin function', () => {
       const result: AuthSuccess | ErrorObject = adminAuthLogin(RANDOM_EMAIL, RANDOM_PASSWORD);
 
       // Expect an error indicating invalid credentials
-      expect(result).toStrictEqual({ error: 'INVALID_CREDENTIALS', message: expect.any(String) });
+      expect(result).toStrictEqual({ error: ERROR_TYPES.INVALID_CREDENTIALS, message: expect.any(String) });
     });
   });
 });

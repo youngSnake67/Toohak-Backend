@@ -3,6 +3,7 @@ import { AuthSuccess, ErrorObject, QuizIdReturn, QuizInfo } from '../interfaces'
 import { clear } from '../other';
 import { getUserIdFromSession } from '../sessions';
 import { adminQuizCreate, adminQuizDescriptionUpdate, adminQuizInfo } from '../quiz';
+import { ERROR_TYPES } from '../constants';
 
 // Reusable variables for test data
 // User A's details for registration and ownership tests
@@ -116,7 +117,7 @@ describe('adminQuizDescriptionUpdate', () => {
       const result = adminQuizDescriptionUpdate(invalidUserId, quizId, GENERIC_DESCRIPTION) as ErrorObject;
 
       // Check if it returns an UNAUTHORISED error
-      expect(result.error).toBe('UNAUTHORISED');
+      expect(result.error).toBe(ERROR_TYPES.UNAUTHORISED);
     });
 
     // INVALID_QUIZ_ID: Updating a quiz with invalid quizId
@@ -128,7 +129,7 @@ describe('adminQuizDescriptionUpdate', () => {
       const result = adminQuizDescriptionUpdate(userId, invalidQuizId, GENERIC_DESCRIPTION) as ErrorObject;
 
       // Check if it returns an INVALID_QUIZ_ID error
-      expect(result.error).toBe('INVALID_QUIZ_ID');
+      expect(result.error).toBe(ERROR_TYPES.INVALID_QUIZ_ID);
     });
 
     // INVALID_QUIZ_ID: User B updates User A's quiz
@@ -147,7 +148,7 @@ describe('adminQuizDescriptionUpdate', () => {
       const result = adminQuizDescriptionUpdate(userBId, quizId, GENERIC_DESCRIPTION) as ErrorObject;
 
       // Check if it returns an INVALID_QUIZ_ID error due to ownership mismatch
-      expect(result.error).toBe('INVALID_QUIZ_ID');
+      expect(result.error).toBe(ERROR_TYPES.INVALID_QUIZ_ID);
     });
 
     // INVALID_DESCRIPTION: User updates quiz with description over 100 characters long
@@ -156,7 +157,7 @@ describe('adminQuizDescriptionUpdate', () => {
       const result = adminQuizDescriptionUpdate(userId, quizId, INVALID_LONG_DESCRIPTION) as ErrorObject;
 
       // Should return an INVALID_DESCRIPTION error
-      expect(result.error).toBe('INVALID_DESCRIPTION');
+      expect(result.error).toBe(ERROR_TYPES.INVALID_DESCRIPTION);
     });
 
     // UNAUTHORISED: Updating quiz description after running clear()
@@ -168,7 +169,7 @@ describe('adminQuizDescriptionUpdate', () => {
       const result = adminQuizDescriptionUpdate(userId, quizId, GENERIC_DESCRIPTION) as ErrorObject;
 
       // Should return an UNAUTHORISED error as the user session is no longer valid
-      expect(result.error).toBe('UNAUTHORISED');
+      expect(result.error).toBe(ERROR_TYPES.UNAUTHORISED);
     });
   });
 });

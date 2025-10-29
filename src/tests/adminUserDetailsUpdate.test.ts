@@ -2,6 +2,7 @@ import { adminAuthRegister, adminUserDetailsUpdate, adminUserDetails } from '../
 import { AuthSuccess, UserDetails, ErrorObject } from '../interfaces';
 import { clear } from '../other';
 import { getUserIdFromSession } from '../sessions';
+import { ERROR_TYPES } from '../constants';
 
 // Define valid user data for testing
 const VALID_EMAIL = 'test@example.com';
@@ -71,7 +72,7 @@ describe('adminUserDetailsUpdate', () => {
         VALID_NAME_LAST
       ) as ErrorObject;
       expect(result).toStrictEqual({
-        error: 'UNAUTHORISED',
+        error: ERROR_TYPES.UNAUTHORISED,
         message: expect.any(String),
       });
     });
@@ -87,7 +88,7 @@ describe('adminUserDetailsUpdate', () => {
         VALID_NAME_LAST
       ) as ErrorObject;
       expect(result).toStrictEqual({
-        error: 'INVALID_EMAIL',
+        error: ERROR_TYPES.INVALID_EMAIL,
         message: expect.any(String),
       });
     });
@@ -107,7 +108,7 @@ describe('adminUserDetailsUpdate', () => {
         VALID_NAME_LAST2
       ) as ErrorObject;
       expect(result).toStrictEqual({
-        error: 'INVALID_EMAIL',
+        error: ERROR_TYPES.INVALID_EMAIL,
         message: expect.any(String),
       });
     });
@@ -123,7 +124,7 @@ describe('adminUserDetailsUpdate', () => {
         VALID_NAME_LAST
       ) as ErrorObject;
       expect(result).toStrictEqual({
-        error: 'INVALID_FIRST_NAME',
+        error: ERROR_TYPES.INVALID_FIRST_NAME,
         message: expect.any(String),
       });
     });
@@ -139,7 +140,7 @@ describe('adminUserDetailsUpdate', () => {
         VALID_NAME_LAST
       ) as ErrorObject;
       expect(result).toStrictEqual({
-        error: 'INVALID_FIRST_NAME',
+        error: ERROR_TYPES.INVALID_FIRST_NAME,
         message: expect.any(String),
       });
     });
@@ -155,7 +156,7 @@ describe('adminUserDetailsUpdate', () => {
         VALID_NAME_LAST
       ) as ErrorObject;
       expect(result).toStrictEqual({
-        error: 'INVALID_FIRST_NAME',
+        error: ERROR_TYPES.INVALID_FIRST_NAME,
         message: expect.any(String),
       });
     });
@@ -171,7 +172,7 @@ describe('adminUserDetailsUpdate', () => {
         TOO_SHORT_NAME
       ) as ErrorObject;
       expect(result).toStrictEqual({
-        error: 'INVALID_LAST_NAME',
+        error: ERROR_TYPES.INVALID_LAST_NAME,
         message: expect.any(String),
       });
     });
@@ -187,7 +188,7 @@ describe('adminUserDetailsUpdate', () => {
         TOO_LONG_NAME
       ) as ErrorObject;
       expect(result).toStrictEqual({
-        error: 'INVALID_LAST_NAME',
+        error: ERROR_TYPES.INVALID_LAST_NAME,
         message: expect.any(String),
       });
     });
@@ -203,7 +204,7 @@ describe('adminUserDetailsUpdate', () => {
         INVALID_LAST_NAME
       ) as ErrorObject;
       expect(result).toStrictEqual({
-        error: 'INVALID_LAST_NAME',
+        error: ERROR_TYPES.INVALID_LAST_NAME,
         message: expect.any(String),
       });
     });
