@@ -9,6 +9,14 @@ export interface ErrorObject {
 }
 
 /**
+ * Represents an object that may be passed to echo
+ * with an optional 'echo' property.
+ */
+export interface EchoObject {
+  echo?: string;
+}
+
+/**
  * Represents an empty object, commonly returned on successful
  * operations that don't need to send back any data (e.g., update, delete).
  */
