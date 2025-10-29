@@ -115,6 +115,11 @@ describe('Tests for reqQuizQuestionRemove', () => {
   });
 
   describe('Success cases', () => {
+    const sortedExpectedAnswerOptions = [
+      { answerId: expect.any(Number), answer: 'Canberra', correct: true, colour: expect.any(String) },
+      { answerId: expect.any(Number), answer: 'Melbourne', correct: false, colour: expect.any(String) },
+      { answerId: expect.any(Number), answer: 'Sydney', correct: false, colour: expect.any(String) },
+    ];
     // Test that the return is an empty object on success
     test('check that reqQuizQuestionRemove returns empty object', () => {
       const res = reqQuizQuestionRemove(firstUserSession, firstQuiz1, quiz1Question1);
@@ -137,19 +142,22 @@ describe('Tests for reqQuizQuestionRemove', () => {
       expect(res.statusCode).toStrictEqual(200);
       res = reqQuizInfo(firstUserSession, firstQuiz2);
       const quizDetails = res.body as QuizInfo;
-      expect(quizDetails.questions).toMatchObject(
+      quizDetails.questions.forEach(q => q.answerOptions.sort((a, b) => a.answer.localeCompare(b.answer)));
+      expect(quizDetails.questions).toStrictEqual(
         [{
           questionId: quiz2Question1,
           question: VALID_QUESTION_BODY.question,
           timeLimit: VALID_QUESTION_BODY.timeLimit,
           points: VALID_QUESTION_BODY.points,
           thumbnailUrl: VALID_QUESTION_BODY.thumbnailUrl,
+          answerOptions: sortedExpectedAnswerOptions,
         }, {
           questionId: quiz2Question3,
           question: VALID_QUESTION_BODY.question,
           timeLimit: VALID_QUESTION_BODY.timeLimit,
           points: VALID_QUESTION_BODY.points,
           thumbnailUrl: VALID_QUESTION_BODY.thumbnailUrl,
+          answerOptions: sortedExpectedAnswerOptions,
         }]);
     });
 
@@ -159,19 +167,22 @@ describe('Tests for reqQuizQuestionRemove', () => {
       expect(res.statusCode).toStrictEqual(200);
       res = reqQuizInfo(firstUserSession, firstQuiz2);
       const quizDetails = res.body as QuizInfo;
-      expect(quizDetails.questions).toMatchObject(
+      quizDetails.questions.forEach(q => q.answerOptions.sort((a, b) => a.answer.localeCompare(b.answer)));
+      expect(quizDetails.questions).toStrictEqual(
         [{
           questionId: quiz2Question1,
           question: VALID_QUESTION_BODY.question,
           timeLimit: VALID_QUESTION_BODY.timeLimit,
           points: VALID_QUESTION_BODY.points,
           thumbnailUrl: VALID_QUESTION_BODY.thumbnailUrl,
+          answerOptions: sortedExpectedAnswerOptions,
         }, {
           questionId: quiz2Question2,
           question: VALID_QUESTION_BODY.question,
           timeLimit: VALID_QUESTION_BODY.timeLimit,
           points: VALID_QUESTION_BODY.points,
           thumbnailUrl: VALID_QUESTION_BODY.thumbnailUrl,
+          answerOptions: sortedExpectedAnswerOptions,
         }]
       );
     });
@@ -184,19 +195,22 @@ describe('Tests for reqQuizQuestionRemove', () => {
       expect(res.statusCode).toStrictEqual(200);
       res = reqQuizInfo(firstUserSession, firstQuiz2);
       const quizDetails = res.body as QuizInfo;
-      expect(quizDetails.questions).toMatchObject(
+      quizDetails.questions.forEach(q => q.answerOptions.sort((a, b) => a.answer.localeCompare(b.answer)));
+      expect(quizDetails.questions).toStrictEqual(
         [{
           questionId: quiz2Question1,
           question: VALID_QUESTION_BODY.question,
           timeLimit: VALID_QUESTION_BODY.timeLimit,
           points: VALID_QUESTION_BODY.points,
           thumbnailUrl: VALID_QUESTION_BODY.thumbnailUrl,
+          answerOptions: sortedExpectedAnswerOptions,
         }, {
           questionId: quiz2Question2,
           question: VALID_QUESTION_BODY.question,
           timeLimit: VALID_QUESTION_BODY.timeLimit,
           points: VALID_QUESTION_BODY.points,
           thumbnailUrl: VALID_QUESTION_BODY.thumbnailUrl,
+          answerOptions: sortedExpectedAnswerOptions,
         }]
       );
       expect(initialTime).toBeLessThanOrEqual(quizDetails.timeLastEdited);

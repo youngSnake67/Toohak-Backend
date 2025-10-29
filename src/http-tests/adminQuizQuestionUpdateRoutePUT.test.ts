@@ -83,11 +83,32 @@ describe('PUT /v1/admin/quiz/:quizid/question/:questionid', () => {
     const infoRes = reqQuizInfo(session, quizId);
     const updatedQuestion = (infoRes.body as QuizInfo).questions.find(q => q.questionId === questionId);
 
-    expect(updatedQuestion).toMatchObject({
+    // Ensure type safety for updatedQuestion
+    expect(updatedQuestion).toBeDefined();
+    if (updatedQuestion) {
+      updatedQuestion.answerOptions.sort((a, b) => a.answer.localeCompare(b.answer));
+    }
+
+    expect(updatedQuestion).toStrictEqual({
+      questionId: questionId,
       question: UPDATED_QUESTION_BODY.question,
       timeLimit: UPDATED_QUESTION_BODY.timeLimit,
       points: UPDATED_QUESTION_BODY.points,
       thumbnailUrl: UPDATED_QUESTION_BODY.thumbnailUrl,
+      answerOptions: [
+        {
+          answerId: expect.any(Number),
+          answer: '5',
+          correct: false,
+          colour: expect.any(String),
+        },
+        {
+          answerId: expect.any(Number),
+          answer: '6',
+          correct: true,
+          colour: expect.any(String),
+        }
+      ]
     });
   });
 
@@ -156,24 +177,39 @@ describe('PUT /v1/admin/quiz/:quizid/question/:questionid', () => {
     // INVALID_ANSWERS
     test.each([
       ['less than 2 answers', { ...UPDATED_QUESTION_BODY, answerOptions: [{ answer: 'A', correct: true }] }],
-      ['more than 6 answers', { ...UPDATED_QUESTION_BODY, answerOptions: [
-        { answer: 'A', correct: true }, { answer: 'B', correct: false },
-        { answer: 'C', correct: false }, { answer: 'D', correct: false },
-        { answer: 'E', correct: false }, { answer: 'F', correct: false },
-        { answer: 'G', correct: false },
-      ] }],
-      ['no correct answers', { ...UPDATED_QUESTION_BODY, answerOptions: [
-        { answer: 'A', correct: false }, { answer: 'B', correct: false }
-      ] }],
-      ['duplicate answer strings', { ...UPDATED_QUESTION_BODY, answerOptions: [
-        { answer: 'Same', correct: true }, { answer: 'Same', correct: false }
-      ] }],
-      ['answer too short', { ...UPDATED_QUESTION_BODY, answerOptions: [
-        { answer: '', correct: true }, { answer: 'B', correct: false }
-      ] }],
-      ['answer too long', { ...UPDATED_QUESTION_BODY, answerOptions: [
-        { answer: 'a'.repeat(31), correct: true }, { answer: 'B', correct: false }
-      ] }],
+      ['more than 6 answers', {
+        ...UPDATED_QUESTION_BODY,
+        answerOptions: [
+          { answer: 'A', correct: true }, { answer: 'B', correct: false },
+          { answer: 'C', correct: false }, { answer: 'D', correct: false },
+          { answer: 'E', correct: false }, { answer: 'F', correct: false },
+          { answer: 'G', correct: false },
+        ]
+      }],
+      ['no correct answers', {
+        ...UPDATED_QUESTION_BODY,
+        answerOptions: [
+          { answer: 'A', correct: false }, { answer: 'B', correct: false }
+        ]
+      }],
+      ['duplicate answer strings', {
+        ...UPDATED_QUESTION_BODY,
+        answerOptions: [
+          { answer: 'Same', correct: true }, { answer: 'Same', correct: false }
+        ]
+      }],
+      ['answer too short', {
+        ...UPDATED_QUESTION_BODY,
+        answerOptions: [
+          { answer: '', correct: true }, { answer: 'B', correct: false }
+        ]
+      }],
+      ['answer too long', {
+        ...UPDATED_QUESTION_BODY,
+        answerOptions: [
+          { answer: 'a'.repeat(31), correct: true }, { answer: 'B', correct: false }
+        ]
+      }],
     ])('Returns INVALID_ANSWERS when %s', (desc, body) => {
       const res = reqQuizQuestionUpdate(session, quizId, questionId, body);
       expect(res.statusCode).toBe(400);

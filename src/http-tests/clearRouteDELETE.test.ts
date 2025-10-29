@@ -57,10 +57,8 @@ describe('DELETE /v1/clear: reqClear', () => {
       );
 
       expect(newReg.statusCode).toBe(200);
-      expect(newReg.body).toMatchObject ({
-
+      expect(newReg.body).toStrictEqual ({
         session: expect.any(String),
-
       });
     });
   });

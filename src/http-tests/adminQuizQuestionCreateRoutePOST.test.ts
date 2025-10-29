@@ -104,22 +104,38 @@ describe('POST /v1/admin/quiz/{quizid}/question: reqQuizQuestionCreate', () => {
       // Check the created question details are correct
       expect(quizDetails.questions).toHaveLength(1);
       const createdQuestion = quizDetails.questions[0];
-      expect(createdQuestion).toMatchObject({
+
+      // Sort answer options alphabetically to ensure it matches test order
+      // We do not sort by answerId because we can't assume answerId is generated ascending order
+      createdQuestion.answerOptions.sort((a, b) => a.answer.localeCompare(b.answer));
+
+      expect(createdQuestion).toStrictEqual({
         questionId: questionId,
         question: VALID_QUESTION_BODY.question,
         timeLimit: VALID_QUESTION_BODY.timeLimit,
         points: VALID_QUESTION_BODY.points,
         thumbnailUrl: VALID_QUESTION_BODY.thumbnailUrl,
+        answerOptions: [
+          {
+            answerId: expect.any(Number),
+            answer: 'Canberra',
+            correct: true,
+            colour: expect.any(String),
+          },
+          {
+            answerId: expect.any(Number),
+            answer: 'Melbourne',
+            correct: false,
+            colour: expect.any(String),
+          },
+          {
+            answerId: expect.any(Number),
+            answer: 'Sydney',
+            correct: false,
+            colour: expect.any(String),
+          },
+        ]
       });
-
-      // Verify the answerOptions array is also correct
-      expect(createdQuestion.answerOptions).toHaveLength(VALID_QUESTION_BODY.answerOptions.length);
-      expect(createdQuestion.answerOptions).toEqual(
-        expect.arrayContaining([
-          expect.objectContaining({ answer: 'Canberra', correct: true }),
-          expect.objectContaining({ answer: 'Sydney', correct: false }),
-        ])
-      );
     });
   });
 

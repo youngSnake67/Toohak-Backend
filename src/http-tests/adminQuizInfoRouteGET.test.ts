@@ -50,7 +50,7 @@ describe('GET /v1/admin/quiz/:quizid', () => {
     const result = resultRes.body as QuizInfo;
 
     expect(resultRes.statusCode).toBe(200);
-    expect(result).toMatchObject({
+    expect(result).toStrictEqual({
       quizId,
       name: QUIZ_NAME,
       description: QUIZ_DESCRIPTION,
@@ -73,7 +73,7 @@ describe('GET /v1/admin/quiz/:quizid', () => {
     const result = resultRes.body as QuizInfo;
 
     expect(resultRes.statusCode).toBe(200);
-    expect(result).toMatchObject({
+    expect(result).toStrictEqual({
       quizId,
       name: QUIZ_NAME,
       description: QUIZ_DESCRIPTION_EMPTY,
@@ -102,7 +102,7 @@ describe('GET /v1/admin/quiz/:quizid', () => {
     expect(resultRes1.statusCode).toBe(200);
     expect(resultRes2.statusCode).toBe(200);
 
-    expect(result1).toMatchObject({
+    expect(result1).toStrictEqual({
       quizId: quizId1,
       name: QUIZ_NAME1,
       description: QUIZ_DESCRIPTION1,
@@ -113,7 +113,7 @@ describe('GET /v1/admin/quiz/:quizid', () => {
       timeLimit: 0,
     });
 
-    expect(result2).toMatchObject({
+    expect(result2).toStrictEqual({
       quizId: quizId2,
       name: QUIZ_NAME2,
       description: QUIZ_DESCRIPTION2,
@@ -131,7 +131,7 @@ describe('GET /v1/admin/quiz/:quizid', () => {
     const result = resultRes.body as ErrorObject;
 
     expect(resultRes.statusCode).toBe(401);
-    expect(result).toMatchObject({
+    expect(result).toStrictEqual({
       error: 'UNAUTHORISED',
       message: expect.any(String)
     });
@@ -145,7 +145,7 @@ describe('GET /v1/admin/quiz/:quizid', () => {
     const result = resultRes.body as ErrorObject;
 
     expect(resultRes.statusCode).toBe(403);
-    expect(result).toMatchObject({
+    expect(result).toStrictEqual({
       error: 'INVALID_QUIZ_ID',
       message: expect.any(String)
     });
@@ -165,7 +165,7 @@ describe('GET /v1/admin/quiz/:quizid', () => {
     const result = resultRes.body as ErrorObject;
 
     expect(resultRes.statusCode).toBe(403);
-    expect(result).toMatchObject({
+    expect(result).toStrictEqual({
       error: 'INVALID_QUIZ_ID',
       message: expect.any(String)
     });

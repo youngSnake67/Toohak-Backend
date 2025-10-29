@@ -48,7 +48,7 @@ describe('POST /v1/admin/auth/register', () => {
   test('Registers a valid user successfully', () => {
     const res = reqAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_FIRST_NAME, VALID_LAST_NAME);
     expect(res.statusCode).toBe(200);
-    expect(res.body).toMatchObject({ session: expect.any(String) });
+    expect(res.body).toStrictEqual({ session: expect.any(String) });
   });
 
   test('Registers multiple unique users successfully', () => {
@@ -62,7 +62,7 @@ describe('POST /v1/admin/auth/register', () => {
   test('Registers user with valid name containing hyphen, apostrophe, and space', () => {
     const res = reqAuthRegister(VALID_EMAIL, VALID_PASSWORD, FIRST_NAME_WITH_SPECIALS, LAST_NAME_WITH_SPECIALS);
     expect(res.statusCode).toBe(200);
-    expect(res.body).toMatchObject({ session: expect.any(String) });
+    expect(res.body).toStrictEqual({ session: expect.any(String) });
   });
 
   test('Registers user when names are exactly 2 and 20 characters long', () => {
@@ -75,14 +75,14 @@ describe('POST /v1/admin/auth/register', () => {
   test('Registers user with exactly 8 character password', () => {
     const res = reqAuthRegister(VALID_EMAIL, PASSWORD_EIGHT_CHAR, VALID_FIRST_NAME, VALID_LAST_NAME);
     expect(res.statusCode).toBe(200);
-    expect(res.body).toMatchObject({ session: expect.any(String) });
+    expect(res.body).toStrictEqual({ session: expect.any(String) });
   });
 
   // Error Cases
   test('Returns error for invalid email format', () => {
     const res = reqAuthRegister(INVALID_EMAIL, VALID_PASSWORD, VALID_FIRST_NAME, VALID_LAST_NAME);
     expect(res.statusCode).toBe(400);
-    expect(res.body).toMatchObject({
+    expect(res.body).toStrictEqual({
       error: 'INVALID_EMAIL',
       message: expect.any(String),
     });
@@ -92,7 +92,7 @@ describe('POST /v1/admin/auth/register', () => {
     reqAuthRegister(VALID_EMAIL_USER1, VALID_PASSWORD, VALID_FIRST_NAME_USER1, VALID_LAST_NAME_USER1);
     const res = reqAuthRegister(VALID_EMAIL_USER1, VALID_PASSWORD, VALID_FIRST_NAME_USER2, VALID_LAST_NAME_USER2);
     expect(res.statusCode).toBe(400);
-    expect(res.body).toMatchObject({
+    expect(res.body).toStrictEqual({
       error: 'INVALID_EMAIL',
       message: expect.any(String),
     });
@@ -101,7 +101,7 @@ describe('POST /v1/admin/auth/register', () => {
   test('Returns error when password is shorter than 8 characters', () => {
     const res = reqAuthRegister(VALID_EMAIL, PASSWORD_SHORT, VALID_FIRST_NAME, VALID_LAST_NAME);
     expect(res.statusCode).toBe(400);
-    expect(res.body).toMatchObject({
+    expect(res.body).toStrictEqual({
       error: 'INVALID_PASSWORD',
       message: expect.any(String),
     });
@@ -110,7 +110,7 @@ describe('POST /v1/admin/auth/register', () => {
   test('Returns error when password has no numbers', () => {
     const res = reqAuthRegister(VALID_EMAIL, PASSWORD_NO_NUMBER, VALID_FIRST_NAME, VALID_LAST_NAME);
     expect(res.statusCode).toBe(400);
-    expect(res.body).toMatchObject({
+    expect(res.body).toStrictEqual({
       error: 'INVALID_PASSWORD',
       message: expect.any(String),
     });
@@ -119,7 +119,7 @@ describe('POST /v1/admin/auth/register', () => {
   test('Returns error when password has no letters', () => {
     const res = reqAuthRegister(VALID_EMAIL, PASSWORD_NO_LETTER, VALID_FIRST_NAME, VALID_LAST_NAME);
     expect(res.statusCode).toBe(400);
-    expect(res.body).toMatchObject({
+    expect(res.body).toStrictEqual({
       error: 'INVALID_PASSWORD',
       message: expect.any(String),
     });
@@ -128,7 +128,7 @@ describe('POST /v1/admin/auth/register', () => {
   test('Returns error when password has only special characters', () => {
     const res = reqAuthRegister(VALID_EMAIL, PASSWORD_SPECIAL_ONLY, VALID_FIRST_NAME, VALID_LAST_NAME);
     expect(res.statusCode).toBe(400);
-    expect(res.body).toMatchObject({
+    expect(res.body).toStrictEqual({
       error: 'INVALID_PASSWORD',
       message: expect.any(String),
     });
@@ -137,7 +137,7 @@ describe('POST /v1/admin/auth/register', () => {
   test('Returns error when first name contains invalid characters', () => {
     const res = reqAuthRegister(VALID_EMAIL, VALID_PASSWORD, INVALID_FIRST_NAME, VALID_LAST_NAME);
     expect(res.statusCode).toBe(400);
-    expect(res.body).toMatchObject({
+    expect(res.body).toStrictEqual({
       error: 'INVALID_FIRST_NAME',
       message: expect.any(String),
     });
@@ -146,7 +146,7 @@ describe('POST /v1/admin/auth/register', () => {
   test('Returns error when first name is less than 2 characters', () => {
     const res = reqAuthRegister(VALID_EMAIL, VALID_PASSWORD, SHORT_FIRST_NAME, VALID_LAST_NAME);
     expect(res.statusCode).toBe(400);
-    expect(res.body).toMatchObject({
+    expect(res.body).toStrictEqual({
       error: 'INVALID_FIRST_NAME',
       message: expect.any(String),
     });
@@ -155,7 +155,7 @@ describe('POST /v1/admin/auth/register', () => {
   test('Returns error when first name is longer than 20 characters', () => {
     const res = reqAuthRegister(VALID_EMAIL, VALID_PASSWORD, LONG_FIRST_NAME, VALID_LAST_NAME);
     expect(res.statusCode).toBe(400);
-    expect(res.body).toMatchObject({
+    expect(res.body).toStrictEqual({
       error: 'INVALID_FIRST_NAME',
       message: expect.any(String),
     });
@@ -164,7 +164,7 @@ describe('POST /v1/admin/auth/register', () => {
   test('Returns error when last name contains invalid characters', () => {
     const res = reqAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_FIRST_NAME, INVALID_LAST_NAME);
     expect(res.statusCode).toBe(400);
-    expect(res.body).toMatchObject({
+    expect(res.body).toStrictEqual({
       error: 'INVALID_LAST_NAME',
       message: expect.any(String),
     });
@@ -173,7 +173,7 @@ describe('POST /v1/admin/auth/register', () => {
   test('Returns error when last name is less than 2 characters', () => {
     const res = reqAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_FIRST_NAME, SHORT_LAST_NAME);
     expect(res.statusCode).toBe(400);
-    expect(res.body).toMatchObject({
+    expect(res.body).toStrictEqual({
       error: 'INVALID_LAST_NAME',
       message: expect.any(String),
     });
@@ -182,7 +182,7 @@ describe('POST /v1/admin/auth/register', () => {
   test('Returns error when last name is longer than 20 characters', () => {
     const res = reqAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_FIRST_NAME, LONG_LAST_NAME);
     expect(res.statusCode).toBe(400);
-    expect(res.body).toMatchObject({
+    expect(res.body).toStrictEqual({
       error: 'INVALID_LAST_NAME',
       message: expect.any(String),
     });
