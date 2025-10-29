@@ -1,5 +1,6 @@
 import { reqQuizCreate, reqAuthRegister, reqQuizQuestionCreate, reqQuizInfo, reqClear, reqQuizQuestionRemove } from './wrappers';
 import { AuthSuccess, QuizIdReturn, QuestionIdReturn, QuizInfo } from '../interfaces';
+import { HTTP_STATUS, ERROR_TYPES } from '../constants';
 
 // Reusable Test Data
 
@@ -42,7 +43,7 @@ describe('Tests for reqQuizQuestionRemove', () => {
   beforeEach(() => {
     // Clear all existing data
     const clear = reqClear();
-    expect(clear.statusCode).toBe(200);
+    expect(clear.statusCode).toBe(HTTP_STATUS.OK);
 
     let res = reqAuthRegister(
       VALID_EMAIL,
@@ -50,7 +51,7 @@ describe('Tests for reqQuizQuestionRemove', () => {
       VALID_USER_NAME,
       VALID_USER_LAST_NAME
     );
-    expect(res.statusCode).toBe(200);
+    expect(res.statusCode).toBe(HTTP_STATUS.OK);
     firstUserSession = (res.body as AuthSuccess).session;
 
     res = reqQuizCreate(
@@ -58,7 +59,7 @@ describe('Tests for reqQuizQuestionRemove', () => {
       QUIZ_NAME,
       VALID_DESCRIPTION
     );
-    expect(res.statusCode).toBe(200);
+    expect(res.statusCode).toBe(HTTP_STATUS.OK);
     firstQuiz1 = (res.body as QuizIdReturn).quizId;
 
     res = reqQuizQuestionCreate(
@@ -66,7 +67,7 @@ describe('Tests for reqQuizQuestionRemove', () => {
       firstQuiz1,
       VALID_QUESTION_BODY
     );
-    expect(res.statusCode).toBe(200);
+    expect(res.statusCode).toBe(HTTP_STATUS.OK);
     quiz1Question1 = (res.body as QuestionIdReturn).questionId;
 
     res = reqQuizCreate(
@@ -74,7 +75,7 @@ describe('Tests for reqQuizQuestionRemove', () => {
       ANOTHER_QUIZ_NAME,
       VALID_DESCRIPTION
     );
-    expect(res.statusCode).toBe(200);
+    expect(res.statusCode).toBe(HTTP_STATUS.OK);
     firstQuiz2 = (res.body as QuizIdReturn).quizId;
 
     res = reqQuizQuestionCreate(
@@ -82,7 +83,7 @@ describe('Tests for reqQuizQuestionRemove', () => {
       firstQuiz2,
       VALID_QUESTION_BODY
     );
-    expect(res.statusCode).toBe(200);
+    expect(res.statusCode).toBe(HTTP_STATUS.OK);
     quiz2Question1 = (res.body as QuestionIdReturn).questionId;
 
     res = reqQuizQuestionCreate(
@@ -90,7 +91,7 @@ describe('Tests for reqQuizQuestionRemove', () => {
       firstQuiz2,
       VALID_QUESTION_BODY
     );
-    expect(res.statusCode).toBe(200);
+    expect(res.statusCode).toBe(HTTP_STATUS.OK);
     quiz2Question2 = (res.body as QuestionIdReturn).questionId;
 
     res = reqQuizQuestionCreate(
@@ -98,7 +99,7 @@ describe('Tests for reqQuizQuestionRemove', () => {
       firstQuiz2,
       VALID_QUESTION_BODY
     );
-    expect(res.statusCode).toBe(200);
+    expect(res.statusCode).toBe(HTTP_STATUS.OK);
     quiz2Question3 = (res.body as QuestionIdReturn).questionId;
 
     res = reqAuthRegister(
@@ -107,7 +108,7 @@ describe('Tests for reqQuizQuestionRemove', () => {
       VALID_USER_NAME,
       VALID_USER_LAST_NAME
     );
-    expect(res.statusCode).toBe(200);
+    expect(res.statusCode).toBe(HTTP_STATUS.OK);
     secondUserSession = (res.body as AuthSuccess).session;
 
     // firstUserSession has quizzes: firstQuiz1, firstQuiz2. Only these quizzes have questions
@@ -123,14 +124,14 @@ describe('Tests for reqQuizQuestionRemove', () => {
     // Test that the return is an empty object on success
     test('check that reqQuizQuestionRemove returns empty object', () => {
       const res = reqQuizQuestionRemove(firstUserSession, firstQuiz1, quiz1Question1);
-      expect(res.statusCode).toStrictEqual(200);
+      expect(res.statusCode).toStrictEqual(HTTP_STATUS.OK);
       expect(res.body).toStrictEqual({});
     });
 
     // Removing the only question in a quiz from a user should result in an empty quiz
     test('Remove the only question so QuizInfo shows an empty list', () => {
       let res = reqQuizQuestionRemove(firstUserSession, firstQuiz1, quiz1Question1);
-      expect(res.statusCode).toStrictEqual(200);
+      expect(res.statusCode).toStrictEqual(HTTP_STATUS.OK);
       res = reqQuizInfo(firstUserSession, firstQuiz1);
       const quizDetails = res.body as QuizInfo;
       expect(quizDetails.questions).toStrictEqual([]);
@@ -139,7 +140,7 @@ describe('Tests for reqQuizQuestionRemove', () => {
     // Removing the middle of three questions should leave the other questions in the list
     test('Remove middle quiz so QuizInfo shows 2 Questions in the same order', () => {
       let res = reqQuizQuestionRemove(firstUserSession, firstQuiz2, quiz2Question2);
-      expect(res.statusCode).toStrictEqual(200);
+      expect(res.statusCode).toStrictEqual(HTTP_STATUS.OK);
       res = reqQuizInfo(firstUserSession, firstQuiz2);
       const quizDetails = res.body as QuizInfo;
       quizDetails.questions.forEach(q => q.answerOptions.sort((a, b) => a.answer.localeCompare(b.answer)));
@@ -164,7 +165,7 @@ describe('Tests for reqQuizQuestionRemove', () => {
     // Remove the last quiz added so the quiz list should include the first quiz
     test('Remove last quiz so QuizInfo shows 1 question left', () => {
       let res = reqQuizQuestionRemove(firstUserSession, firstQuiz2, quiz2Question3);
-      expect(res.statusCode).toStrictEqual(200);
+      expect(res.statusCode).toStrictEqual(HTTP_STATUS.OK);
       res = reqQuizInfo(firstUserSession, firstQuiz2);
       const quizDetails = res.body as QuizInfo;
       quizDetails.questions.forEach(q => q.answerOptions.sort((a, b) => a.answer.localeCompare(b.answer)));
@@ -192,7 +193,7 @@ describe('Tests for reqQuizQuestionRemove', () => {
       let res = reqQuizInfo(firstUserSession, firstQuiz2);
       const initialTime = (res.body as QuizInfo).timeLastEdited;
       res = reqQuizQuestionRemove(firstUserSession, firstQuiz2, quiz2Question3);
-      expect(res.statusCode).toStrictEqual(200);
+      expect(res.statusCode).toStrictEqual(HTTP_STATUS.OK);
       res = reqQuizInfo(firstUserSession, firstQuiz2);
       const quizDetails = res.body as QuizInfo;
       quizDetails.questions.forEach(q => q.answerOptions.sort((a, b) => a.answer.localeCompare(b.answer)));
@@ -219,11 +220,11 @@ describe('Tests for reqQuizQuestionRemove', () => {
     // Test removing all questions from a quiz consecutively
     test('Remove multiple questions so there is none left', () => {
       let res = reqQuizQuestionRemove(firstUserSession, firstQuiz2, quiz2Question1);
-      expect(res.statusCode).toStrictEqual(200);
+      expect(res.statusCode).toStrictEqual(HTTP_STATUS.OK);
       res = reqQuizQuestionRemove(firstUserSession, firstQuiz2, quiz2Question2);
-      expect(res.statusCode).toStrictEqual(200);
+      expect(res.statusCode).toStrictEqual(HTTP_STATUS.OK);
       res = reqQuizQuestionRemove(firstUserSession, firstQuiz2, quiz2Question3);
-      expect(res.statusCode).toStrictEqual(200);
+      expect(res.statusCode).toStrictEqual(HTTP_STATUS.OK);
       res = reqQuizInfo(firstUserSession, firstQuiz2);
       const quizDetails = res.body as QuizInfo;
       expect(quizDetails.questions).toStrictEqual([]);
@@ -234,9 +235,9 @@ describe('Tests for reqQuizQuestionRemove', () => {
     // Test that an error is returned for a session not found
     test('UserId does not exist', () => {
       const res = reqQuizQuestionRemove(NON_EXISTENT_SESSION, firstQuiz1, quiz1Question1);
-      expect(res.statusCode).toStrictEqual(401);
+      expect(res.statusCode).toStrictEqual(HTTP_STATUS.UNAUTHORISED);
       expect(res.body).toStrictEqual({
-        error: 'UNAUTHORISED',
+        error: ERROR_TYPES.UNAUTHORISED,
         message: expect.any(String)
       });
     });
@@ -244,10 +245,10 @@ describe('Tests for reqQuizQuestionRemove', () => {
     // Test that an error is returned for a non-existent quiz ID
     test('QuizId does not match an existing quiz', () => {
       const res = reqQuizQuestionRemove(firstUserSession, NON_EXISTENT_QUIZ_ID, quiz1Question1);
-      expect(res.statusCode).toStrictEqual(403);
+      expect(res.statusCode).toStrictEqual(HTTP_STATUS.FORBIDDEN);
 
       expect(res.body).toStrictEqual({
-        error: 'INVALID_QUIZ_ID',
+        error: ERROR_TYPES.INVALID_QUIZ_ID,
         message: expect.any(String)
       });
     });
@@ -255,10 +256,10 @@ describe('Tests for reqQuizQuestionRemove', () => {
     // Test that an error is returned when the quiz ID does not belong to the user
     test('QuizId does not match the given Session', () => {
       const res = reqQuizQuestionRemove(secondUserSession, firstQuiz1, quiz1Question1);
-      expect(res.statusCode).toStrictEqual(403);
+      expect(res.statusCode).toStrictEqual(HTTP_STATUS.FORBIDDEN);
 
       expect(res.body).toStrictEqual({
-        error: 'INVALID_QUIZ_ID',
+        error: ERROR_TYPES.INVALID_QUIZ_ID,
         message: expect.any(String)
       });
     });
@@ -266,10 +267,10 @@ describe('Tests for reqQuizQuestionRemove', () => {
     // Test that an error is returned when the question ID doesn't belong to the quiz.
     test('QuestionId does not match the given Session', () => {
       const res = reqQuizQuestionRemove(firstUserSession, firstQuiz1, quiz2Question1);
-      expect(res.statusCode).toStrictEqual(400);
+      expect(res.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
 
       expect(res.body).toStrictEqual({
-        error: 'INVALID_QUESTION_ID',
+        error: ERROR_TYPES.INVALID_QUESTION_ID,
         message: expect.any(String)
       });
     });

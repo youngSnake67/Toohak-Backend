@@ -1,5 +1,6 @@
 import { reqAuthRegister, reqAuthLogin, reqAuthLogout, reqQuizCreate, reqUserDetails, reqClear, reqUserDetailsUpdate } from './wrappers';
 import { AuthSuccess } from '../interfaces';
+import { HTTP_STATUS, ERROR_TYPES } from '../constants';
 
 // Test variables
 const VALID_EMAIL = 'test@example.com';
@@ -32,7 +33,7 @@ describe('POST /v1/admin/auth/logout: reqAuthLogout', () => {
 
       // login a valid user
       const loginRes = reqAuthLogin(VALID_EMAIL, VALID_PASSWORD);
-      expect(loginRes.statusCode).toBe(200);
+      expect(loginRes.statusCode).toBe(HTTP_STATUS.OK);
 
       // get session
       const session = (loginRes.body as AuthSuccess).session;
@@ -43,16 +44,16 @@ describe('POST /v1/admin/auth/logout: reqAuthLogout', () => {
       const logoutRes = reqAuthLogout(session);
 
       // expect it to properly logout the active
-      expect(logoutRes.statusCode).toBe(200);
+      expect(logoutRes.statusCode).toBe(HTTP_STATUS.OK);
       expect(logoutRes.body).toStrictEqual({});
 
       // Use the session to see it is actually logged out by trying to update user details
       const resultDetails = reqUserDetailsUpdate(session, VALID_EMAIL2, VALID_NAME_FIRST2, VALID_NAME_LAST2);
 
       // expect it not to work and throw error as session is now removed and cant update
-      expect(resultDetails.statusCode).toBe(401);
+      expect(resultDetails.statusCode).toBe(HTTP_STATUS.UNAUTHORISED);
       expect(resultDetails.body).toStrictEqual({
-        error: 'UNAUTHORISED',
+        error: ERROR_TYPES.UNAUTHORISED,
         message: expect.any(String),
       });
     });
@@ -64,10 +65,10 @@ describe('POST /v1/admin/auth/logout: reqAuthLogout', () => {
       const res = reqAuthLogout('');
 
       // expect error
-      expect(res.statusCode).toBe(401);
+      expect(res.statusCode).toBe(HTTP_STATUS.UNAUTHORISED);
       expect(res.body).toStrictEqual({
 
-        error: 'UNAUTHORISED',
+        error: ERROR_TYPES.UNAUTHORISED,
         message: expect.any(String),
       });
     });
@@ -75,10 +76,10 @@ describe('POST /v1/admin/auth/logout: reqAuthLogout', () => {
     test('Logging out with invalid session returns 401', () => {
       const res = reqAuthLogout(BAD_SESSION);
 
-      expect(res.statusCode).toBe(401);
+      expect(res.statusCode).toBe(HTTP_STATUS.UNAUTHORISED);
 
       expect(res.body).toStrictEqual({
-        error: 'UNAUTHORISED',
+        error: ERROR_TYPES.UNAUTHORISED,
         message: expect.any(String),
       });
     });
@@ -107,9 +108,9 @@ describe('POST /v1/admin/auth/logout: reqAuthLogout', () => {
       const detailsRes = reqUserDetails(session);
 
       // expect error since cant check details without being logged in
-      expect(detailsRes.statusCode).toBe(401);
+      expect(detailsRes.statusCode).toBe(HTTP_STATUS.UNAUTHORISED);
       expect(detailsRes.body).toStrictEqual({
-        error: 'UNAUTHORISED',
+        error: ERROR_TYPES.UNAUTHORISED,
         message: expect.any(String),
       });
     });
@@ -135,9 +136,9 @@ describe('POST /v1/admin/auth/logout: reqAuthLogout', () => {
       const quizRes = reqQuizCreate(session, `${VALID_NAME_FIRST} ${VALID_NAME_LAST}`, QUIZ_DESCRIPTION);
 
       // expect error since cant check details without being logged in as have no session
-      expect(quizRes.statusCode).toBe(401);
+      expect(quizRes.statusCode).toBe(HTTP_STATUS.UNAUTHORISED);
       expect(quizRes.body).toStrictEqual({
-        error: 'UNAUTHORISED',
+        error: ERROR_TYPES.UNAUTHORISED,
         message: expect.any(String),
       });
     });

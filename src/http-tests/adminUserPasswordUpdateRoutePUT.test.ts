@@ -5,6 +5,7 @@ import {
   reqUserPasswordUpdate
 } from './wrappers';
 import { AuthSuccess, ErrorObject, EmptyObject } from '../interfaces';
+import { HTTP_STATUS, ERROR_TYPES } from '../constants';
 
 // Main user variables
 const USER_EMAIL = 'z5476687@unsw.edu.au';
@@ -39,7 +40,7 @@ describe('Success Case Tests', () => {
     const res = reqUserPasswordUpdate(session, USER_PASSWORD, NEW_USER_PASSWORD);
 
     expect(res.body as EmptyObject).toStrictEqual({});
-    expect(res.statusCode).toBe(200);
+    expect(res.statusCode).toBe(HTTP_STATUS.OK);
   });
 
   // After a successful password update, verify that the user can log in with the new password.
@@ -49,7 +50,7 @@ describe('Success Case Tests', () => {
 
     const res = reqAuthLogin(USER_EMAIL, NEW_USER_PASSWORD);
     expect(res.body as AuthSuccess).toStrictEqual({ session: expect.any(String) });
-    expect(res.statusCode).toBe(200);
+    expect(res.statusCode).toBe(HTTP_STATUS.OK);
   });
 
   // After a successful password update, verify that the user can not log in with the old password.
@@ -59,10 +60,10 @@ describe('Success Case Tests', () => {
 
     const res = reqAuthLogin(USER_EMAIL, USER_PASSWORD);
     expect(res.body as ErrorObject).toStrictEqual({
-      error: 'INVALID_CREDENTIALS',
+      error: ERROR_TYPES.INVALID_CREDENTIALS,
       message: expect.any(String)
     });
-    expect(res.statusCode).toStrictEqual(400);
+    expect(res.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
   });
 });
 
@@ -87,10 +88,10 @@ describe('Error case tests', () => {
     const res = reqUserPasswordUpdate(invalidSessionId, USER_PASSWORD, NEW_USER_PASSWORD);
 
     expect(res.body).toStrictEqual({
-      error: 'UNAUTHORISED',
+      error: ERROR_TYPES.UNAUTHORISED,
       message: expect.any(String)
     });
-    expect(res.statusCode).toStrictEqual(401);
+    expect(res.statusCode).toStrictEqual(HTTP_STATUS.UNAUTHORISED);
   });
 
   // Error handling for if the user tries to update their password with the incorrect old password
@@ -98,10 +99,10 @@ describe('Error case tests', () => {
     const res = reqUserPasswordUpdate(session, WRONG_USER_PASSWORD, NEW_USER_PASSWORD);
 
     expect(res.body as ErrorObject).toStrictEqual({
-      error: 'INVALID_OLD_PASSWORD',
+      error: ERROR_TYPES.INVALID_OLD_PASSWORD,
       message: expect.any(String)
     });
-    expect(res.statusCode).toBe(400);
+    expect(res.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
   });
 
   // Error handling for if the user attempts to update the new password as the same as the old password
@@ -109,10 +110,10 @@ describe('Error case tests', () => {
     const res = reqUserPasswordUpdate(session, USER_PASSWORD, USER_PASSWORD);
 
     expect(res.body as ErrorObject).toStrictEqual({
-      error: 'INVALID_NEW_PASSWORD',
+      error: ERROR_TYPES.INVALID_NEW_PASSWORD,
       message: expect.any(String)
     });
-    expect(res.statusCode).toBe(400);
+    expect(res.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
   });
 
   // Error handling for if the user attempts to update the new password to a password they've used previously
@@ -121,10 +122,10 @@ describe('Error case tests', () => {
     const res = reqUserPasswordUpdate(session, NEW_USER_PASSWORD, USER_PASSWORD);
 
     expect(res.body as ErrorObject).toStrictEqual({
-      error: 'INVALID_NEW_PASSWORD',
+      error: ERROR_TYPES.INVALID_NEW_PASSWORD,
       message: expect.any(String)
     });
-    expect(res.statusCode).toStrictEqual(400);
+    expect(res.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
   });
 
   // Error handling for if the user attempts to update to a new password that is less than 8 characters long
@@ -132,10 +133,10 @@ describe('Error case tests', () => {
     const res = reqUserPasswordUpdate(session, USER_PASSWORD, SHORT_PASSWORD);
 
     expect(res.body as ErrorObject).toStrictEqual({
-      error: 'INVALID_NEW_PASSWORD',
+      error: ERROR_TYPES.INVALID_NEW_PASSWORD,
       message: expect.any(String)
     });
-    expect(res.statusCode).toStrictEqual(400);
+    expect(res.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
   });
 
   // Error handling for if the user attempts to update to a new password that does not have at least one letter
@@ -143,10 +144,10 @@ describe('Error case tests', () => {
     const res = reqUserPasswordUpdate(session, USER_PASSWORD, NUMBERS_ONLY);
 
     expect(res.body as ErrorObject).toStrictEqual({
-      error: 'INVALID_NEW_PASSWORD',
+      error: ERROR_TYPES.INVALID_NEW_PASSWORD,
       message: expect.any(String)
     });
-    expect(res.statusCode).toStrictEqual(400);
+    expect(res.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
   });
 
   // Error handling for if the user attempts to update to a new password that does not have at least one number
@@ -154,9 +155,9 @@ describe('Error case tests', () => {
     const res = reqUserPasswordUpdate(session, USER_PASSWORD, LETTERS_ONLY);
 
     expect(res.body as ErrorObject).toStrictEqual({
-      error: 'INVALID_NEW_PASSWORD',
+      error: ERROR_TYPES.INVALID_NEW_PASSWORD,
       message: expect.any(String)
     });
-    expect(res.statusCode).toStrictEqual(400);
+    expect(res.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
   });
 });

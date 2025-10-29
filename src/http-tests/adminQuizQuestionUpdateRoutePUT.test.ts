@@ -13,6 +13,7 @@ import {
   ErrorObject,
   QuizInfo,
 } from '../interfaces';
+import { HTTP_STATUS, ERROR_TYPES } from '../constants';
 
 // --- User setup constants ---
 const USER_EMAIL = 'kim@unsw.edu.au';
@@ -67,7 +68,7 @@ describe('PUT /v1/admin/quiz/:quizid/question/:questionid', () => {
     quizId = (quizRes.body as QuizIdReturn).quizId;
 
     const questionRes = reqQuizQuestionCreate(session, quizId, VALID_QUESTION_BODY);
-    expect(questionRes.statusCode).toStrictEqual(200);
+    expect(questionRes.statusCode).toStrictEqual(HTTP_STATUS.OK);
 
     const infoRes = reqQuizInfo(session, quizId);
     questionId = (infoRes.body as QuizInfo).questions[0].questionId;
@@ -77,7 +78,7 @@ describe('PUT /v1/admin/quiz/:quizid/question/:questionid', () => {
   test('Successfully updates question with valid inputs', () => {
     const res = reqQuizQuestionUpdate(session, quizId, questionId, UPDATED_QUESTION_BODY);
 
-    expect(res.statusCode).toStrictEqual(200);
+    expect(res.statusCode).toStrictEqual(HTTP_STATUS.OK);
     expect(res.body).toStrictEqual({});
 
     const infoRes = reqQuizInfo(session, quizId);
@@ -118,9 +119,9 @@ describe('PUT /v1/admin/quiz/:quizid/question/:questionid', () => {
   test('Fails with UNAUTHORISED when session is invalid', () => {
     const res = reqQuizQuestionUpdate(INVALID_SESSION, quizId, questionId, UPDATED_QUESTION_BODY);
 
-    expect(res.statusCode).toStrictEqual(401);
+    expect(res.statusCode).toStrictEqual(HTTP_STATUS.UNAUTHORISED);
     expect(res.body as ErrorObject).toStrictEqual({
-      error: 'UNAUTHORISED',
+      error: ERROR_TYPES.UNAUTHORISED,
       message: expect.any(String),
     });
   });
@@ -129,9 +130,9 @@ describe('PUT /v1/admin/quiz/:quizid/question/:questionid', () => {
   test('Fails with INVALID_QUIZ_ID when quiz does not exist', () => {
     const res = reqQuizQuestionUpdate(session, INVALID_QUIZ_ID, questionId, UPDATED_QUESTION_BODY);
 
-    expect(res.statusCode).toStrictEqual(403);
+    expect(res.statusCode).toStrictEqual(HTTP_STATUS.FORBIDDEN);
     expect(res.body as ErrorObject).toStrictEqual({
-      error: 'INVALID_QUIZ_ID',
+      error: ERROR_TYPES.INVALID_QUIZ_ID,
       message: expect.any(String),
     });
   });
@@ -142,9 +143,9 @@ describe('PUT /v1/admin/quiz/:quizid/question/:questionid', () => {
 
     const res = reqQuizQuestionUpdate(otherSession, quizId, questionId, UPDATED_QUESTION_BODY);
 
-    expect(res.statusCode).toStrictEqual(403);
+    expect(res.statusCode).toStrictEqual(HTTP_STATUS.FORBIDDEN);
     expect(res.body as ErrorObject).toStrictEqual({
-      error: 'INVALID_QUIZ_ID',
+      error: ERROR_TYPES.INVALID_QUIZ_ID,
       message: expect.any(String),
     });
   });
@@ -155,9 +156,9 @@ describe('PUT /v1/admin/quiz/:quizid/question/:questionid', () => {
     test('Fails with INVALID_QUESTION_ID when question does not exist in the quiz', () => {
       const res = reqQuizQuestionUpdate(session, quizId, INVALID_QUESTION_ID, UPDATED_QUESTION_BODY);
 
-      expect(res.statusCode).toStrictEqual(400);
+      expect(res.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
       expect(res.body as ErrorObject).toStrictEqual({
-        error: 'INVALID_QUESTION_ID',
+        error: ERROR_TYPES.INVALID_QUESTION_ID,
         message: expect.any(String),
       });
     });
@@ -170,8 +171,8 @@ describe('PUT /v1/admin/quiz/:quizid/question/:questionid', () => {
       ['points too high', { ...UPDATED_QUESTION_BODY, points: 11 }],
     ])('Returns INVALID_QUESTION when %s', (desc, body) => {
       const res = reqQuizQuestionUpdate(session, quizId, questionId, body);
-      expect(res.statusCode).toBe(400);
-      expect(res.body).toStrictEqual({ error: 'INVALID_QUESTION', message: expect.any(String) });
+      expect(res.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
+      expect(res.body).toStrictEqual({ error: ERROR_TYPES.INVALID_QUESTION, message: expect.any(String) });
     });
 
     // INVALID_ANSWERS
@@ -212,8 +213,8 @@ describe('PUT /v1/admin/quiz/:quizid/question/:questionid', () => {
       }],
     ])('Returns INVALID_ANSWERS when %s', (desc, body) => {
       const res = reqQuizQuestionUpdate(session, quizId, questionId, body);
-      expect(res.statusCode).toBe(400);
-      expect(res.body).toStrictEqual({ error: 'INVALID_ANSWERS', message: expect.any(String) });
+      expect(res.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
+      expect(res.body).toStrictEqual({ error: ERROR_TYPES.INVALID_ANSWERS, message: expect.any(String) });
     });
 
     // INVALID_TIMELIMIT
@@ -222,8 +223,8 @@ describe('PUT /v1/admin/quiz/:quizid/question/:questionid', () => {
       ['total timeLimit exceeds 180', { ...UPDATED_QUESTION_BODY, timeLimit: 181 }],
     ])('Returns INVALID_TIMELIMIT when %s', (desc, body) => {
       const res = reqQuizQuestionUpdate(session, quizId, questionId, body);
-      expect(res.statusCode).toBe(400);
-      expect(res.body).toStrictEqual({ error: 'INVALID_TIMELIMIT', message: expect.any(String) });
+      expect(res.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
+      expect(res.body).toStrictEqual({ error: ERROR_TYPES.INVALID_TIMELIMIT, message: expect.any(String) });
     });
 
     // INVALID_THUMBNAIL
@@ -233,8 +234,8 @@ describe('PUT /v1/admin/quiz/:quizid/question/:questionid', () => {
       ['invalid protocol', { ...UPDATED_QUESTION_BODY, thumbnailUrl: 'ftp://example.com/img.jpg' }],
     ])('Returns INVALID_THUMBNAIL when %s', (desc, body) => {
       const res = reqQuizQuestionUpdate(session, quizId, questionId, body);
-      expect(res.statusCode).toBe(400);
-      expect(res.body).toStrictEqual({ error: 'INVALID_THUMBNAIL', message: expect.any(String) });
+      expect(res.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
+      expect(res.body).toStrictEqual({ error: ERROR_TYPES.INVALID_THUMBNAIL, message: expect.any(String) });
     });
   });
 });

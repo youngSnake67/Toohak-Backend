@@ -6,6 +6,7 @@ import {
   reqClear,
 } from './wrappers';
 import { AuthSuccess, ErrorObject, QuizIdReturn, QuizInfo } from '../interfaces';
+import { HTTP_STATUS, ERROR_TYPES } from '../constants';
 
 // Reusable variables for test data
 // User A's details for registration and ownership tests
@@ -75,7 +76,7 @@ describe('PUT /v1/admin/quiz/:quizid/description', () => {
       const result = reqQuizDescriptionUpdate(session, quizId, NEW_VALID_DESCRIPTION);
 
       // Result should have a 200 status code and an empty object body on success
-      expect(result.statusCode).toBe(200);
+      expect(result.statusCode).toBe(HTTP_STATUS.OK);
       expect(result.body).toStrictEqual({});
 
       // Verify the new updated data by fetching it again
@@ -93,7 +94,7 @@ describe('PUT /v1/admin/quiz/:quizid/description', () => {
       const result = reqQuizDescriptionUpdate(session, quizId, EMPTY_DESCRIPTION);
 
       // Result should have a 200 status code and an empty object body on success
-      expect(result.statusCode).toBe(200);
+      expect(result.statusCode).toBe(HTTP_STATUS.OK);
       expect(result.body).toStrictEqual({});
 
       // Verify the new updated data
@@ -108,7 +109,7 @@ describe('PUT /v1/admin/quiz/:quizid/description', () => {
       const result = reqQuizDescriptionUpdate(session, quizId, VALID_LONG_DESCRIPTION);
 
       // On success, the 100-character description should pass and return status 200 and {}
-      expect(result.statusCode).toBe(200);
+      expect(result.statusCode).toBe(HTTP_STATUS.OK);
       expect(result.body).toStrictEqual({});
     });
   });
@@ -124,8 +125,8 @@ describe('PUT /v1/admin/quiz/:quizid/description', () => {
       const result = reqQuizDescriptionUpdate(invalidSession, quizId, GENERIC_DESCRIPTION);
 
       // Check if it returns a 401 UNAUTHORISED error
-      expect(result.statusCode).toBe(401);
-      expect((result.body as ErrorObject).error).toBe('UNAUTHORISED');
+      expect(result.statusCode).toBe(HTTP_STATUS.UNAUTHORISED);
+      expect((result.body as ErrorObject).error).toBe(ERROR_TYPES.UNAUTHORISED);
     });
 
     // INVALID_QUIZ_ID: Updating a quiz with invalid quizId
@@ -137,8 +138,8 @@ describe('PUT /v1/admin/quiz/:quizid/description', () => {
       const result = reqQuizDescriptionUpdate(session, invalidQuizId, GENERIC_DESCRIPTION);
 
       // Check if it returns a 403 FORBIDDEN error (valid user, invalid resource access)
-      expect(result.statusCode).toBe(403);
-      expect((result.body as ErrorObject).error).toBe('INVALID_QUIZ_ID');
+      expect(result.statusCode).toBe(HTTP_STATUS.FORBIDDEN);
+      expect((result.body as ErrorObject).error).toBe(ERROR_TYPES.INVALID_QUIZ_ID);
     });
 
     // INVALID_QUIZ_ID: User B updates User A's quiz
@@ -156,8 +157,8 @@ describe('PUT /v1/admin/quiz/:quizid/description', () => {
       const result = reqQuizDescriptionUpdate(userBSession, quizId, GENERIC_DESCRIPTION);
 
       // Check if it returns a 403 FORBIDDEN error due to ownership mismatch
-      expect(result.statusCode).toBe(403);
-      expect((result.body as ErrorObject).error).toBe('INVALID_QUIZ_ID');
+      expect(result.statusCode).toBe(HTTP_STATUS.FORBIDDEN);
+      expect((result.body as ErrorObject).error).toBe(ERROR_TYPES.INVALID_QUIZ_ID);
     });
 
     // INVALID_DESCRIPTION: User updates quiz with description over 100 characters long
@@ -166,8 +167,8 @@ describe('PUT /v1/admin/quiz/:quizid/description', () => {
       const result = reqQuizDescriptionUpdate(session, quizId, INVALID_LONG_DESCRIPTION);
 
       // Should return a 400 BAD REQUEST error
-      expect(result.statusCode).toBe(400);
-      expect((result.body as ErrorObject).error).toBe('INVALID_DESCRIPTION');
+      expect(result.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
+      expect((result.body as ErrorObject).error).toBe(ERROR_TYPES.INVALID_DESCRIPTION);
     });
 
     // UNAUTHORISED: Updating quiz description after running clear()
@@ -179,8 +180,8 @@ describe('PUT /v1/admin/quiz/:quizid/description', () => {
       const result = reqQuizDescriptionUpdate(session, quizId, GENERIC_DESCRIPTION);
 
       // Should return a 401 UNAUTHORISED error as the user session is no longer valid
-      expect(result.statusCode).toBe(401);
-      expect((result.body as ErrorObject).error).toBe('UNAUTHORISED');
+      expect(result.statusCode).toBe(HTTP_STATUS.UNAUTHORISED);
+      expect((result.body as ErrorObject).error).toBe(ERROR_TYPES.UNAUTHORISED);
     });
   });
 });

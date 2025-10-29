@@ -7,6 +7,7 @@ import {
 } from './wrappers';
 
 import { AuthSuccess, QuizIdReturn, QuizInfo, ErrorObject, QuestionIdReturn } from '../interfaces';
+import { HTTP_STATUS, ERROR_TYPES } from '../constants';
 
 // Reusable test data variables
 const VALID_EMAIL = 'test@gmail.com';
@@ -36,7 +37,7 @@ describe('GET /v1/admin/quiz/:quizid', () => {
   // Reset state before each test
   beforeEach(() => {
     const res = reqClear();
-    expect(res.statusCode).toBe(200);
+    expect(res.statusCode).toBe(HTTP_STATUS.OK);
   });
 
   // Success Cases
@@ -50,7 +51,7 @@ describe('GET /v1/admin/quiz/:quizid', () => {
     const resultRes = reqQuizInfo(session, quizId);
     const result = resultRes.body as QuizInfo;
 
-    expect(resultRes.statusCode).toBe(200);
+    expect(resultRes.statusCode).toBe(HTTP_STATUS.OK);
     expect(result).toStrictEqual({
       quizId,
       name: QUIZ_NAME,
@@ -73,7 +74,7 @@ describe('GET /v1/admin/quiz/:quizid', () => {
     const resultRes = reqQuizInfo(session, quizId);
     const result = resultRes.body as QuizInfo;
 
-    expect(resultRes.statusCode).toBe(200);
+    expect(resultRes.statusCode).toBe(HTTP_STATUS.OK);
     expect(result).toStrictEqual({
       quizId,
       name: QUIZ_NAME,
@@ -100,8 +101,8 @@ describe('GET /v1/admin/quiz/:quizid', () => {
     const result1 = resultRes1.body as QuizInfo;
     const result2 = resultRes2.body as QuizInfo;
 
-    expect(resultRes1.statusCode).toBe(200);
-    expect(resultRes2.statusCode).toBe(200);
+    expect(resultRes1.statusCode).toBe(HTTP_STATUS.OK);
+    expect(resultRes2.statusCode).toBe(HTTP_STATUS.OK);
 
     expect(result1).toStrictEqual({
       quizId: quizId1,
@@ -126,7 +127,7 @@ describe('GET /v1/admin/quiz/:quizid', () => {
     });
   });
 
-  // New iteration-2 test for a quiz with multiple questions
+  // New test for a quiz with multiple questions
   test('Returns correct quiz info for a quiz with multiple questions', () => {
     const userRes = reqAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_FIRST_NAME, VALID_LAST_NAME);
     const session = (userRes.body as AuthSuccess).session as string;
@@ -157,9 +158,9 @@ describe('GET /v1/admin/quiz/:quizid', () => {
     const resultRes = reqQuizInfo(session, quizId);
     const result = resultRes.body as QuizInfo;
 
-    expect(resultRes.statusCode).toBe(200);
+    expect(resultRes.statusCode).toBe(HTTP_STATUS.OK);
 
-    // Sort questions and answers by their text to guarantee correct sorting (ensure blackbox)
+    // Sort questions by question text and answers by answer text to ensure deterministic test
     result.questions.sort((a, b) => a.question.localeCompare(b.question));
     result.questions.forEach(q => q.answerOptions.sort((a, b) => a.answer.localeCompare(b.answer)));
 
@@ -171,7 +172,6 @@ describe('GET /v1/admin/quiz/:quizid', () => {
       timeLastEdited: expect.any(Number),
       numQuestions: 2,
       timeLimit: 35, // 20 + 15
-      thumbnailUrl: '',
       questions: [
         {
           questionId: question1Id,
@@ -204,9 +204,9 @@ describe('GET /v1/admin/quiz/:quizid', () => {
     const resultRes = reqQuizInfo('invalid-session', INVALID_QUIZ_ID);
     const result = resultRes.body as ErrorObject;
 
-    expect(resultRes.statusCode).toBe(401);
+    expect(resultRes.statusCode).toBe(HTTP_STATUS.UNAUTHORISED);
     expect(result).toStrictEqual({
-      error: 'UNAUTHORISED',
+      error: ERROR_TYPES.UNAUTHORISED,
       message: expect.any(String)
     });
   });
@@ -218,9 +218,9 @@ describe('GET /v1/admin/quiz/:quizid', () => {
     const resultRes = reqQuizInfo(session, INVALID_QUIZ_ID);
     const result = resultRes.body as ErrorObject;
 
-    expect(resultRes.statusCode).toBe(403);
+    expect(resultRes.statusCode).toBe(HTTP_STATUS.FORBIDDEN);
     expect(result).toStrictEqual({
-      error: 'INVALID_QUIZ_ID',
+      error: ERROR_TYPES.INVALID_QUIZ_ID,
       message: expect.any(String)
     });
   });
@@ -238,9 +238,9 @@ describe('GET /v1/admin/quiz/:quizid', () => {
     const resultRes = reqQuizInfo(session2, quizId);
     const result = resultRes.body as ErrorObject;
 
-    expect(resultRes.statusCode).toBe(403);
+    expect(resultRes.statusCode).toBe(HTTP_STATUS.FORBIDDEN);
     expect(result).toStrictEqual({
-      error: 'INVALID_QUIZ_ID',
+      error: ERROR_TYPES.INVALID_QUIZ_ID,
       message: expect.any(String)
     });
   });
