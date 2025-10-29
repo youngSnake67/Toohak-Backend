@@ -3,6 +3,7 @@ import { adminAuthRegister } from '../auth';
 import { clear } from '../other';
 import { getUserIdFromSession } from '../sessions';
 import { AuthSuccess, QuizIdReturn, QuizListReturn, ErrorObject } from '../interfaces';
+import { ERROR_TYPES } from '../constants';
 
 // Reusable Test Data
 
@@ -142,7 +143,7 @@ describe('Tests for adminQuizList', () => {
     test('Invalid user ID', () => {
       // Use a non-existent user ID and expect an UNAUTHORISED error
       expect(adminQuizList(NON_EXISTENT_USER_ID) as ErrorObject).toStrictEqual({
-        error: 'UNAUTHORISED',
+        error: ERROR_TYPES.UNAUTHORISED,
         message: expect.any(String)
       });
     });

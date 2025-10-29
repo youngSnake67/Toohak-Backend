@@ -2,6 +2,7 @@ import { adminAuthRegister, adminUserPasswordUpdate, adminAuthLogin } from '../a
 import { clear } from '../other';
 import { getUserIdFromSession } from '../sessions';
 import { AuthSuccess, ErrorObject } from '../interfaces';
+import { ERROR_TYPES } from '../constants';
 
 // Main user variables
 const USER_EMAIL = 'z5476687@unsw.edu.au';
@@ -52,7 +53,7 @@ describe('Success Case Tests', () => {
     const login = adminAuthLogin(USER_EMAIL, USER_PASSWORD) as ErrorObject;
 
     expect(login).toStrictEqual({
-      error: 'INVALID_CREDENTIALS',
+      error: ERROR_TYPES.INVALID_CREDENTIALS,
       message: expect.any(String)
     });
   });
@@ -71,7 +72,7 @@ describe('Error case tests', () => {
     const update = adminUserPasswordUpdate(invalidUserId, USER_PASSWORD, NEW_USER_PASSWORD) as ErrorObject;
 
     expect(update).toStrictEqual({
-      error: 'UNAUTHORISED',
+      error: ERROR_TYPES.UNAUTHORISED,
       message: expect.any(String)
     });
   });
@@ -83,7 +84,7 @@ describe('Error case tests', () => {
     const update = adminUserPasswordUpdate(userId, WRONG_USER_PASSWORD, NEW_USER_PASSWORD) as ErrorObject;
 
     expect(update).toStrictEqual({
-      error: 'INVALID_OLD_PASSWORD',
+      error: ERROR_TYPES.INVALID_OLD_PASSWORD,
       message: expect.any(String)
     });
   });
@@ -95,7 +96,7 @@ describe('Error case tests', () => {
     const update = adminUserPasswordUpdate(userId, USER_PASSWORD, USER_PASSWORD) as ErrorObject;
 
     expect(update).toStrictEqual({
-      error: 'INVALID_NEW_PASSWORD',
+      error: ERROR_TYPES.INVALID_NEW_PASSWORD,
       message: expect.any(String)
     });
   });
@@ -109,7 +110,7 @@ describe('Error case tests', () => {
     const update = adminUserPasswordUpdate(userId, NEW_USER_PASSWORD, USER_PASSWORD) as ErrorObject;
 
     expect(update).toStrictEqual({
-      error: 'INVALID_NEW_PASSWORD',
+      error: ERROR_TYPES.INVALID_NEW_PASSWORD,
       message: expect.any(String)
     });
   });
@@ -121,7 +122,7 @@ describe('Error case tests', () => {
     const update = adminUserPasswordUpdate(userId, USER_PASSWORD, SHORT_PASSWORD) as ErrorObject;
 
     expect(update).toStrictEqual({
-      error: 'INVALID_NEW_PASSWORD',
+      error: ERROR_TYPES.INVALID_NEW_PASSWORD,
       message: expect.any(String)
     });
   });
@@ -133,7 +134,7 @@ describe('Error case tests', () => {
     const update = adminUserPasswordUpdate(userId, USER_PASSWORD, NUMBERS_ONLY) as ErrorObject;
 
     expect(update).toStrictEqual({
-      error: 'INVALID_NEW_PASSWORD',
+      error: ERROR_TYPES.INVALID_NEW_PASSWORD,
       message: expect.any(String)
     });
   });
@@ -145,7 +146,7 @@ describe('Error case tests', () => {
     const update = adminUserPasswordUpdate(userId, USER_PASSWORD, LETTERS_ONLY) as ErrorObject;
 
     expect(update).toStrictEqual({
-      error: 'INVALID_NEW_PASSWORD',
+      error: ERROR_TYPES.INVALID_NEW_PASSWORD,
       message: expect.any(String)
     });
   });
