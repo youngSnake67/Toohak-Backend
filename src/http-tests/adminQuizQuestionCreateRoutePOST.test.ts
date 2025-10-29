@@ -106,7 +106,7 @@ describe('POST /v1/admin/quiz/{quizid}/question: reqQuizQuestionCreate', () => {
       const createdQuestion = quizDetails.questions[0];
 
       // Sort answer options alphabetically to ensure it matches test order
-      // We do not sort by answerId because we can't assume answerId is generated ascending order
+      // We do not sort by answerId because we can't assume answerId is generated in ascending order
       createdQuestion.answerOptions.sort((a, b) => a.answer.localeCompare(b.answer));
 
       expect(createdQuestion).toStrictEqual({
@@ -116,26 +116,33 @@ describe('POST /v1/admin/quiz/{quizid}/question: reqQuizQuestionCreate', () => {
         points: VALID_QUESTION_BODY.points,
         thumbnailUrl: VALID_QUESTION_BODY.thumbnailUrl,
         answerOptions: [
-          {
-            answerId: expect.any(Number),
-            answer: 'Canberra',
-            correct: true,
-            colour: expect.any(String),
-          },
-          {
-            answerId: expect.any(Number),
-            answer: 'Melbourne',
-            correct: false,
-            colour: expect.any(String),
-          },
-          {
-            answerId: expect.any(Number),
-            answer: 'Sydney',
-            correct: false,
-            colour: expect.any(String),
-          },
+          { answerId: expect.any(Number), answer: 'Canberra', correct: true, colour: expect.any(String) },
+          { answerId: expect.any(Number), answer: 'Melbourne', correct: false, colour: expect.any(String) },
+          { answerId: expect.any(Number), answer: 'Sydney', correct: false, colour: expect.any(String) },
         ]
       });
+    });
+
+    test('Successfully creates a second question in a quiz', () => {
+      // Create the first question
+      reqQuizQuestionCreate(session, quizId, VALID_QUESTION_BODY);
+
+      // Create a different second question
+      const secondQuestionBody = {
+        question: `What's heavier, a kilogram of feathers or a kilogram of steel?`,
+        timeLimit: 5,
+        points: 1,
+        thumbnailUrl: 'http://example.com/kilogram.jpg',
+        answerOptions: [{ answer: 'Steel', correct: true }, { answer: 'Feathers', correct: false }],
+      };
+      const createRes = reqQuizQuestionCreate(session, quizId, secondQuestionBody);
+      expect(createRes.statusCode).toBe(200);
+
+      // Verify the quiz state after adding the second question
+      const infoAfterRes = reqQuizInfo(session, quizId);
+      const quizDetails = infoAfterRes.body as QuizInfo;
+      expect(quizDetails.numQuestions).toBe(2);
+      expect(quizDetails.timeLimit).toBe(VALID_QUESTION_BODY.timeLimit + secondQuestionBody.timeLimit);
     });
   });
 
