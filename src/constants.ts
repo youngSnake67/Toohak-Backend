@@ -45,3 +45,12 @@ export const THUMBNAIL_VALID_EXTENSIONS = ['.jpg', '.jpeg', '.png'];
 
 // Valid URL protocols for thumbnails
 export const THUMBNAIL_VALID_PROTOCOLS = ['http://', 'https://'];
+
+// HTTP Status Codes
+export const HTTP_STATUS = {
+  OK: 200,
+  BAD_REQUEST: 400,
+  UNAUTHORISED: 401,
+  FORBIDDEN: 403,
+  NOT_FOUND: 404
+};
