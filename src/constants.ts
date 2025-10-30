@@ -15,6 +15,7 @@ export const ERROR_TYPES = {
   INVALID_PASSWORD: 'INVALID_PASSWORD',
   INVALID_OLD_PASSWORD: 'INVALID_OLD_PASSWORD',
   INVALID_NEW_PASSWORD: 'INVALID_NEW_PASSWORD',
+  INVALID_ECHO: 'INVALID_ECHO', // For echo endpoint
 
   // Quiz & question errors
   INVALID_QUIZ_ID: 'INVALID_QUIZ_ID',
@@ -26,6 +27,7 @@ export const ERROR_TYPES = {
   INVALID_QUESTION_ID: 'INVALID_QUESTION_ID',
   INVALID_ANSWERS: 'INVALID_ANSWERS',
   INVALID_TIMELIMIT: 'INVALID_TIMELIMIT',
+  ROUTE_NOT_FOUND: 'ROUTE_NOT_FOUND',
 };
 
 // User-facing error messages
@@ -46,6 +48,29 @@ export const ERROR_MESSAGES = {
   // Quiz errors
   QUESTION_ID_NOT_IN_QUIZ: 'The provided questionId does not exist in this quiz.',
   THUMBNAIL_INVALID_FORMAT: 'The thumbnailUrl must be a JPG, JPEG, or PNG file and must begin with http:// or https://.',
+
+  // Email validation
+  EMAIL_INVALID_FORMAT: 'The email format is not valid.',
+  EMAIL_TAKEN: 'Email has already been taken.',
+
+  // Password validation
+  PASSWORD_TOO_SHORT: 'Password must be at least 8 characters long.',
+  PASSWORD_FORMAT: 'Password must contain at least one letter and one number.',
+
+  // Quiz & question messages
+  QUIZ_ID_INVALID: 'Quiz ID not found or user does not own quiz.',
+  INVALID_QUIZ_NAME: 'Name must be between 3 and 30 characters long and only contain alphanumeric characters and spaces.',
+  DUPLICATE_QUIZ_NAME: 'Name is already used by another quiz you own.',
+  INVALID_DESCRIPTION: 'Description cannot be more than 100 characters long.',
+  INVALID_QUESTION_LENGTH: 'Question string must be between 5 and 50 characters.',
+  INVALID_QUESTION_POINTS: 'Points must be between 1 and 10.',
+  INVALID_ANSWERS_COUNT: 'Must provide between 2 and 6 answerOptions.',
+  INVALID_ANSWERS_NO_CORRECT: 'At least one answer must be correct.',
+  INVALID_ANSWERS_DUPLICATE: 'Answer strings must not be duplicates.',
+  INVALID_ANSWERS_LENGTH: 'Each answer must be between 1 and 30 characters.',
+  INVALID_TIMELIMIT_POSITIVE: 'Question timeLimit must be a positive number.',
+  INVALID_TIMELIMIT_TOTAL: 'Total quiz timeLimit cannot exceed the configured limit.',
+  INVALID_THUMBNAIL_EMPTY: 'Thumbnail URL cannot be an empty string',
 };
 
 // Default numerical values for new user registration
@@ -53,12 +78,6 @@ export const AUTH_DEFAULTS = {
   NUM_SUCCESSFUL_LOGINS: 1,
   NUM_FAILED_PASSWORDS_ON_SUCCESS: 0,
 };
-
-// Valid file extensions for thumbnails
-export const THUMBNAIL_VALID_EXTENSIONS = ['.jpg', '.jpeg', '.png'];
-
-// Valid URL protocols for thumbnails
-export const THUMBNAIL_VALID_PROTOCOLS = ['http://', 'https://'];
 
 // HTTP Status Codes
 export const HTTP_STATUS = {
@@ -68,3 +87,76 @@ export const HTTP_STATUS = {
   FORBIDDEN: 403,
   NOT_FOUND: 404
 };
+
+// Validation constants
+export const VALIDATION = {
+  USER: {
+    NAME_MIN_LENGTH: 2,
+    NAME_MAX_LENGTH: 20,
+    NAME_REGEX: /^[a-zA-Z\s'-]+$/,
+    PASSWORD_MIN_LENGTH: 8,
+    PASSWORD_LETTER_REGEX: /[a-zA-Z]/,
+    PASSWORD_NUMBER_REGEX: /\d/,
+  },
+  QUIZ: {
+    NAME_MIN_LENGTH: 3,
+    NAME_MAX_LENGTH: 30,
+    NAME_REGEX: /^[a-zA-Z0-9 ]+$/,
+    DESC_MAX_LENGTH: 100,
+    TOTAL_TIME_LIMIT_SECONDS: 180,
+  },
+  QUESTION: {
+    TEXT_MIN_LENGTH: 5,
+    TEXT_MAX_LENGTH: 50,
+    POINTS_MIN: 1,
+    POINTS_MAX: 10,
+    ANSWERS_MIN_COUNT: 2,
+    ANSWERS_MAX_COUNT: 6,
+    ANSWER_TEXT_MIN_LENGTH: 1,
+    ANSWER_TEXT_MAX_LENGTH: 30,
+  },
+  THUMBNAIL: {
+    VALID_EXTENSIONS: ['.jpg', '.jpeg', '.png'],
+    URL_REGEX: /\.(jpg|jpeg|png)$/i,
+    VALID_PROTOCOLS: ['http://', 'https://'],
+  }
+};
+
+// Routes
+export const ROUTES = {
+  BASE: '/v1',
+  ADMIN: {
+    BASE: '/v1/admin',
+    AUTH: {
+      LOGIN: '/v1/admin/auth/login',
+      LOGOUT: '/v1/admin/auth/logout',
+      REGISTER: '/v1/admin/auth/register',
+    },
+    USER: {
+      DETAILS: '/v1/admin/user/details',
+      PASSWORD: '/v1/admin/user/password',
+    },
+    QUIZ: {
+      BASE: '/v1/admin/quiz',
+      LIST: '/v1/admin/quiz/list',
+      BY_ID: '/v1/admin/quiz/:quizid',
+      NAME: '/v1/admin/quiz/:quizid/name',
+      DESCRIPTION: '/v1/admin/quiz/:quizid/description',
+      THUMBNAIL: '/v1/admin/quiz/:quizid/thumbnail',
+      QUESTION: {
+        CREATE: '/v1/admin/quiz/:quizid/question',
+        BY_ID: '/v1/admin/quiz/:quizid/question/:questionid',
+      },
+    },
+  },
+  CLEAR: '/v1/clear',
+  ECHO: '/echo',
+};
+
+// Headers
+export const HEADERS = {
+  SESSION: 'session',
+};
+
+// Other constants
+export const VALID_COLOURS = ['red', 'blue', 'green', 'yellow', 'purple', 'pink', 'orange'];

@@ -25,8 +25,7 @@ import {
 import {
   ERROR_MESSAGES,
   ERROR_TYPES,
-  THUMBNAIL_VALID_EXTENSIONS,
-  THUMBNAIL_VALID_PROTOCOLS,
+  VALIDATION,
 } from './constants';
 
 /**
@@ -43,7 +42,7 @@ function adminQuizQuestionRemove(userId: number, quizId: number, questionId: num
   const quizResult = findAndVerifyQuizOwner(userId, quizId);
 
   // Error handling after verification
-  if ('error' in quizResult) {
+  if (hasError(quizResult)) {
     return quizResult;
   }
 
@@ -370,7 +369,7 @@ function adminQuizInfo(
 
   // Error handling for verification of ownership and existence of quiz
   const quizResult = findAndVerifyQuizOwner(userId, quizId);
-  if ('error' in quizResult) {
+  if (hasError(quizResult)) {
     return quizResult;
   }
 
@@ -426,7 +425,7 @@ function adminQuizDescriptionUpdate(userId: number, quizId: number, description:
 
   // Error handling for verification of ownership and existence of quiz
   const quizResult = findAndVerifyQuizOwner(userId, quizId);
-  if ('error' in quizResult) {
+  if (hasError(quizResult)) {
     return quizResult;
   }
 
@@ -460,7 +459,7 @@ function adminQuizDescriptionUpdate(userId: number, quizId: number, description:
 function adminQuizThumbnailUpdate(userId: number, quizId: number, thumbnailUrl: string): EmptyObject | ErrorObject {
   // Error handling for verification of ownership and existence of quiz
   const quizResult = findAndVerifyQuizOwner(userId, quizId);
-  if ('error' in quizResult) {
+  if (hasError(quizResult)) {
     return quizResult;
   }
 
@@ -469,8 +468,8 @@ function adminQuizThumbnailUpdate(userId: number, quizId: number, thumbnailUrl: 
 
   // Error handling for invalid extension or protocol in URL
   const lowercaseUrl = thumbnailUrl.toLowerCase();
-  const hasValidExtension = THUMBNAIL_VALID_EXTENSIONS.some(ext => lowercaseUrl.endsWith(ext));
-  const hasValidProtocol = THUMBNAIL_VALID_PROTOCOLS.some(proto => lowercaseUrl.startsWith(proto));
+  const hasValidExtension = VALIDATION.THUMBNAIL.VALID_EXTENSIONS.some((ext: string) => lowercaseUrl.endsWith(ext));
+  const hasValidProtocol = VALIDATION.THUMBNAIL.VALID_PROTOCOLS.some((proto: string) => lowercaseUrl.startsWith(proto));
 
   if (!hasValidExtension || !hasValidProtocol) {
     return createError(ERROR_TYPES.INVALID_THUMBNAIL, ERROR_MESSAGES.THUMBNAIL_INVALID_FORMAT);
