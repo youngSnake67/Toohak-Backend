@@ -116,6 +116,14 @@ describe('PUT /v1/admin/quiz/:quizid/question/:questionid', () => {
   // --- ERROR CASES ---
 
   // --- 401 UNAUTHORISED ---
+  test('Returns UNAUTHORISED when session header is missing', () => {
+    const response = reqQuizQuestionUpdate('', quizId, questionId, UPDATED_QUESTION_BODY);
+    expect(response.statusCode).toBe(HTTP_STATUS.UNAUTHORISED);
+    expect(response.body).toStrictEqual({
+      error: ERROR_TYPES.UNAUTHORISED,
+      message: expect.any(String),
+    });
+  });
   test('Fails with UNAUTHORISED when session is invalid', () => {
     const res = reqQuizQuestionUpdate(INVALID_SESSION, quizId, questionId, UPDATED_QUESTION_BODY);
 

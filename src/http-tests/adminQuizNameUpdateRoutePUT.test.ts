@@ -136,6 +136,19 @@ describe('Tests for reqQuizNameUpdate', () => {
 
   // Grouping for failure scenarios
   describe('Fail cases', () => {
+    // Missing session header should return UNAUTHORISED
+    test('Returns UNAUTHORISED when session header is missing', () => {
+      // Call the route wrapper with an empty string to simulate a missing header
+      const quizId = 1; // Any quiz ID will do since auth check happens first
+      const response = reqQuizNameUpdate('', quizId, 'Any Name');
+
+      expect(response.statusCode).toBe(HTTP_STATUS.UNAUTHORISED);
+      expect(response.body).toStrictEqual({
+        error: ERROR_TYPES.UNAUTHORISED,
+        message: expect.any(String),
+      });
+    });
+
     // Test the case that the session given does not exist, expecting an error
     test('Session is not valid', () => {
       const res = reqQuizNameUpdate(INVALID_SESSION, secondQuizId, NEW_NAME);

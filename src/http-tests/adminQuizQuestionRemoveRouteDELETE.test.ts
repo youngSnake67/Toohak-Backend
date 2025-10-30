@@ -232,6 +232,16 @@ describe('Tests for reqQuizQuestionRemove', () => {
   });
 
   describe('Fail cases', () => {
+    // Missing session header should return UNAUTHORISED
+    test('Returns UNAUTHORISED when session header is missing', () => {
+      const response = reqQuizQuestionRemove('', firstQuiz1, quiz1Question1);
+      expect(response.statusCode).toBe(HTTP_STATUS.UNAUTHORISED);
+      expect(response.body).toStrictEqual({
+        error: ERROR_TYPES.UNAUTHORISED,
+        message: expect.any(String),
+      });
+    });
+
     // Test that an error is returned for a session not found
     test('UserId does not exist', () => {
       const res = reqQuizQuestionRemove(NON_EXISTENT_SESSION, firstQuiz1, quiz1Question1);

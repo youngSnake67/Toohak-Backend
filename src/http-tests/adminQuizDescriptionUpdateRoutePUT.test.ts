@@ -116,6 +116,16 @@ describe('PUT /v1/admin/quiz/:quizid/description', () => {
 
   // Grouping for failure scenarios
   describe('Error Case Tests', () => {
+    // Missing session header should return UNAUTHORISED
+    test('Returns UNAUTHORISED when session header is missing', () => {
+      const response = reqQuizDescriptionUpdate('', quizId, GENERIC_DESCRIPTION);
+      expect(response.statusCode).toBe(HTTP_STATUS.UNAUTHORISED);
+      expect(response.body).toStrictEqual({
+        error: ERROR_TYPES.UNAUTHORISED,
+        message: expect.any(String),
+      });
+    });
+
     // UNAUTHORISED: Updating quiz description with invalid session
     test('Returns a 401 UNAUTHORISED error for a non-existent session', () => {
       // Random non-existent session

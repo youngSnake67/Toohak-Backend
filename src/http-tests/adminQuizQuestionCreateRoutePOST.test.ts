@@ -149,6 +149,16 @@ describe('POST /v1/admin/quiz/{quizid}/question: reqQuizQuestionCreate', () => {
 
   // Error Case Tests
   describe('Error Case Tests', () => {
+    // Missing session header should return UNAUTHORISED
+    test('Returns UNAUTHORISED when session header is missing', () => {
+      const response = reqQuizQuestionCreate('', quizId, VALID_QUESTION_BODY);
+      expect(response.statusCode).toBe(HTTP_STATUS.UNAUTHORISED);
+      expect(response.body).toStrictEqual({
+        error: ERROR_TYPES.UNAUTHORISED,
+        message: expect.any(String),
+      });
+    });
+
     // Authentication Errors (401 UNAUTHORISED)
     test('Returns 401 UNAUTHORISED error for an invalid session', () => {
       const invalidSession = 'this-is-not-a-real-session';

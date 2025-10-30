@@ -91,6 +91,16 @@ describe('PUT /v1/admin/quiz/:quizid/thumbnail', () => {
 
   // ERROR TEST CASES
 
+  // Missing session header should return UNAUTHORISED
+  test('Returns UNAUTHORISED when session header is missing', () => {
+    const response = reqQuizThumbnailUpdate('', quizId, VALID_JPG_URL);
+    expect(response.statusCode).toBe(HTTP_STATUS.UNAUTHORISED);
+    expect(response.body).toStrictEqual({
+      error: ERROR_TYPES.UNAUTHORISED,
+      message: expect.any(String),
+    });
+  });
+
   // Error handling for invalid user or session
   test('Invalid user/session attempts to update thumbnail url', () => {
     const res = reqQuizThumbnailUpdate(INVALID_SESSION, quizId, VALID_JPG_URL);
