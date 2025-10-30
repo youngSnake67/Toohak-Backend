@@ -194,7 +194,7 @@ describe('GET /v1/admin/user/details: reqUserDetails', () => {
         message: expect.any(String),
       });
     });
-    
+
     // UNAUTHORISED for a non-existent token
     test('Returns a 401 error for a non-existent session', () => {
       // Register new user (so the server has at least one user, though not strictly necessary for this test)
