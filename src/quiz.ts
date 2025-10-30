@@ -42,7 +42,7 @@ function adminQuizQuestionRemove(userId: number, quizId: number, questionId: num
   const quizResult = findAndVerifyQuizOwner(userId, quizId);
 
   // Error handling after verification
-  if ('error' in quizResult) {
+  if (hasError(quizResult)) {
     return quizResult;
   }
 
@@ -369,7 +369,7 @@ function adminQuizInfo(
 
   // Error handling for verification of ownership and existence of quiz
   const quizResult = findAndVerifyQuizOwner(userId, quizId);
-  if ('error' in quizResult) {
+  if (hasError(quizResult)) {
     return quizResult;
   }
 
@@ -425,7 +425,7 @@ function adminQuizDescriptionUpdate(userId: number, quizId: number, description:
 
   // Error handling for verification of ownership and existence of quiz
   const quizResult = findAndVerifyQuizOwner(userId, quizId);
-  if ('error' in quizResult) {
+  if (hasError(quizResult)) {
     return quizResult;
   }
 
@@ -459,7 +459,7 @@ function adminQuizDescriptionUpdate(userId: number, quizId: number, description:
 function adminQuizThumbnailUpdate(userId: number, quizId: number, thumbnailUrl: string): EmptyObject | ErrorObject {
   // Error handling for verification of ownership and existence of quiz
   const quizResult = findAndVerifyQuizOwner(userId, quizId);
-  if ('error' in quizResult) {
+  if (hasError(quizResult)) {
     return quizResult;
   }
 
