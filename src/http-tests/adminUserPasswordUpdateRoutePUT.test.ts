@@ -81,6 +81,16 @@ describe('Error case tests', () => {
     session = body.session;
   });
 
+  // Missing session header should return UNAUTHORISED
+  test('Returns UNAUTHORISED when session header is missing', () => {
+    const response = reqUserPasswordUpdate('', USER_PASSWORD, NEW_USER_PASSWORD);
+    expect(response.statusCode).toBe(HTTP_STATUS.UNAUTHORISED);
+    expect(response.body).toStrictEqual({
+      error: ERROR_TYPES.UNAUTHORISED,
+      message: expect.any(String),
+    });
+  });
+
   // Error handling, attempt to update a password for a non-existent user
   // i.e. UNAUTHORISED due to non-existent email
   test('Attempt to update the password of a non-existent email or user', () => {

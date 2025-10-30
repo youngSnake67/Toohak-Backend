@@ -183,6 +183,18 @@ describe('GET /v1/admin/user/details: reqUserDetails', () => {
   });
 
   describe('Error Case Tests', () => {
+    // Missing session header should return UNAUTHORISED
+    test('Returns UNAUTHORISED when session header is missing', () => {
+      // Call the route wrapper with an empty string to simulate a missing header
+      const details = reqUserDetails('');
+
+      expect(details.statusCode).toBe(HTTP_STATUS.UNAUTHORISED);
+      expect(details.body).toStrictEqual({
+        error: ERROR_TYPES.UNAUTHORISED,
+        message: expect.any(String),
+      });
+    });
+
     // UNAUTHORISED for a non-existent token
     test('Returns a 401 error for a non-existent session', () => {
       // Register new user (so the server has at least one user, though not strictly necessary for this test)
