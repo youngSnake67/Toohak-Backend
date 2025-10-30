@@ -54,7 +54,10 @@ app.get(ROUTES.ECHO, (req: Request, res: Response) => {
   return res.json(result);
 });
 
-// Registers a new admin user and returns a session token or an error
+/*
+ * Route: POST /v1/admin/auth/logout
+ * Description: Logs out the currently logged-in user by invalidating their session token.
+ */
 app.post(ROUTES.ADMIN.AUTH.LOGOUT, (req: Request, res: Response) => {
   const session = req.header(HEADERS.SESSION);
 
@@ -74,9 +77,9 @@ app.post(ROUTES.ADMIN.AUTH.LOGOUT, (req: Request, res: Response) => {
 });
 
 /*
- * route: DELETE /v1/admin/quiz/{quizid}/question/{questionid}
- * description: Deletes a question from the given quiz
-*/
+ * Route: DELETE /v1/admin/quiz/:quizid/question/:questionid
+ * Description: Deletes a question from the given quiz owned by the logged-in user.
+ */
 app.delete(ROUTES.ADMIN.QUIZ.QUESTION.BY_ID, (req: Request, res: Response) => {
   const session = req.header(HEADERS.SESSION);
   if (!session) {
@@ -115,9 +118,9 @@ app.delete(ROUTES.ADMIN.QUIZ.QUESTION.BY_ID, (req: Request, res: Response) => {
 });
 
 /*
- * route: GET /v1/admin/quiz/list
- * description: obtains a list of quizzes which the given user owns
-*/
+ * Route: GET /v1/admin/quiz/list
+ * Description: Obtains a list of quizzes which the given user owns.
+ */
 app.get(ROUTES.ADMIN.QUIZ.LIST, (req: Request, res: Response) => {
   const session = req.header(HEADERS.SESSION);
   if (!session) {
@@ -145,10 +148,10 @@ app.get(ROUTES.ADMIN.QUIZ.LIST, (req: Request, res: Response) => {
   return res.status(HTTP_STATUS.OK).json(result);
 });
 
-/**
- * route: PUT '/v1/admin/quiz/:quizid/name'
- * description: Updates the name of a given quiz
-*/
+/*
+ * Route: PUT /v1/admin/quiz/:quizid/name
+ * Description: Updates the name of a given quiz owned by the logged-in user.
+ */
 app.put(ROUTES.ADMIN.QUIZ.NAME, (req: Request, res: Response) => {
   const session = req.header(HEADERS.SESSION);
   if (!session) {
@@ -192,7 +195,6 @@ app.put(ROUTES.ADMIN.QUIZ.NAME, (req: Request, res: Response) => {
  * Given their session
  */
 app.put(ROUTES.ADMIN.USER.DETAILS, (req: Request, res: Response) => {
-  // get session from the header
   const session = req.header(HEADERS.SESSION);
 
   // Handle when session is empty or invalid in header
@@ -262,7 +264,10 @@ app.delete(ROUTES.ADMIN.QUIZ.BY_ID, (req: Request, res: Response) => {
   return res.status(HTTP_STATUS.OK).json(result);
 });
 
-// Resets the application state and returns empty object
+/*
+ * Route: DELETE /v1/clear
+ * Description: Resets the application state and returns an empty object.
+ */
 app.delete(ROUTES.CLEAR, (req: Request, res: Response) => {
   // call clear
   const result = clear();
@@ -273,7 +278,10 @@ app.delete(ROUTES.CLEAR, (req: Request, res: Response) => {
   return res.status(HTTP_STATUS.OK).json(result);
 });
 
-// Registers a new admin user and returns a session token or an error
+/*
+ * Route: POST /v1/admin/auth/register
+ * Description: Registers a new admin user and returns a session token or an error.
+ */
 app.post(ROUTES.ADMIN.AUTH.REGISTER, (req: Request, res: Response) => {
   const { email, password, nameFirst, nameLast } = req.body;
   const result = adminAuthRegister(email, password, nameFirst, nameLast);
@@ -285,7 +293,10 @@ app.post(ROUTES.ADMIN.AUTH.REGISTER, (req: Request, res: Response) => {
   return res.status(HTTP_STATUS.OK).json({ session: result.session });
 });
 
-// Takes in information about a admin user and allows login if details are correct
+/*
+ * Route: POST /v1/admin/auth/login
+ * Description: Authenticates an admin user and returns a session token if details are correct.
+ */
 app.post(ROUTES.ADMIN.AUTH.LOGIN, (req: Request, res: Response) => {
   // get email field and password from the request body
   const { email, password } = req.body;
@@ -301,7 +312,10 @@ app.post(ROUTES.ADMIN.AUTH.LOGIN, (req: Request, res: Response) => {
   }
 });
 
-// Retrieves detailed info for a quiz by ID, requiring a valid admin session.
+/*
+ * Route: GET /v1/admin/quiz/:quizid
+ * Description: Retrieves detailed info for a quiz by ID, requiring a valid admin session.
+ */
 app.get(ROUTES.ADMIN.QUIZ.BY_ID, (req: Request, res: Response) => {
   const session = req.header(HEADERS.SESSION);
   const quizId = Number(req.params.quizid);
@@ -331,8 +345,10 @@ app.get(ROUTES.ADMIN.QUIZ.BY_ID, (req: Request, res: Response) => {
   return res.status(HTTP_STATUS.OK).json(quizInfo);
 });
 
-// Creates a quiz given a valid user and hence, session
-// Returns QuizIdReturn object or error object
+/*
+ * Route: POST /v1/admin/quiz
+ * Description: Creates a quiz for the logged-in user and returns the quiz ID or an error object.
+ */
 app.post(ROUTES.ADMIN.QUIZ.BASE, (req: Request, res: Response) => {
   // Set variables based on given request
   const session = req.header(HEADERS.SESSION);
@@ -361,8 +377,10 @@ app.post(ROUTES.ADMIN.QUIZ.BASE, (req: Request, res: Response) => {
   return res.status(HTTP_STATUS.OK).json(quizCreate);
 });
 
-// Updates a user's password given a session Id, old password and a new password
-// Returns empty object or error object
+/*
+ * Route: PUT /v1/admin/user/password
+ * Description: Updates a user's password given a session ID, old password, and new password.
+ */
 app.put(ROUTES.ADMIN.USER.PASSWORD, (req: Request, res: Response) => {
   // Set variables based on given request
   const session = req.header(HEADERS.SESSION);
@@ -391,12 +409,11 @@ app.put(ROUTES.ADMIN.USER.PASSWORD, (req: Request, res: Response) => {
   return res.status(HTTP_STATUS.OK).json(updatePassword);
 });
 
-/**
+/*
  * Route: GET /v1/admin/user/details
- * Description: Get the details of the currently logged-in admin user
+ * Description: Get the details of the currently logged-in admin user.
  */
 app.get(ROUTES.ADMIN.USER.DETAILS, (req: Request, res: Response) => {
-  // Extract the session from the request header
   const session = req.header(HEADERS.SESSION);
   if (!session) {
     // Handle the case where the header is missing
@@ -430,12 +447,11 @@ app.get(ROUTES.ADMIN.USER.DETAILS, (req: Request, res: Response) => {
   return res.status(HTTP_STATUS.OK).json(result);
 });
 
-/**
+/*
  * Route: PUT /v1/admin/quiz/:quizid/description
- * Description: Update the description of a specific quiz owned by the logged-in user
+ * Description: Update the description of a specific quiz owned by the logged-in user.
  */
 app.put(ROUTES.ADMIN.QUIZ.DESCRIPTION, (req: Request, res: Response) => {
-  // Extract the session from the request header
   const session = req.header(HEADERS.SESSION);
   if (!session) {
     // Handle the case where the header is missing
@@ -480,8 +496,10 @@ app.put(ROUTES.ADMIN.QUIZ.DESCRIPTION, (req: Request, res: Response) => {
   return res.status(HTTP_STATUS.OK).json(result);
 });
 
-// Updates a quiz's thumbnail given a session token, quizId and a thumbnail URL.
-// Returns empty object or error object
+/*
+ * Route: PUT /v1/admin/quiz/:quizid/thumbnail
+ * Description: Updates a quiz's thumbnail given a session token, quiz ID, and new thumbnail URL.
+ */
 app.put(ROUTES.ADMIN.QUIZ.THUMBNAIL, (req: Request, res: Response) => {
   // Set variables based on given request
   const session = req.header(HEADERS.SESSION);
@@ -512,9 +530,9 @@ app.put(ROUTES.ADMIN.QUIZ.THUMBNAIL, (req: Request, res: Response) => {
   return res.status(HTTP_STATUS.OK).json(thumbnailUpdate);
 });
 
-/**
+/*
  * Route: POST /v1/admin/quiz/:quizid/question
- * Description: Creates a new question for a specified quiz owned by the logged-in user
+ * Description: Creates a new question for a specified quiz owned by the logged-in user.
  */
 app.post(ROUTES.ADMIN.QUIZ.QUESTION.CREATE, (req: Request, res: Response) => {
   // Authenticate user via session header
@@ -550,11 +568,11 @@ app.post(ROUTES.ADMIN.QUIZ.QUESTION.CREATE, (req: Request, res: Response) => {
   return res.status(HTTP_STATUS.OK).json(result);
 });
 
-/**
-* Route: PUT /v1/admin/quiz/:quizid/question/:questionid
-* Description: Updates an existing question in a given quiz owned by the logged-in user.
-* Also updates the quiz's last edited time and randomises answer colours.
-*/
+/*
+ * Route: PUT /v1/admin/quiz/:quizid/question/:questionid
+ * Description: Updates an existing question in a given quiz owned by the logged-in user.
+ * Also updates the quiz's last edited time and randomises answer colours.
+ */
 app.put(ROUTES.ADMIN.QUIZ.QUESTION.BY_ID, (req: Request, res: Response) => {
   const session = req.header(HEADERS.SESSION);
   if (!session) {
