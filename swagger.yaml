@@ -15,6 +15,10 @@ tags:
     description: Iteration 2 routes that leverage work done in iteration 1
   - name: "Iteration 2 (New)"
     description: Iteration 2 routes that are new
+  - name: "Iteration 3 (Modified)"
+    description: Iteration 3 routes are a modification of iteration 1 and iteration 2 routes
+  - name: "Iteration 3 (New)"
+    description: Iteration 3 routes that are a mix of new routes as well as slightly modified routes from iteration 1 and 2
 
 components:
   prim:
@@ -308,6 +312,28 @@ components:
           example: 54
           description: A percentage rounded to the nearest whole number that describes the percentage of players that got the question completely correct.
 
+    ResultsFinal:
+      type: object
+      properties:
+        usersRankedByScore:
+          type: array
+          items:
+            type: object
+            properties:
+              playerName:
+                type: string
+                example: Yuchao
+                description: The name of the player that is a top ranker
+              score:
+                type: number
+                example: 45
+                description: The final score for the user, must be a whole number/integer.
+          description: A list of all users who played ranked in descending order by score
+        questionResults:
+          type: array
+          items:
+            $ref: '#/components/group/QuestionResults'
+
 
   path:
     PlayerId:
@@ -521,6 +547,57 @@ components:
         properties:
           session:
             $ref: '#/components/prim/Session'
+    QuizGameStartIter3:
+      in: body
+      name: body
+      required: true
+      schema:
+        type: object
+        properties:
+          autoStartNum:
+            type: integer 
+            example: 3
+            description: autostartNum is number of people to autostart the quiz once that number of people join. If this number is 0, then no auto start will occur.
+    QuizGameMutateIter3:
+      in: body
+      name: body
+      required: true
+      schema:
+        type: object
+        properties:
+          action:
+            $ref: '#/components/prim/Action'
+    QuizGameStatus:
+      in: query
+      name: game
+      required: true
+      schema:
+        session:
+          $ref: '#/components/prim/Session'
+    PlayerJoin:
+      in: body
+      name: body
+      required: true
+      schema:
+        type: object
+        properties:
+          gameId:
+            type: integer
+            example: 234234
+          playerName:
+            type: string
+            example: Yuchao Jiang
+    PlayerQuestionAnswer:
+      in: body
+      name: body
+      required: true
+      schema:
+        type: object
+        properties:
+          answerIds:
+            type: array
+            items:
+              $ref: '#/components/prim/AnswerId'
 
   return:
     Session:
@@ -564,6 +641,64 @@ components:
       properties:
         questionId:
           $ref: '#/components/prim/QuestionId'
+    QuestionSuggestion:
+      type: object
+      properties:
+        question:
+          $ref: '#/components/prim/QuizQuestion'
+    QuizGameStart:
+      type: object
+      properties:
+        gameId:
+          $ref: '#/components/prim/GameId'
+    QuizGameStatus:
+      type: object
+      properties:
+        state:
+          $ref: '#/components/prim/State'
+        atQuestion:
+          $ref: '#/components/prim/AtQuestion'
+        players:
+          type: array
+          items:
+            type: string
+            example: Yuchao
+            description: Name of a player
+          description: Names of all the players in the quiz game, ordered in ascending order of player name
+        metadata:
+          $ref: '#/components/group/QuizIter3'
+    QuizGamesList:
+      type: object
+      properties:
+        activeGames:
+          type: array
+          description: List of active quiz game ids (games that are not in the END state), sorted in ascending order
+          example: [247, 566, 629, 923]
+          items:
+            $ref: '#/components/prim/GameId'
+        inactiveGames:
+          type: array
+          description: List of inactive quiz game ids (games that are in the END state), sorted in ascending order
+          example: [422, 817]
+          items:
+            $ref: '#/components/prim/GameId'
+
+    PlayerJoin:
+      type: object
+      properties: 
+        playerId:
+          $ref: '#/components/prim/PlayerId'          
+    PlayerStatus:
+      type: object
+      properties:
+        state:
+          $ref: '#/components/prim/State'
+        numQuestions:
+          $ref: '#/components/prim/NumQuestions'
+        atQuestion:
+          $ref: '#/components/prim/AtQuestion'
+    ResultsFinal:
+      $ref: '#/components/group/ResultsFinal'
 
 paths:
 
@@ -1115,3 +1250,431 @@ paths:
           schema:
             $ref: '#/components/return/Empty'
             
+  /v2/admin/quiz/{quizid}/question/{questionid}:
+    delete:
+      summary: Delete quiz question
+      description: Delete a particular question from a quiz
+      tags:
+        # - "By Topic: Quiz Management"
+        - "Iteration 3 (Modified)"
+      parameters:
+        - $ref: '#/components/path/QuizId'
+        - $ref: '#/components/path/QuestionId'
+        - $ref: '#/components/header/Session'
+      responses:
+        200:
+          description: OK
+          schema:
+            $ref: '#/components/return/Empty'
+        401:
+          description: |
+            - **UNAUTHORISED**
+              - Session is empty or invalid (does not refer to valid logged in user session)
+          schema:
+            $ref: '#/components/return/Error'
+        403:
+          description: |
+            - **INVALID_QUIZ_ID**
+              - Valid session is provided, but user is not an owner of this quiz, or quiz doesn't exist
+          schema:
+            $ref: '#/components/return/Error'
+        400:
+          description: |
+            If any of the following are true:
+            - **INVALID_QUESTION_ID**
+              - Question Id does not refer to a valid question within this quiz
+            - **ACTIVE_GAME_EXISTS**
+              - Any game for this quiz is not in END state
+          schema:
+            $ref: '#/components/return/Error'
+      security:
+        - Iteration 3 Session Authentication: []
+  
+  /v1/admin/quiz/{quizid}/games:
+    get:
+      summary: View active and inactive quiz games
+      description: |
+        Retrieves active and inactive game ids (sorted in ascending order) for a quiz
+        - Active games are games that are not in the END state.
+        - Inactive games are games in the END state.
+      tags:
+        # - "By Topic: Quiz Management"
+        - "Iteration 3 (New)"
+      parameters:
+        - $ref: '#/components/header/Session'
+        - $ref: '#/components/path/QuizId'
+      responses:
+        200:
+          description: OK
+          schema:
+            $ref: '#/components/return/QuizGamesList'
+        401:
+          description: |
+            - **UNAUTHORISED**
+              - Session is empty or invalid (does not refer to valid logged in user session)
+          schema:
+            $ref: '#/components/return/Error'
+        403:
+          description: |
+            - **INVALID_QUIZ_ID**
+              - Valid session is provided, but user is not an owner of this quiz, or quiz doesn't exist
+          schema:
+            $ref: '#/components/return/Error'
+      security:
+        - Iteration 3 Session Authentication: []
+      
+  /v1/admin/quiz/{quizid}/game/start:
+    post:
+      summary: Start a new game for a quiz
+      description: This _copies_ the quiz, so that any edits whilst a game is running does not affect active game
+      tags:
+        # - "By Topic: Game Management"
+        - "Iteration 3 (New)"
+      parameters:
+        - $ref: '#/components/path/QuizId'
+        - $ref: '#/components/header/Session'
+        - $ref: '#/components/body/QuizGameStartIter3'
+      responses:
+        200:
+          description: OK
+          schema:
+            $ref: '#/components/return/QuizGameStart'
+        401:
+          description: |
+            - **UNAUTHORISED**
+              - Session is empty or invalid (does not refer to valid logged in user session)
+          schema:
+            $ref: '#/components/return/Error'
+        403:
+          description: |
+            - **INVALID_QUIZ_ID**
+              - Valid session is provided, but user is not an owner of this quiz, or quiz doesn't exist
+          schema:
+            $ref: '#/components/return/Error'
+        400:
+          description: |
+            If any of the following are true:
+            - **INVALID_GAME**
+              - autoStartNum is a number greater than 50
+            - **MAX_ACTIVATE_GAMES**
+              - 10 games that are not in END state currently exist for this quiz
+            - **QUIZ_IS_EMPTY**
+              - The quiz does not have any questions in it
+          schema:
+            $ref: '#/components/return/Error'
+      security:
+        - Iteration 3 Session Authentication: []
+  /v1/admin/quiz/{quizid}/game/{gameid}:
+    put:
+      summary: Update a quiz game state
+      description: Update the state of a particular quiz game by sending an action command
+      tags:
+        # - "By Topic: Game Management"
+        - "Iteration 3 (New)"
+      parameters:
+        - $ref: '#/components/path/QuizId'
+        - $ref: '#/components/path/GameId'
+        - $ref: '#/components/header/Session'
+        - $ref: '#/components/body/QuizGameMutateIter3'
+      responses:
+        200:
+          description: OK
+          schema:
+            $ref: '#/components/return/Empty'
+        401:
+          description: |
+            - **UNAUTHORISED**
+              - Session is empty or invalid (does not refer to valid logged in user session)
+          schema:
+            $ref: '#/components/return/Error'
+        403:
+          description: |
+            - **INVALID_QUIZ_ID**
+              - Valid session is provided, but user is not an owner of this quiz, or quiz doesn't exist
+          schema:
+            $ref: '#/components/return/Error'
+        400:
+          description: |
+            If any of the following are true:
+            - **INVALID_GAME_ID**
+              - Game Id does not refer to a valid game within this quiz
+            - **INVALID_ACTION**
+              - Action provided is not a valid Action enum
+            - **INCOMPATIBLE_GAME_STATE**
+              - Action enum cannot be applied in the current state (see spec and miro for details)
+          schema:
+            $ref: '#/components/return/Error'
+      security:
+        - Iteration 3 Session Authentication: []
+    get:
+      summary: Get quiz game status
+      description: Get the status of a particular quiz game
+      tags:
+        # - "By Topic: Game Management"
+        - "Iteration 3 (New)"
+      parameters:
+        - $ref: '#/components/path/QuizId'
+        - $ref: '#/components/path/GameId'
+        - $ref: '#/components/header/Session'
+      responses:
+        200:
+          description: OK
+          schema:
+            $ref: '#/components/return/QuizGameStatus'
+        401:
+          description: |
+            - **UNAUTHORISED**
+              - Session is empty or invalid (does not refer to valid logged in user session)
+          schema:
+            $ref: '#/components/return/Error'
+        403:
+          description: |
+            - **INVALID_QUIZ_ID**
+              - Valid session is provided, but user is not an owner of this quiz, or quiz doesn't exist
+          schema:
+            $ref: '#/components/return/Error'
+        400:
+          description: |
+            If any of the following are true:
+            - **INVALID_GAME_ID**
+              - Game Id does not refer to a valid game within this quiz
+          schema:
+            $ref: '#/components/return/Error'
+      security:
+        - Iteration 3 Session Authentication: []
+  
+  /v2/admin/quiz/{quizid}:
+    delete:
+      summary: Delete a quiz
+      description: Given a particular quiz, delete a quiz
+      tags:
+        # - "By Topic: Quiz Management"
+        - "Iteration 3 (Modified)"
+      parameters:
+        - $ref: '#/components/path/QuizId'
+        - $ref: '#/components/header/Session'
+      responses:
+        200:
+          description: OK
+          schema:
+            $ref: '#/components/return/Empty'
+        400:
+          description: |
+            - **ACTIVE_GAME_EXISTS**
+              - Any game for this quiz is not in END state
+          schema:
+            $ref: '#/components/return/Error'
+        401:
+          description: |
+            - **UNAUTHORISED**
+              - Session is empty or invalid (does not refer to valid logged in user session)
+          schema:
+            $ref: '#/components/return/Error'
+        403:
+          description: |
+            - **INVALID_QUIZ_ID**
+              - Valid session is provided, but user is not an owner of this quiz, or quiz doesn't exist
+          schema:
+            $ref: '#/components/return/Error'
+      
+  /v1/admin/quiz/{quizid}/game/{gameid}/results:
+    get:
+      summary: Get quiz game final results
+      description: Get the final results for all players for a completed quiz game
+      tags:
+        # - "By Topic: Game Management"
+        - "Iteration 3 (New)"
+      parameters:
+        - $ref: '#/components/path/QuizId'
+        - $ref: '#/components/path/GameId'
+        - $ref: '#/components/header/Session'
+      responses:
+        200:
+          description: OK
+          schema:
+            $ref: '#/components/return/ResultsFinal'
+        401:
+          description: |
+            - **UNAUTHORISED**
+              - Session is empty or invalid (does not refer to valid logged in user session)
+          schema:
+            $ref: '#/components/return/Error'
+        403:
+          description: |
+            - **INVALID_QUIZ_ID**
+              - Valid session is provided, but user is not an owner of this quiz, or quiz doesn't exist
+          schema:
+            $ref: '#/components/return/Error'
+        400:
+          description: |
+            If any of the following are true:
+            - **INVALID_GAME_ID**
+              - Game Id does not refer to a valid game within this quiz
+            - **INCOMPATIBLE_GAME_STATE**
+              - Game is not in FINAL_RESULTS state
+          schema:
+            $ref: '#/components/return/Error'
+      security:
+        - Iteration 3 Session Authentication: []
+
+
+  /v1/player/join:
+    post:
+      summary: Allow a guest player to join a game
+      description: |
+        If the name entered is an empty string, a name must be randomly generated that conforms to the structure "[5 letters][3 numbers]" (e.g. valid123, ifjru483, ofijr938) where there are no repetitions of numbers or characters within the same name
+      tags:
+        - "Iteration 3 (New)"
+        # - "By Topic: Playing a game"
+      parameters:
+        - $ref: '#/components/body/PlayerJoin'
+      responses:
+        200:
+          description: OK
+          schema:
+            $ref: '#/components/return/PlayerJoin'
+        400:
+          description: |
+            If any of the following are true:
+            - **INVALID_PLAYER_NAME**
+              - Name contains invalid characters. Valid characters are alphanumeric and spaces.
+              - Name of user entered is not unique (compared to other users who have already joined)
+            - **INVALID_GAME_ID**
+              - Game Id does not refer to a valid game
+            - **INCOMPATIBLE_GAME_STATE**
+              - Game is not in LOBBY state
+          schema:
+            $ref: '#/components/return/Error'
+  /v1/player/{playerid}:
+    get:
+      summary: Status of guest player in game
+      description: Get the status of a guest player that has already joined a game
+      tags:
+        # - "By Topic: Playing a game"
+        - "Iteration 3 (New)"
+      parameters:
+        - $ref: '#/components/path/PlayerId'
+      responses:
+        200:
+          description: OK
+          schema:
+            $ref: '#/components/return/PlayerStatus'
+        400:
+          description: |
+            If any of the following are true:
+            - **INVALID_PLAYER_ID**
+              - If player ID does not exist
+          schema:
+            $ref: '#/components/return/Error'
+  /v1/player/{playerid}/question/{questionposition}:
+    get:
+      summary: Current question information for a player
+      description: Get the information about a question that the guest player is on. Question position starts at 1
+      tags:
+        # - "By Topic: Playing a game"
+        - "Iteration 3 (New)"
+      parameters:
+        - $ref: '#/components/path/PlayerId'
+        - $ref: '#/components/path/QuestionPosition'
+      responses:
+        200:
+          description: OK
+          schema:
+            $ref: '#/components/group/QuizQuestionPublic'
+        400:
+          description: |
+            If any of the following are true:
+            - **INVALID_PLAYER_ID**
+              - If player ID does not exist
+            - **INVALID_POSITION**
+              - If question position is not valid for the game this player is in
+              - If game is not currently on this question
+            - **INCOMPATIBLE_GAME_STATE**
+              - Game is in LOBBY, QUESTION_COUNTDOWN, FINAL_RESULTS or END state
+          schema:
+            $ref: '#/components/return/Error'
+  /v1/player/{playerid}/question/{questionposition}/answer:
+    put:
+      summary: Player submission of answers(s)
+      description: |
+        Allow the current player to submit answer(s) to the currently active question. Question position starts at 1
+        Note: An answer can be re-submitted once first selection is made, as long as game is in the right state
+      tags:
+        # - "By Topic: Playing a game"
+        - "Iteration 3 (New)"
+      parameters:
+        - $ref: '#/components/body/PlayerQuestionAnswer'
+        - $ref: '#/components/path/PlayerId'
+        - $ref: '#/components/path/QuestionPosition'
+      responses:
+        200:
+          description: OK
+          schema:
+            $ref: '#/components/return/Empty'
+        400:
+          description: |
+            If any of the following are true:
+            - **INVALID_PLAYER_ID**
+              - If player ID does not exist
+            - **INVALID_POSITION**
+              - If question position is not valid for the game this player is in
+              - If game is not currently on this question
+            - **INCOMPATIBLE_GAME_STATE**
+              - Game is not in QUESTION_OPEN state
+            - **INVALID_ANSWER_IDS**
+              - Answer IDs are not valid for this particular question
+              - There are duplicate answer IDs provided
+              - Less than 1 answer ID was submitted
+          schema:
+            $ref: '#/components/return/Error'
+  /v1/player/{playerid}/question/{questionposition}/results:
+    get:
+      summary: Results for a question
+      description: Get the results for a particular question of the game a player is playing in. Question position starts at 1
+      tags:
+        # - "By Topic: Playing a game"
+        - "Iteration 3 (New)"
+      parameters:
+        - $ref: '#/components/path/PlayerId'
+        - $ref: '#/components/path/QuestionPosition'
+      responses:
+        200:
+          description: OK
+          schema:
+            $ref: '#/components/group/QuestionResults'
+        400:
+          description: |
+            If any of the following are true:
+            - **INVALID_PLAYER_ID**
+              - If player ID does not exist
+            - **INVALID_POSITION**
+              - If question position is not valid for the game this player is in
+              - If game is not currently on this question
+            - **INCOMPATIBLE_GAME_STATE**
+              - Game is not in ANSWER_SHOW state
+          schema:
+            $ref: '#/components/return/Error'
+  /v1/player/{playerid}/results:
+    get:
+      summary: Final results for a game
+      description: Get the final results for a whole game a player is playing in
+      tags:
+        # - "By Topic: Playing a game"
+        - "Iteration 3 (New)"
+      parameters:
+        - $ref: '#/components/path/PlayerId'
+      responses:
+        200:
+          description: OK
+          schema:
+            $ref: '#/components/return/ResultsFinal'
+        400:
+          description: |
+            If any of the following are true:
+            - **INVALID_PLAYER_ID**
+              - If player ID does not exist
+            - **INCOMPATIBLE_GAME_STATE**
+              - Game is not in FINAL_RESULTS state
+          schema:
+            $ref: '#/components/return/Error'
+
