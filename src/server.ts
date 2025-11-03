@@ -1,4 +1,4 @@
-import express, { json, Request, Response } from 'express';
+import express, { json, Request, Response, NextFunction } from 'express';
 import { echo } from './newecho';
 import morgan from 'morgan';
 import config from './config.json';
@@ -9,6 +9,7 @@ import fs from 'fs';
 import path from 'path';
 import process from 'process';
 import { clear } from './other';
+import { ToohakError } from './toohakError';
 import { ErrorObject } from './interfaces';
 import { adminAuthLogin, adminAuthLogout, adminAuthRegister, adminUserDetails, adminUserDetailsUpdate, adminUserPasswordUpdate } from './auth';
 import { ERROR_TYPES, ERROR_MESSAGES, HTTP_STATUS, ROUTES, HEADERS } from './constants';
@@ -618,6 +619,65 @@ app.use((req: Request, res: Response) => {
   `;
 
   res.status(HTTP_STATUS.NOT_FOUND).json({ error: ERROR_TYPES.ROUTE_NOT_FOUND, message });
+});
+
+// Centralised error handler to support functions that throw ToohakError.
+app.use((err: any, req: Request, res: Response, next: NextFunction) => {
+  // If the error is a ToohakError, it's an expected failure (e.g. bad user input).
+  // We map its type to the correct HTTP status code.
+  if (err instanceof ToohakError) {
+    const errorType = err.error;
+    // Default to 400 for client errors.
+    let status = HTTP_STATUS.BAD_REQUEST;
+
+    switch (errorType) {
+      case ERROR_TYPES.UNAUTHORISED:
+        // 401: The user's session is invalid or missing. NOT AUTHENTICATED.
+        status = HTTP_STATUS.UNAUTHORISED;
+        break;
+
+      case ERROR_TYPES.INVALID_QUIZ_ID:
+        // 403: The user is authenticated (valid session), but is not the owner of this specific quiz. FORBIDDEN.
+        status = HTTP_STATUS.FORBIDDEN;
+        break;
+
+      case ERROR_TYPES.ROUTE_NOT_FOUND:
+        // 404: The requested URL does not match any defined route.
+        status = HTTP_STATUS.NOT_FOUND;
+        break;
+
+      // All other defined application errors are a result of invalid client input. 400 Bad Request.
+      case ERROR_TYPES.INVALID_CREDENTIALS:
+      case ERROR_TYPES.INVALID_EMAIL:
+      case ERROR_TYPES.INVALID_FIRST_NAME:
+      case ERROR_TYPES.INVALID_LAST_NAME:
+      case ERROR_TYPES.INVALID_PASSWORD:
+      case ERROR_TYPES.INVALID_OLD_PASSWORD:
+      case ERROR_TYPES.INVALID_NEW_PASSWORD:
+      case ERROR_TYPES.INVALID_ECHO:
+      case ERROR_TYPES.INVALID_QUIZ_NAME:
+      case ERROR_TYPES.DUPLICATE_QUIZ_NAME:
+      case ERROR_TYPES.INVALID_DESCRIPTION:
+      case ERROR_TYPES.INVALID_THUMBNAIL:
+      case ERROR_TYPES.INVALID_QUESTION:
+      case ERROR_TYPES.INVALID_QUESTION_ID:
+      case ERROR_TYPES.INVALID_ANSWERS:
+      case ERROR_TYPES.INVALID_TIMELIMIT:
+        status = HTTP_STATUS.BAD_REQUEST;
+        break;
+
+      // The default case handles any other future ToohakErrors
+      default:
+        status = HTTP_STATUS.BAD_REQUEST;
+        break;
+    }
+
+    return res.status(status).json({ error: errorType, message: err.message });
+  }
+
+  // If the error is NOT a ToohakError, it's an unexpected bug in our code.
+  console.error('Unexpected server error:', err);
+  return res.status(500).json({ error: 'SERVER_ERROR', message: 'An unexpected internal server error occurred.' });
 });
 
 // start server
