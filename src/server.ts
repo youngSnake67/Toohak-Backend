@@ -632,46 +632,13 @@ app.use((err: any, req: Request, res: Response, next: NextFunction) => {
 
     switch (errorType) {
       case ERROR_TYPES.UNAUTHORISED:
-        // 401: The user's session is invalid or missing. NOT AUTHENTICATED.
         status = HTTP_STATUS.UNAUTHORISED;
         break;
-
       case ERROR_TYPES.INVALID_QUIZ_ID:
-        // 403: The user is authenticated (valid session), but is not the owner of this specific quiz. FORBIDDEN.
         status = HTTP_STATUS.FORBIDDEN;
         break;
-
-      case ERROR_TYPES.ROUTE_NOT_FOUND:
-        // 404: The requested URL does not match any defined route.
-        status = HTTP_STATUS.NOT_FOUND;
-        break;
-
-      // All other defined application errors are a result of invalid client input. 400 Bad Request.
-      case ERROR_TYPES.INVALID_CREDENTIALS:
-      case ERROR_TYPES.INVALID_EMAIL:
-      case ERROR_TYPES.INVALID_FIRST_NAME:
-      case ERROR_TYPES.INVALID_LAST_NAME:
-      case ERROR_TYPES.INVALID_PASSWORD:
-      case ERROR_TYPES.INVALID_OLD_PASSWORD:
-      case ERROR_TYPES.INVALID_NEW_PASSWORD:
-      case ERROR_TYPES.INVALID_ECHO:
-      case ERROR_TYPES.INVALID_QUIZ_NAME:
-      case ERROR_TYPES.DUPLICATE_QUIZ_NAME:
-      case ERROR_TYPES.INVALID_DESCRIPTION:
-      case ERROR_TYPES.INVALID_THUMBNAIL:
-      case ERROR_TYPES.INVALID_QUESTION:
-      case ERROR_TYPES.INVALID_QUESTION_ID:
-      case ERROR_TYPES.INVALID_ANSWERS:
-      case ERROR_TYPES.INVALID_TIMELIMIT:
-        status = HTTP_STATUS.BAD_REQUEST;
-        break;
-
-      // The default case handles any other future ToohakErrors
-      default:
-        status = HTTP_STATUS.BAD_REQUEST;
-        break;
+      // All other cases default to 400, which is correct for validation errors.
     }
-
     return res.status(status).json({ error: errorType, message: err.message });
   }
 
