@@ -1,6 +1,8 @@
 import { getData } from './dataStore';
 import { DataStore } from './interfaces';
 import crypto from 'crypto';
+import { ToohakError } from './toohakError';
+import { ERROR_TYPES, ERROR_MESSAGES } from './constants';
 
 // Constants for ID generation for readability and easy modification
 const SESSION_ID_NUM_BYTES = 16;
@@ -14,7 +16,7 @@ const SESSION_ID_ENCODING = 'hex';
   * @returns {number} - The user ID associated with the valid session
   * @returns {null} - When the session ID does not correspond to a valid, active session
 */
-function getUserIdFromSession(session: string): number | null {
+function getUserIdFromSession(session: string | undefined): number | null {
   const data: DataStore = getData();
   if (!session) {
     return null;
@@ -50,6 +52,22 @@ function removeSession(session: string) {
 }
 
 /**
+ * Validates a session token and returns the userId or throws an error if invalid.
+ * Use this in route handlers to consistently validate session tokens.
+ * 
+ * @param {string | undefined} session - The session token from request header
+ * @returns {number} The validated user ID
+ * @throws {ToohakError} If session is missing or invalid
+ */
+function validateSession(session: string | undefined): number {
+  const userId = getUserIdFromSession(session);
+  if (userId === null) {
+    throw new ToohakError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.SESSION_INVALID);
+  }
+  return userId;
+}
+
+/**
   * A helper function that generates a cryptographically secure, random string
   * to be used as a session ID. The properties of the ID are controlled by
   * the constants.
@@ -60,4 +78,4 @@ function generateSessionId(): string {
   return crypto.randomBytes(SESSION_ID_NUM_BYTES).toString(SESSION_ID_ENCODING);
 }
 
-export { getUserIdFromSession, generateSessionId, removeSession };
+export { getUserIdFromSession, generateSessionId, removeSession, validateSession };
