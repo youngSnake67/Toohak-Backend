@@ -1,5 +1,6 @@
 import { adminUserDetails, adminAuthRegister, adminAuthLogin } from '../auth';
-import { AuthSuccess, ErrorObject, UserDetails } from '../interfaces';
+import { ToohakError } from '../toohakError';
+import { AuthSuccess, UserDetails } from '../interfaces';
 import { clear } from '../other';
 import { getUserIdFromSession } from '../sessions';
 import { ERROR_TYPES } from '../constants';
@@ -104,8 +105,18 @@ describe('adminUserDetails', () => {
       expect(details.user.numFailedPasswordsSinceLastLogin).toStrictEqual(0);
 
       // Fail to log in twice with correct email, wrong password
-      adminAuthLogin(USER_ONE.email, INCORRECT_PASSWORD1);
-      adminAuthLogin(USER_ONE.email, INCORRECT_PASSWORD2);
+      try {
+        adminAuthLogin(USER_ONE.email, INCORRECT_PASSWORD1);
+        fail('Expected error to be thrown');
+      } catch (err) {
+        expect(err).toBeInstanceOf(ToohakError);
+      }
+      try {
+        adminAuthLogin(USER_ONE.email, INCORRECT_PASSWORD2);
+        fail('Expected error to be thrown');
+      } catch (err) {
+        expect(err).toBeInstanceOf(ToohakError);
+      }
 
       // Fetch details after incorrect logins
       details = adminUserDetails(userId) as UserDetails;
@@ -139,7 +150,12 @@ describe('adminUserDetails', () => {
       const userIdTwo = getUserIdFromSession(registrationResultTwo.session) as number;
 
       // Do a failed login attempt for User One
-      adminAuthLogin(USER_ONE.email, GENERIC_WRONG_PASSWORD);
+      try {
+        adminAuthLogin(USER_ONE.email, GENERIC_WRONG_PASSWORD);
+        fail('Expected error to be thrown');
+      } catch (err) {
+        expect(err).toBeInstanceOf(ToohakError);
+      }
 
       const detailsOne = adminUserDetails(userIdOne) as UserDetails;
       const detailsTwo = adminUserDetails(userIdTwo) as UserDetails;
@@ -184,10 +200,14 @@ describe('adminUserDetails', () => {
       const invalidUserId = -1;
 
       // Get details for this invalid id
-      const details = adminUserDetails(invalidUserId) as ErrorObject;
-
-      // Check error type is correct
-      expect(details.error).toBe(ERROR_TYPES.UNAUTHORISED);
+      try {
+        adminUserDetails(invalidUserId);
+        fail('Expected error to be thrown');
+      } catch (err) {
+        expect(err).toBeInstanceOf(ToohakError);
+        expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.UNAUTHORISED);
+        expect((err as ToohakError).message).toStrictEqual(expect.any(String));
+      }
     });
 
     // UNAUTHORISED error for userId used after calling clear()
@@ -205,9 +225,14 @@ describe('adminUserDetails', () => {
       clear();
 
       // Try to use id that was once valid
-      const details = adminUserDetails(userId) as ErrorObject;
-
-      expect(details.error).toBe(ERROR_TYPES.UNAUTHORISED);
+      try {
+        adminUserDetails(userId);
+        fail('Expected error to be thrown');
+      } catch (err) {
+        expect(err).toBeInstanceOf(ToohakError);
+        expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.UNAUTHORISED);
+        expect((err as ToohakError).message).toStrictEqual(expect.any(String));
+      }
     });
   });
 });
