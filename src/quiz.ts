@@ -24,6 +24,7 @@ import {
   ERROR_TYPES,
   VALIDATION,
 } from './constants';
+import { saveData } from './other';
 import { ToohakError } from './toohakError';
 
 /**
@@ -46,6 +47,8 @@ function adminQuizQuestionRemove(userId: number, quizId: number, questionId: num
 
   quiz.questions.splice(questionIndex, 1);
   quiz.timeLastEdited = getCurrentUnixTimestamp();
+
+  saveData();
 
   return {};
 }
@@ -70,6 +73,8 @@ function adminQuizNameUpdate(userId: number, quizId: number, name: string): Empt
 
   quiz.name = name;
   quiz.timeLastEdited = getCurrentUnixTimestamp();
+
+  saveData();
 
   return {};
 }
@@ -98,6 +103,8 @@ function adminQuizRemove(userId: number, quizId: number): EmptyObject {
   if (quizIndex !== -1) {
     data.quizzes.splice(quizIndex, 1);
   }
+
+  saveData();
 
   return {};
 }
@@ -138,7 +145,12 @@ function adminQuizCreate(userId: number, name: string, description: string): Qui
 
   data.quizzes.push(newQuiz);
 
-  return { quizId: newQuizId };
+  saveData();
+
+  // Return the new quizId
+  return {
+    quizId: newQuizId
+  };
 }
 
 /**
@@ -180,6 +192,9 @@ function adminQuizQuestionCreate(userId: number, quizId: number, questionBody: Q
   quiz.questions.push(newQuestion);
   quiz.timeLastEdited = getCurrentUnixTimestamp();
 
+  saveData();
+
+  // Return the new questionId
   return { questionId: newQuestionId };
 }
 
@@ -219,6 +234,8 @@ function adminQuizQuestionUpdate(userId: number, quizId: number, questionId: num
   }));
 
   quiz.timeLastEdited = getCurrentUnixTimestamp();
+
+  saveData();
 
   return {};
 }
@@ -306,6 +323,8 @@ function adminQuizDescriptionUpdate(userId: number, quizId: number, description:
   quiz.description = description;
   quiz.timeLastEdited = getCurrentUnixTimestamp();
 
+  saveData();
+
   return {};
 }
 
@@ -332,6 +351,8 @@ function adminQuizThumbnailUpdate(userId: number, quizId: number, thumbnailUrl: 
 
   quiz.thumbnailUrl = thumbnailUrl;
   quiz.timeLastEdited = getCurrentUnixTimestamp();
+
+  saveData();
 
   return {};
 }
