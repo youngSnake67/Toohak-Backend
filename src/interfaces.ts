@@ -96,7 +96,7 @@ export interface StoredGame {
   questions: StoredQuestion[]; // Copied questions from quiz
   state: 'LOBBY' | 'QUESTION' | 'END'; // Current state of the game
   atQuestion: number; // Track progress
-  players?: number[]; // Optional list of player IDs
+  players: number[]; // List of player IDs
 }
 
 /**
