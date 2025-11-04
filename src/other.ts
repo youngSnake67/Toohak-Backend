@@ -2,7 +2,6 @@ import fs from 'fs';
 import { getData } from './dataStore';
 import { DataStore, EmptyObject } from './interfaces';
 
-
 /**
  * Resets the application state back to its initial state.
  *
@@ -37,7 +36,7 @@ function loadData(): EmptyObject {
   const path = 'dataStore.json';
   const data = fs.readFileSync(path, 'utf-8');
   const loadedState = JSON.parse(data);
-  let newData = getData();
+  const newData = getData();
   Object.assign(newData, loadedState);
   return {};
 }

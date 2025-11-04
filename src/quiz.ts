@@ -27,6 +27,7 @@ import {
   ERROR_TYPES,
   VALIDATION,
 } from './constants';
+import { saveData } from './other';
 
 /**
  * Removes a specified question from a given quiz.
@@ -58,6 +59,8 @@ function adminQuizQuestionRemove(userId: number, quizId: number, questionId: num
   // Delete the question from the quiz list of questions
   quiz.questions.splice(questionIndex, 1);
   quiz.timeLastEdited = getCurrentUnixTimestamp();
+
+  saveData();
 
   return {};
 }
@@ -101,6 +104,8 @@ function adminQuizNameUpdate(userId: number, quizId: number, name: string): Empt
   quiz.name = name;
   quiz.timeLastEdited = getCurrentUnixTimestamp();
 
+  saveData();
+
   return {};
 }
 
@@ -133,6 +138,8 @@ function adminQuizRemove(userId: number, quizId: number): EmptyObject | ErrorObj
   // Find the quiz index and remove it from the array of quizzes in data
   const quizIndex: number = data.quizzes.findIndex(quiz => quiz.quizId === quizId);
   data.quizzes.splice(quizIndex, 1);
+
+  saveData();
 
   return {};
 }
@@ -190,6 +197,8 @@ function adminQuizCreate(userId: number, name: string, description: string): Qui
 
   // Update dataStore with the newQuiz
   data.quizzes.push(newQuiz);
+
+  saveData();
 
   // Return the new quizId
   return {
@@ -261,6 +270,8 @@ function adminQuizQuestionCreate(
   quiz.questions.push(newQuestion);
   quiz.timeLastEdited = getCurrentUnixTimestamp();
 
+  saveData();
+
   // Return the new questionId
   return { questionId: newQuestionId };
 }
@@ -320,6 +331,8 @@ function adminQuizQuestionUpdate(
   }));
 
   quiz.timeLastEdited = getCurrentUnixTimestamp();
+
+  saveData();
 
   return {};
 }
@@ -444,6 +457,8 @@ function adminQuizDescriptionUpdate(userId: number, quizId: number, description:
   // Update timeLastEdited timestamp
   quiz.timeLastEdited = getCurrentUnixTimestamp();
 
+  saveData();
+
   return {};
 }
 
@@ -478,6 +493,8 @@ function adminQuizThumbnailUpdate(userId: number, quizId: number, thumbnailUrl: 
   // Success case and main functionality
   quiz.thumbnailUrl = thumbnailUrl;
   quiz.timeLastEdited = getCurrentUnixTimestamp();
+
+  saveData();
 
   return {};
 }

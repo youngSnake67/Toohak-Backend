@@ -8,7 +8,7 @@ import sui from 'swagger-ui-express';
 import fs from 'fs';
 import path from 'path';
 import process from 'process';
-import { clear } from './other';
+import { clear, saveData, loadData } from './other';
 import { ErrorObject } from './interfaces';
 import { adminAuthLogin, adminAuthLogout, adminAuthRegister, adminUserDetails, adminUserDetailsUpdate, adminUserPasswordUpdate } from './auth';
 import { ERROR_TYPES, ERROR_MESSAGES, HTTP_STATUS, ROUTES, HEADERS } from './constants';
@@ -599,6 +599,14 @@ app.put(ROUTES.ADMIN.QUIZ.QUESTION.BY_ID, (req: Request, res: Response) => {
 
   return res.status(HTTP_STATUS.OK).json(result);
 });
+
+// load data at the start of the server
+loadData();
+
+// save data every 10 seconds
+setInterval(() => {
+  saveData();
+}, 10000);
 
 // ====================================================================
 //  ================= WORK IS DONE ABOVE THIS LINE ===================
