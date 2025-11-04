@@ -202,3 +202,40 @@ export interface QuizInfo {
   timeLimit: number; // Sum of the timeLimit of all questions in the quiz.
   thumbnailUrl?: string;
 }
+
+// Game State Interfaces
+
+/**
+ * Represents a running instance of a quiz (i.e. game session)
+ * atQuestion will have 0 for lobby/end but otherwise the index of the question
+ */
+export interface GameSession {
+  gameSessionId: number;
+  quizId: number;
+  state: 'LOBBY' | 'QUESTION_COUNTDOWN' | 'QUESTION_OPEN' | 'QUESTION_CLOSE' | 'ANSWER_SHOW' | 'FINAL_RESULTS' | 'END';
+  atQuestion: number;
+  players: Player[];
+  questions: StoredQuestion[];
+  questionOpenTime: number; 
+}
+
+/**
+ * Represents a player participating in a specific game session
+ * Stored within a GameSession object
+ */
+export interface Player {
+  playerId: number;
+  name: string;
+  answers: PlayerAnswer[];
+  score: number;
+}
+
+/**
+ * Represents a single answer submitted by a player for a specific question
+ * Stored within a Player object
+ */
+export interface PlayerAnswer {
+  questionPosition: number;
+  answerIds: number[];
+  submittedAt: number; 
+}
