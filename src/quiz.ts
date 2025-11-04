@@ -10,6 +10,8 @@ import {
   QuestionIdReturn,
   StoredQuestion,
   QuestionBody,
+  StoredGame,
+  GameIdReturn
 } from './interfaces';
 import {
   createError,
@@ -482,6 +484,73 @@ function adminQuizThumbnailUpdate(userId: number, quizId: number, thumbnailUrl: 
   return {};
 }
 
+/**
+ * Starts a new game for a quiz.
+ *
+ * Copies the quiz so that edits during an active game do not affect the game.
+ *
+ * @param {number} userId - The ID of the authenticated user.
+ * @param {number} quizId - The numeric identifier of the quiz.
+ * @param {number} autoStartNum - Required number for auto-start logic (max 50).
+ *
+ * @returns {{ gameId: number } | ErrorObject} - Returns new gameId or an error object.
+ */
+function adminQuizGameStart(userId: number, quizId: number, autoStartNum: number): GameIdReturn | ErrorObject {
+  const data = getData();
+
+  // Check user exists
+  const user = findUserById(userId);
+  if (!user) {
+    return createError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
+  }
+
+  // Verify quiz ownership
+  const quizResult = findAndVerifyQuizOwner(userId, quizId);
+  if (hasError(quizResult)) return quizResult;
+  const { quiz } = quizResult;
+
+  // Check quiz has questions
+  if (!quiz.questions || quiz.questions.length === 0) {
+    return createError(ERROR_TYPES.QUIZ_IS_EMPTY, ERROR_MESSAGES.QUIZ_IS_EMPTY);
+  }
+
+  // Validate autoStartNum (max 50)
+  if (autoStartNum > 50) {
+    return createError(ERROR_TYPES.INVALID_GAME, ERROR_MESSAGES.INVALID_GAME);
+  }
+
+  // Check max active games (10)
+  const activeGames = data.games.filter(g => g.quizId === quizId && g.state !== 'END');
+  if (activeGames.length >= 10) {
+    return createError(ERROR_TYPES.MAX_ACTIVE_GAMES, ERROR_MESSAGES.MAX_ACTIVE_GAMES);
+  }
+
+  // Increment game counter
+  data.gameIdCounter += 1;
+  const newGameId = data.gameIdCounter;
+
+  // Deep copy quiz questions
+  const copiedQuestions = quiz.questions.map(q => ({
+    ...q,
+    answerOptions: q.answerOptions.map(a => ({ ...a })),
+  }));
+
+  // Create new game object
+  const newGame: StoredGame = {
+    gameId: newGameId,
+    quizId: quiz.quizId,
+    ownerId: userId,
+    questions: copiedQuestions,
+    state: 'LOBBY',
+    currentQuestionIndex: 0,
+    players: [],
+  };
+
+  data.games.push(newGame);
+
+  return { gameId: newGame.gameId };
+}
+
 export {
   adminQuizNameUpdate,
   adminQuizRemove,
@@ -492,5 +561,6 @@ export {
   adminQuizQuestionCreate,
   adminQuizQuestionRemove,
   adminQuizThumbnailUpdate,
-  adminQuizQuestionUpdate
+  adminQuizQuestionUpdate,
+  adminQuizGameStart
 };

@@ -16,9 +16,12 @@ function clear(): EmptyObject {
   data.users = [];
   data.quizzes = [];
   data.sessions = [];
+  data.games = [];
+
   data.quizIdCounter = 0;
   data.questionIdCounter = 0;
   data.answerIdCounter = 0;
+  data.gameIdCounter = 0;
 
   return {};
 }

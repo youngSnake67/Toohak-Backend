@@ -28,6 +28,11 @@ export const ERROR_TYPES = {
   INVALID_ANSWERS: 'INVALID_ANSWERS',
   INVALID_TIMELIMIT: 'INVALID_TIMELIMIT',
   ROUTE_NOT_FOUND: 'ROUTE_NOT_FOUND',
+
+  // Game / quiz start errors
+  QUIZ_IS_EMPTY: 'QUIZ_IS_EMPTY',
+  INVALID_GAME: 'INVALID_GAME',
+  MAX_ACTIVE_GAMES: 'MAX_ACTIVE_GAMES',
 };
 
 // User-facing error messages
@@ -71,6 +76,11 @@ export const ERROR_MESSAGES = {
   INVALID_TIMELIMIT_POSITIVE: 'Question timeLimit must be a positive number.',
   INVALID_TIMELIMIT_TOTAL: 'Total quiz timeLimit cannot exceed the configured limit.',
   INVALID_THUMBNAIL_EMPTY: 'Thumbnail URL cannot be an empty string',
+
+  // Quiz/game start messages
+  QUIZ_IS_EMPTY: 'The quiz does not have any questions in it.',
+  MAX_ACTIVE_GAMES: 'Maximum of 10 active games allowed for this quiz.',
+  INVALID_GAME: 'Invalid game request.',
 };
 
 // Default numerical values for new user registration
@@ -147,6 +157,9 @@ export const ROUTES = {
         CREATE: '/v1/admin/quiz/:quizid/question',
         BY_ID: '/v1/admin/quiz/:quizid/question/:questionid',
       },
+      GAME: {
+        START: '/v1/admin/quiz/:quizid/game/start',
+      }
     },
   },
   CLEAR: '/v1/clear',
