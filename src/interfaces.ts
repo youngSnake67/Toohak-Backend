@@ -95,7 +95,7 @@ export interface StoredGame {
   ownerId: number; // Who started the game (internal)
   questions: StoredQuestion[]; // Copied questions from quiz
   state: 'LOBBY' | 'QUESTION' | 'END'; // Current state of the game
-  currentQuestionIndex: number; // Track progress
+  atQuestion: number; // Track progress
   players?: number[]; // Optional list of player IDs
 }
 

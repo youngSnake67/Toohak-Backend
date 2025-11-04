@@ -542,7 +542,7 @@ function adminQuizGameStart(userId: number, quizId: number, autoStartNum: number
     ownerId: userId,
     questions: copiedQuestions,
     state: 'LOBBY',
-    currentQuestionIndex: 0,
+    atQuestion: 0,
     players: [],
   };
 
