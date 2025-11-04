@@ -54,7 +54,7 @@ function removeSession(session: string) {
 /**
  * Validates a session token and returns the userId or throws an error if invalid.
  * Use this in route handlers to consistently validate session tokens.
- * 
+ *
  * @param {string | undefined} session - The session token from request header
  * @returns {number} The validated user ID
  * @throws {ToohakError} If session is missing or invalid
