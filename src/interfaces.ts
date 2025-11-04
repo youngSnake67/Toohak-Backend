@@ -90,6 +90,40 @@ export interface StoredQuiz {
 }
 
 /**
+ * Represents a game session and its following structure supporting dataStore requirements.
+ */
+export interface StoredGame {
+  gameId: number; // Unique game ID
+  quizId: number; // Quiz that this game is based on
+  ownerId: number; // Who started the game (internal)
+  questions: StoredQuestion[]; // Copied questions from quiz
+  state: 'LOBBY' | 'QUESTION_COUNTDOWN' | 'QUESTION_OPEN' | 'QUESTION_CLOSE' | 'ANSWER_SHOW' | 'FINAL_RESULTS' | 'END'; // Current state of the game
+  atQuestion: number; // Track progress
+  players: Player[]; // Optional list of player IDs
+  questionOpenTime: number; // UNIX timestamp for when the current question opened
+}
+
+/**
+ * Represents a single answer submitted by a player for a specific question
+ */
+export interface PlayerAnswer {
+  questionPosition: number; // e.g. 1 for the first question
+  answerIds: number[];
+  submittedAt: number; // UNIX timestamp, crucial for scoring
+}
+
+/**
+ * Represents a player participating in a specific game
+ * This will hold all data related to a single player's performance in a game
+ */
+export interface Player {
+  playerId: number;
+  name: string;
+  answers: PlayerAnswer[];
+  score: number;
+}
+
+/**
  * Represents an active user session. For Iteration 2, sessions replace
  * direct use of userId for authentication.
  */
@@ -106,9 +140,12 @@ export interface DataStore {
   users: StoredUser[];
   quizzes: StoredQuiz[];
   sessions: Session[];
+  games: StoredGame[];
+  playerIdCounter: number;
   quizIdCounter: number;
   questionIdCounter: number;
   answerIdCounter: number;
+  gameIdCounter: number;
 }
 
 // API Return Types
@@ -161,6 +198,13 @@ export interface QuizIdReturn {
  */
 export interface QuestionIdReturn {
   questionId: number;
+}
+
+/**
+ * Return object for starting a new game (Iteration 3)
+ */
+export interface GameIdReturn {
+  gameId: number;
 }
 
 /**
