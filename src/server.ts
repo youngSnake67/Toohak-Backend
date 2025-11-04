@@ -335,7 +335,7 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 });
 
 // Centralised error handler. Catches all errors passed by next(err).
-app.use((err: unknown, req: Request, res: Response) => {
+app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
   if (err instanceof ToohakError) {
     const errorType = err.error;
     let status;
