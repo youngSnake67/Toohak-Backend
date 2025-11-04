@@ -1,4 +1,5 @@
 import { adminAuthRegister } from '../auth';
+import { ToohakError } from '../toohakError';
 import { AuthSuccess, QuizIdReturn, QuizInfo } from '../interfaces';
 import { clear } from '../other';
 import { getUserIdFromSession } from '../sessions';
@@ -114,12 +115,14 @@ describe('adminQuizDescriptionUpdate', () => {
       const invalidUserId = -1;
 
       // Attempt to update description with an invalid user ID
-      expect(() => adminQuizDescriptionUpdate(invalidUserId, quizId, GENERIC_DESCRIPTION)).toThrow(
-        expect.objectContaining({
-          error: ERROR_TYPES.UNAUTHORISED,
-          message: expect.any(String)
-        })
-      );
+      try {
+        adminQuizDescriptionUpdate(invalidUserId, quizId, GENERIC_DESCRIPTION);
+        fail('Expected error to be thrown');
+      } catch (err) {
+        expect(err).toBeInstanceOf(ToohakError);
+        expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.UNAUTHORISED);
+        expect((err as ToohakError).message).toStrictEqual(expect.any(String));
+      }
     });
 
     // INVALID_QUIZ_ID: Updating a quiz with invalid quizId
@@ -128,12 +131,14 @@ describe('adminQuizDescriptionUpdate', () => {
       const invalidQuizId = quizId + 1;
 
       // Attempt to update description with an invalid quiz ID
-      expect(() => adminQuizDescriptionUpdate(userId, invalidQuizId, GENERIC_DESCRIPTION)).toThrow(
-        expect.objectContaining({
-          error: ERROR_TYPES.INVALID_QUIZ_ID,
-          message: expect.any(String)
-        })
-      );
+      try {
+        adminQuizDescriptionUpdate(userId, invalidQuizId, GENERIC_DESCRIPTION);
+        fail('Expected error to be thrown');
+      } catch (err) {
+        expect(err).toBeInstanceOf(ToohakError);
+        expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.INVALID_QUIZ_ID);
+        expect((err as ToohakError).message).toStrictEqual(expect.any(String));
+      }
     });
 
     // INVALID_QUIZ_ID: User B updates User A's quiz
@@ -149,23 +154,27 @@ describe('adminQuizDescriptionUpdate', () => {
       const userBId = getUserIdFromSession(registeredUserB.session) as number;
 
       // User B attempts to update the description of User A's quiz
-      expect(() => adminQuizDescriptionUpdate(userBId, quizId, GENERIC_DESCRIPTION)).toThrow(
-        expect.objectContaining({
-          error: ERROR_TYPES.INVALID_QUIZ_ID,
-          message: expect.any(String)
-        })
-      );
+      try {
+        adminQuizDescriptionUpdate(userBId, quizId, GENERIC_DESCRIPTION);
+        fail('Expected error to be thrown');
+      } catch (err) {
+        expect(err).toBeInstanceOf(ToohakError);
+        expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.INVALID_QUIZ_ID);
+        expect((err as ToohakError).message).toStrictEqual(expect.any(String));
+      }
     });
 
     // INVALID_DESCRIPTION: User updates quiz with description over 100 characters long
     test('Returns an INVALID_DESCRIPTION error when updating with description over 100 characters long', () => {
       // Attempt to update with a description that is too long
-      expect(() => adminQuizDescriptionUpdate(userId, quizId, INVALID_LONG_DESCRIPTION)).toThrow(
-        expect.objectContaining({
-          error: ERROR_TYPES.INVALID_DESCRIPTION,
-          message: expect.any(String)
-        })
-      );
+      try {
+        adminQuizDescriptionUpdate(userId, quizId, INVALID_LONG_DESCRIPTION);
+        fail('Expected error to be thrown');
+      } catch (err) {
+        expect(err).toBeInstanceOf(ToohakError);
+        expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.INVALID_DESCRIPTION);
+        expect((err as ToohakError).message).toStrictEqual(expect.any(String));
+      }
     });
 
     // UNAUTHORISED: Updating quiz description after running clear()
@@ -174,12 +183,14 @@ describe('adminQuizDescriptionUpdate', () => {
       clear();
 
       // Attempt to update with previously correct but now invalid IDs
-      expect(() => adminQuizDescriptionUpdate(userId, quizId, GENERIC_DESCRIPTION)).toThrow(
-        expect.objectContaining({
-          error: ERROR_TYPES.UNAUTHORISED,
-          message: expect.any(String)
-        })
-      );
+      try {
+        adminQuizDescriptionUpdate(userId, quizId, GENERIC_DESCRIPTION);
+        fail('Expected error to be thrown');
+      } catch (err) {
+        expect(err).toBeInstanceOf(ToohakError);
+        expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.UNAUTHORISED);
+        expect((err as ToohakError).message).toStrictEqual(expect.any(String));
+      }
     });
   });
 });

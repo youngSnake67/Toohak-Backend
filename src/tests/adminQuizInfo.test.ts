@@ -1,4 +1,5 @@
 import { adminAuthRegister } from '../auth';
+import { ToohakError } from '../toohakError';
 import { adminQuizCreate, adminQuizInfo } from '../quiz';
 import { clear } from '../other';
 import { getUserIdFromSession } from '../sessions';
@@ -165,12 +166,14 @@ describe('adminQuizInfo', () => {
   // Test for UNAUTHORISED error when the user ID does not exist
   test('Returns error if userId is invalid/DNE', () => {
     // Use an arbitrary, non-existent user ID
-    expect(() => adminQuizInfo(INVALID_USER_ID, INVALID_QUIZ_ID)).toThrow(
-      expect.objectContaining({
-        error: ERROR_TYPES.UNAUTHORISED,
-        message: expect.any(String),
-      })
-    );
+    try {
+      adminQuizInfo(INVALID_USER_ID, INVALID_QUIZ_ID);
+      fail('Expected error to be thrown');
+    } catch (err) {
+      expect(err).toBeInstanceOf(ToohakError);
+      expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.UNAUTHORISED);
+      expect((err as ToohakError).message).toStrictEqual(expect.any(String));
+    }
   });
 
   // Test for INVALID_QUIZ_ID error when the quiz ID does not exist for a valid user
@@ -184,12 +187,14 @@ describe('adminQuizInfo', () => {
     const userId = getUserIdFromSession(user.session) as number;
 
     // Use a valid user but an arbitrary, non-existent quiz ID
-    expect(() => adminQuizInfo(userId, 9999)).toThrow(
-      expect.objectContaining({
-        error: ERROR_TYPES.INVALID_QUIZ_ID,
-        message: expect.any(String),
-      })
-    );
+    try {
+      adminQuizInfo(userId, 9999);
+      fail('Expected error to be thrown');
+    } catch (err) {
+      expect(err).toBeInstanceOf(ToohakError);
+      expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.INVALID_QUIZ_ID);
+      expect((err as ToohakError).message).toStrictEqual(expect.any(String));
+    }
   });
 
   // Test for INVALID_QUIZ_ID error when a user tries to access a quiz they do not own
@@ -217,11 +222,13 @@ describe('adminQuizInfo', () => {
     ) as QuizIdReturn;
 
     // User 2 attempts to get info for User 1's quiz
-    expect(() => adminQuizInfo(user2Id, quiz.quizId)).toThrow(
-      expect.objectContaining({
-        error: ERROR_TYPES.INVALID_QUIZ_ID,
-        message: expect.any(String),
-      })
-    );
+    try {
+      adminQuizInfo(user2Id, quiz.quizId);
+      fail('Expected error to be thrown');
+    } catch (err) {
+      expect(err).toBeInstanceOf(ToohakError);
+      expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.INVALID_QUIZ_ID);
+      expect((err as ToohakError).message).toStrictEqual(expect.any(String));
+    }
   });
 });

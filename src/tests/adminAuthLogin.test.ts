@@ -2,6 +2,7 @@ import { adminAuthRegister, adminAuthLogin } from '../auth';
 import { AuthSuccess } from '../interfaces';
 import { ERROR_TYPES } from '../constants';
 import { clear } from '../other';
+import { ToohakError } from '../toohakError';
 
 // Define valid user details for registration and successful login tests
 const VALID_EMAIL = 'test@example.com';
@@ -40,26 +41,38 @@ describe('This tests the adminAuthLogin function', () => {
   describe('Error cases', () => {
     // Test case: The provided email is not registered
     test('Email does not exist', () => {
-      // Expect an error indicating invalid credentials
-      expect(() => adminAuthLogin(RANDOM_EMAIL, VALID_PASSWORD)).toThrow(
-        expect.objectContaining({ error: ERROR_TYPES.INVALID_CREDENTIALS, message: expect.any(String) })
-      );
+      try {
+        adminAuthLogin(RANDOM_EMAIL, VALID_PASSWORD);
+        fail('Expected error to be thrown');
+      } catch (err) {
+        expect(err).toBeInstanceOf(ToohakError);
+        expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.INVALID_CREDENTIALS);
+        expect((err as ToohakError).message).toStrictEqual(expect.any(String));
+      }
     });
 
     // Test case: The email is correct, but the password is not
     test('Password is not correct for given email', () => {
-      // Expect an error indicating invalid credentials
-      expect(() => adminAuthLogin(VALID_EMAIL, RANDOM_PASSWORD)).toThrow(
-        expect.objectContaining({ error: ERROR_TYPES.INVALID_CREDENTIALS, message: expect.any(String) })
-      );
+      try {
+        adminAuthLogin(VALID_EMAIL, RANDOM_PASSWORD);
+        fail('Expected error to be thrown');
+      } catch (err) {
+        expect(err).toBeInstanceOf(ToohakError);
+        expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.INVALID_CREDENTIALS);
+        expect((err as ToohakError).message).toStrictEqual(expect.any(String));
+      }
     });
 
     // Test case: Both the email and password are incorrect
     test('Both email and password are incorrect', () => {
-      // Expect an error indicating invalid credentials
-      expect(() => adminAuthLogin(RANDOM_EMAIL, RANDOM_PASSWORD)).toThrow(
-        expect.objectContaining({ error: ERROR_TYPES.INVALID_CREDENTIALS, message: expect.any(String) })
-      );
+      try {
+        adminAuthLogin(RANDOM_EMAIL, RANDOM_PASSWORD);
+        fail('Expected error to be thrown');
+      } catch (err) {
+        expect(err).toBeInstanceOf(ToohakError);
+        expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.INVALID_CREDENTIALS);
+        expect((err as ToohakError).message).toStrictEqual(expect.any(String));
+      }
     });
   });
 });

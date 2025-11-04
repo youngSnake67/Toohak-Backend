@@ -2,6 +2,7 @@ import { adminAuthRegister } from '../auth';
 import { clear } from '../other';
 import { AuthSuccess } from '../interfaces';
 import { ERROR_TYPES } from '../constants';
+import { ToohakError } from '../toohakError';
 
 // Reusable test data variables
 
@@ -144,17 +145,19 @@ describe('adminAuthRegister', () => {
   // Email Errors
   // Test registration with a poorly formatted email string
   test('Returns error for invalid email format', () => {
-    expect(() => adminAuthRegister(
-      INVALID_EMAIL,
-      VALID_PASSWORD,
-      VALID_FIRST_NAME,
-      VALID_LAST_NAME
-    )).toThrow(
-      expect.objectContaining({
-        error: ERROR_TYPES.INVALID_EMAIL,
-        message: expect.any(String),
-      })
-    );
+    try {
+      adminAuthRegister(
+        INVALID_EMAIL,
+        VALID_PASSWORD,
+        VALID_FIRST_NAME,
+        VALID_LAST_NAME
+      );
+      fail('Expected adminAuthRegister to throw ToohakError');
+    } catch (err) {
+      expect(err).toBeInstanceOf(ToohakError);
+      expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.INVALID_EMAIL);
+      expect((err as ToohakError).message).toStrictEqual(expect.any(String));
+    }
   });
 
   // Ensure an email that is already in use cannot be registered again
@@ -168,169 +171,141 @@ describe('adminAuthRegister', () => {
     );
 
     // Then, attempt to register again with the same email
-    expect(() => adminAuthRegister(
-      VALID_EMAIL_USER1,
-      VALID_PASSWORD,
-      VALID_FIRST_NAME_USER2,
-      VALID_LAST_NAME_USER2
-    )).toThrow(
-      expect.objectContaining({
-        error: ERROR_TYPES.INVALID_EMAIL,
-        message: expect.any(String),
-      })
-    );
+    try {
+      adminAuthRegister(
+        VALID_EMAIL_USER1,
+        VALID_PASSWORD,
+        VALID_FIRST_NAME_USER2,
+        VALID_LAST_NAME_USER2
+      );
+      fail('Expected adminAuthRegister to throw ToohakError');
+    } catch (err) {
+      expect(err).toBeInstanceOf(ToohakError);
+      expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.INVALID_EMAIL);
+      expect((err as ToohakError).message).toStrictEqual(expect.any(String));
+    }
   });
 
   // Password Errors
   // Test password that is below the minimum length requirement
   test('Returns error when password is shorter than 8 characters', () => {
-    expect(() => adminAuthRegister(
-      VALID_EMAIL,
-      PASSWORD_SHORT,
-      VALID_FIRST_NAME,
-      VALID_LAST_NAME
-    )).toThrow(
-      expect.objectContaining({
-        error: ERROR_TYPES.INVALID_PASSWORD,
-        message: expect.any(String),
-      })
-    );
+    try {
+      adminAuthRegister(VALID_EMAIL, PASSWORD_SHORT, VALID_FIRST_NAME, VALID_LAST_NAME);
+      fail('Expected adminAuthRegister to throw ToohakError');
+    } catch (err) {
+      expect(err).toBeInstanceOf(ToohakError);
+      expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.INVALID_PASSWORD);
+      expect((err as ToohakError).message).toStrictEqual(expect.any(String));
+    }
   });
 
   // Test password that lacks a required number
   test('Returns error when password has no numbers', () => {
-    expect(() => adminAuthRegister(
-      VALID_EMAIL,
-      PASSWORD_NO_NUMBER,
-      VALID_FIRST_NAME,
-      VALID_LAST_NAME
-    )).toThrow(
-      expect.objectContaining({
-        error: ERROR_TYPES.INVALID_PASSWORD,
-        message: expect.any(String),
-      })
-    );
+    try {
+      adminAuthRegister(VALID_EMAIL, PASSWORD_NO_NUMBER, VALID_FIRST_NAME, VALID_LAST_NAME);
+      fail('Expected adminAuthRegister to throw ToohakError');
+    } catch (err) {
+      expect(err).toBeInstanceOf(ToohakError);
+      expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.INVALID_PASSWORD);
+      expect((err as ToohakError).message).toStrictEqual(expect.any(String));
+    }
   });
 
   // Test password that lacks a required letter
   test('Returns error when password has no letters', () => {
-    expect(() => adminAuthRegister(
-      VALID_EMAIL,
-      PASSWORD_NO_LETTER,
-      VALID_FIRST_NAME,
-      VALID_LAST_NAME
-    )).toThrow(
-      expect.objectContaining({
-        error: ERROR_TYPES.INVALID_PASSWORD,
-        message: expect.any(String),
-      })
-    );
+    try {
+      adminAuthRegister(VALID_EMAIL, PASSWORD_NO_LETTER, VALID_FIRST_NAME, VALID_LAST_NAME);
+      fail('Expected adminAuthRegister to throw ToohakError');
+    } catch (err) {
+      expect(err).toBeInstanceOf(ToohakError);
+      expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.INVALID_PASSWORD);
+      expect((err as ToohakError).message).toStrictEqual(expect.any(String));
+    }
   });
 
   // Test password that fails complexity rules (e.g., only special chars)
   test('Returns error when password has only special characters', () => {
-    expect(() => adminAuthRegister(
-      VALID_EMAIL,
-      PASSWORD_SPECIAL_ONLY,
-      VALID_FIRST_NAME,
-      VALID_LAST_NAME
-    )).toThrow(
-      expect.objectContaining({
-        error: ERROR_TYPES.INVALID_PASSWORD,
-        message: expect.any(String),
-      })
-    );
+    try {
+      adminAuthRegister(VALID_EMAIL, PASSWORD_SPECIAL_ONLY, VALID_FIRST_NAME, VALID_LAST_NAME);
+      fail('Expected adminAuthRegister to throw ToohakError');
+    } catch (err) {
+      expect(err).toBeInstanceOf(ToohakError);
+      expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.INVALID_PASSWORD);
+      expect((err as ToohakError).message).toStrictEqual(expect.any(String));
+    }
   });
 
   // First Name Errors
   // Test first name with invalid characters like numbers
   test('Returns error when first name contains invalid characters', () => {
-    expect(() => adminAuthRegister(
-      VALID_EMAIL,
-      VALID_PASSWORD,
-      INVALID_FIRST_NAME,
-      VALID_LAST_NAME
-    )).toThrow(
-      expect.objectContaining({
-        error: ERROR_TYPES.INVALID_FIRST_NAME,
-        message: expect.any(String),
-      })
-    );
+    try {
+      adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, INVALID_FIRST_NAME, VALID_LAST_NAME);
+      fail('Expected adminAuthRegister to throw ToohakError');
+    } catch (err) {
+      expect(err).toBeInstanceOf(ToohakError);
+      expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.INVALID_FIRST_NAME);
+      expect((err as ToohakError).message).toStrictEqual(expect.any(String));
+    }
   });
 
   // Test first name that is shorter than the minimum length
   test('Returns error when first name is less than 2 characters', () => {
-    expect(() => adminAuthRegister(
-      VALID_EMAIL,
-      VALID_PASSWORD,
-      SHORT_FIRST_NAME,
-      VALID_LAST_NAME
-    )).toThrow(
-      expect.objectContaining({
-        error: ERROR_TYPES.INVALID_FIRST_NAME,
-        message: expect.any(String),
-      })
-    );
+    try {
+      adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, SHORT_FIRST_NAME, VALID_LAST_NAME);
+      fail('Expected adminAuthRegister to throw ToohakError');
+    } catch (err) {
+      expect(err).toBeInstanceOf(ToohakError);
+      expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.INVALID_FIRST_NAME);
+      expect((err as ToohakError).message).toStrictEqual(expect.any(String));
+    }
   });
 
   // Test first name that exceeds the maximum length
   test('Returns error when first name is longer than 20 characters', () => {
-    expect(() => adminAuthRegister(
-      VALID_EMAIL,
-      VALID_PASSWORD,
-      LONG_FIRST_NAME,
-      VALID_LAST_NAME
-    )).toThrow(
-      expect.objectContaining({
-        error: ERROR_TYPES.INVALID_FIRST_NAME,
-        message: expect.any(String),
-      })
-    );
+    try {
+      adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, LONG_FIRST_NAME, VALID_LAST_NAME);
+      fail('Expected adminAuthRegister to throw ToohakError');
+    } catch (err) {
+      expect(err).toBeInstanceOf(ToohakError);
+      expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.INVALID_FIRST_NAME);
+      expect((err as ToohakError).message).toStrictEqual(expect.any(String));
+    }
   });
 
   // Last Name Errors
   // Test last name with invalid characters
   test('Returns error when last name contains invalid characters', () => {
-    expect(() => adminAuthRegister(
-      VALID_EMAIL,
-      VALID_PASSWORD,
-      VALID_FIRST_NAME,
-      INVALID_LAST_NAME
-    )).toThrow(
-      expect.objectContaining({
-        error: ERROR_TYPES.INVALID_LAST_NAME,
-        message: expect.any(String),
-      })
-    );
+    try {
+      adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_FIRST_NAME, INVALID_LAST_NAME);
+      fail('Expected adminAuthRegister to throw ToohakError');
+    } catch (err) {
+      expect(err).toBeInstanceOf(ToohakError);
+      expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.INVALID_LAST_NAME);
+      expect((err as ToohakError).message).toStrictEqual(expect.any(String));
+    }
   });
 
   // Test last name that is shorter than the minimum length
   test('Returns error when last name is less than 2 characters', () => {
-    expect(() => adminAuthRegister(
-      VALID_EMAIL,
-      VALID_PASSWORD,
-      VALID_FIRST_NAME,
-      SHORT_LAST_NAME
-    )).toThrow(
-      expect.objectContaining({
-        error: ERROR_TYPES.INVALID_LAST_NAME,
-        message: expect.any(String),
-      })
-    );
+    try {
+      adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_FIRST_NAME, SHORT_LAST_NAME);
+      fail('Expected adminAuthRegister to throw ToohakError');
+    } catch (err) {
+      expect(err).toBeInstanceOf(ToohakError);
+      expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.INVALID_LAST_NAME);
+      expect((err as ToohakError).message).toStrictEqual(expect.any(String));
+    }
   });
 
   // Test last name that exceeds the maximum length
   test('Returns error when last name is longer than 20 characters', () => {
-    expect(() => adminAuthRegister(
-      VALID_EMAIL,
-      VALID_PASSWORD,
-      VALID_FIRST_NAME,
-      LONG_LAST_NAME
-    )).toThrow(
-      expect.objectContaining({
-        error: ERROR_TYPES.INVALID_LAST_NAME,
-        message: expect.any(String),
-      })
-    );
+    try {
+      adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_FIRST_NAME, LONG_LAST_NAME);
+      fail('Expected adminAuthRegister to throw ToohakError');
+    } catch (err) {
+      expect(err).toBeInstanceOf(ToohakError);
+      expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.INVALID_LAST_NAME);
+      expect((err as ToohakError).message).toStrictEqual(expect.any(String));
+    }
   });
 });
