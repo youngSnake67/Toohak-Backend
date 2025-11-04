@@ -99,7 +99,7 @@ export interface StoredGame {
   questions: StoredQuestion[]; // Copied questions from quiz
   state: 'LOBBY' | 'QUESTION_COUNTDOWN' | 'QUESTION_OPEN' | 'QUESTION_CLOSE' | 'ANSWER_SHOW' | 'FINAL_RESULTS' | 'END'; // Current state of the game
   atQuestion: number; // Track progress
-  players?: Player[]; // Optional list of player IDs
+  players: Player[]; // Optional list of player IDs
   questionOpenTime: number; // UNIX timestamp for when the current question opened
 }
 
