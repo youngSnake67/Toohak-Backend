@@ -335,11 +335,10 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 });
 
 // Centralised error handler. Catches all errors passed by next(err).
-app.use((err: any, req: Request, res: Response, next: NextFunction) => {
+app.use((err: unknown, req: Request, res: Response) => {
   if (err instanceof ToohakError) {
     const errorType = err.error;
-    let status = HTTP_STATUS.BAD_REQUEST;
-
+    let status;
     switch (errorType) {
       case ERROR_TYPES.UNAUTHORISED:
         status = HTTP_STATUS.UNAUTHORISED;
