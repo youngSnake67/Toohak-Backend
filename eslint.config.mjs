@@ -28,7 +28,7 @@ export default [
       // disallow missing backticks in template literals
       'no-template-curly-in-string': 'error',
       // no unused variables
-      'no-unused-vars': 'error',
+      'no-unused-vars': ['error', {'argsIgnorePattern': 'next' }],
       // no infinite loops
       'no-unmodified-loop-condition': 'error',
       // no one run time loops

@@ -1,4 +1,5 @@
 import { adminQuizRemove, adminQuizList, adminQuizCreate } from '../quiz';
+import { ToohakError } from '../toohakError';
 import { adminAuthRegister } from '../auth';
 import { clear } from '../other';
 import { getUserIdFromSession } from '../sessions';
@@ -113,26 +114,38 @@ describe('Tests for adminQuizRemove', () => {
   describe('Fail cases', () => {
     // Test that an error is returned for a non-existent user ID
     test('UserId does not exist', () => {
-      expect(adminQuizRemove(NON_EXISTENT_USER_ID, secondUserQuiz)).toStrictEqual({
-        error: ERROR_TYPES.UNAUTHORISED,
-        message: expect.any(String)
-      });
+      try {
+        adminQuizRemove(NON_EXISTENT_USER_ID, secondUserQuiz);
+        fail('Expected error to be thrown');
+      } catch (err) {
+        expect(err).toBeInstanceOf(ToohakError);
+        expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.UNAUTHORISED);
+        expect((err as ToohakError).message).toStrictEqual(expect.any(String));
+      }
     });
 
     // Test that an error is returned for a non-existent quiz ID
     test('QuizId does not match an existing quiz', () => {
-      expect(adminQuizRemove(newUserId, NON_EXISTENT_QUIZ_ID)).toStrictEqual({
-        error: ERROR_TYPES.INVALID_QUIZ_ID,
-        message: expect.any(String)
-      });
+      try {
+        adminQuizRemove(newUserId, NON_EXISTENT_QUIZ_ID);
+        fail('Expected error to be thrown');
+      } catch (err) {
+        expect(err).toBeInstanceOf(ToohakError);
+        expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.INVALID_QUIZ_ID);
+        expect((err as ToohakError).message).toStrictEqual(expect.any(String));
+      }
     });
 
     // Test that an error is returned when the quiz ID does not belong to the user
     test('QuizId does not match the given UserId', () => {
-      expect(adminQuizRemove(newUserId, secondUserQuiz)).toStrictEqual({
-        error: ERROR_TYPES.INVALID_QUIZ_ID,
-        message: expect.any(String)
-      });
+      try {
+        adminQuizRemove(newUserId, secondUserQuiz);
+        fail('Expected error to be thrown');
+      } catch (err) {
+        expect(err).toBeInstanceOf(ToohakError);
+        expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.INVALID_QUIZ_ID);
+        expect((err as ToohakError).message).toStrictEqual(expect.any(String));
+      }
     });
   });
 });
