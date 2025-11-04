@@ -67,8 +67,13 @@ const INVALID_ACTION = 'DO_SOMETHING_WRONG';
 const INVALID_USER_ID = -1;
 const INVALID_GAME_ID = 999999;
 
+
 // Test cases for adminGameUpdate function
 describe('adminGameUpdate', () => {
+  beforeEach(() => {
+    clear();
+  });
+
   // Authentication/Authorization Tests
   describe('Authentication/Authorization Tests', () => {
     let userIdOne: number;
