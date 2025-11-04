@@ -1,5 +1,5 @@
 import { adminAuthRegister } from '../auth';
-import { AuthSuccess, ErrorObject, QuizIdReturn, QuizInfo } from '../interfaces';
+import { AuthSuccess, QuizIdReturn, QuizInfo } from '../interfaces';
 import { clear } from '../other';
 import { getUserIdFromSession } from '../sessions';
 import { adminQuizCreate, adminQuizDescriptionUpdate, adminQuizInfo } from '../quiz';
@@ -114,10 +114,12 @@ describe('adminQuizDescriptionUpdate', () => {
       const invalidUserId = -1;
 
       // Attempt to update description with an invalid user ID
-      const result = adminQuizDescriptionUpdate(invalidUserId, quizId, GENERIC_DESCRIPTION) as ErrorObject;
-
-      // Check if it returns an UNAUTHORISED error
-      expect(result.error).toBe(ERROR_TYPES.UNAUTHORISED);
+      expect(() => adminQuizDescriptionUpdate(invalidUserId, quizId, GENERIC_DESCRIPTION)).toThrow(
+        expect.objectContaining({
+          error: ERROR_TYPES.UNAUTHORISED,
+          message: expect.any(String)
+        })
+      );
     });
 
     // INVALID_QUIZ_ID: Updating a quiz with invalid quizId
@@ -126,10 +128,12 @@ describe('adminQuizDescriptionUpdate', () => {
       const invalidQuizId = quizId + 1;
 
       // Attempt to update description with an invalid quiz ID
-      const result = adminQuizDescriptionUpdate(userId, invalidQuizId, GENERIC_DESCRIPTION) as ErrorObject;
-
-      // Check if it returns an INVALID_QUIZ_ID error
-      expect(result.error).toBe(ERROR_TYPES.INVALID_QUIZ_ID);
+      expect(() => adminQuizDescriptionUpdate(userId, invalidQuizId, GENERIC_DESCRIPTION)).toThrow(
+        expect.objectContaining({
+          error: ERROR_TYPES.INVALID_QUIZ_ID,
+          message: expect.any(String)
+        })
+      );
     });
 
     // INVALID_QUIZ_ID: User B updates User A's quiz
@@ -145,19 +149,23 @@ describe('adminQuizDescriptionUpdate', () => {
       const userBId = getUserIdFromSession(registeredUserB.session) as number;
 
       // User B attempts to update the description of User A's quiz
-      const result = adminQuizDescriptionUpdate(userBId, quizId, GENERIC_DESCRIPTION) as ErrorObject;
-
-      // Check if it returns an INVALID_QUIZ_ID error due to ownership mismatch
-      expect(result.error).toBe(ERROR_TYPES.INVALID_QUIZ_ID);
+      expect(() => adminQuizDescriptionUpdate(userBId, quizId, GENERIC_DESCRIPTION)).toThrow(
+        expect.objectContaining({
+          error: ERROR_TYPES.INVALID_QUIZ_ID,
+          message: expect.any(String)
+        })
+      );
     });
 
     // INVALID_DESCRIPTION: User updates quiz with description over 100 characters long
     test('Returns an INVALID_DESCRIPTION error when updating with description over 100 characters long', () => {
       // Attempt to update with a description that is too long
-      const result = adminQuizDescriptionUpdate(userId, quizId, INVALID_LONG_DESCRIPTION) as ErrorObject;
-
-      // Should return an INVALID_DESCRIPTION error
-      expect(result.error).toBe(ERROR_TYPES.INVALID_DESCRIPTION);
+      expect(() => adminQuizDescriptionUpdate(userId, quizId, INVALID_LONG_DESCRIPTION)).toThrow(
+        expect.objectContaining({
+          error: ERROR_TYPES.INVALID_DESCRIPTION,
+          message: expect.any(String)
+        })
+      );
     });
 
     // UNAUTHORISED: Updating quiz description after running clear()
@@ -166,10 +174,12 @@ describe('adminQuizDescriptionUpdate', () => {
       clear();
 
       // Attempt to update with previously correct but now invalid IDs
-      const result = adminQuizDescriptionUpdate(userId, quizId, GENERIC_DESCRIPTION) as ErrorObject;
-
-      // Should return an UNAUTHORISED error as the user session is no longer valid
-      expect(result.error).toBe(ERROR_TYPES.UNAUTHORISED);
+      expect(() => adminQuizDescriptionUpdate(userId, quizId, GENERIC_DESCRIPTION)).toThrow(
+        expect.objectContaining({
+          error: ERROR_TYPES.UNAUTHORISED,
+          message: expect.any(String)
+        })
+      );
     });
   });
 });

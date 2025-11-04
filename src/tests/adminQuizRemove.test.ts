@@ -113,26 +113,32 @@ describe('Tests for adminQuizRemove', () => {
   describe('Fail cases', () => {
     // Test that an error is returned for a non-existent user ID
     test('UserId does not exist', () => {
-      expect(adminQuizRemove(NON_EXISTENT_USER_ID, secondUserQuiz)).toStrictEqual({
-        error: ERROR_TYPES.UNAUTHORISED,
-        message: expect.any(String)
-      });
+      expect(() => adminQuizRemove(NON_EXISTENT_USER_ID, secondUserQuiz)).toThrow(
+        expect.objectContaining({
+          error: ERROR_TYPES.UNAUTHORISED,
+          message: expect.any(String)
+        })
+      );
     });
 
     // Test that an error is returned for a non-existent quiz ID
     test('QuizId does not match an existing quiz', () => {
-      expect(adminQuizRemove(newUserId, NON_EXISTENT_QUIZ_ID)).toStrictEqual({
-        error: ERROR_TYPES.INVALID_QUIZ_ID,
-        message: expect.any(String)
-      });
+      expect(() => adminQuizRemove(newUserId, NON_EXISTENT_QUIZ_ID)).toThrow(
+        expect.objectContaining({
+          error: ERROR_TYPES.INVALID_QUIZ_ID,
+          message: expect.any(String)
+        })
+      );
     });
 
     // Test that an error is returned when the quiz ID does not belong to the user
     test('QuizId does not match the given UserId', () => {
-      expect(adminQuizRemove(newUserId, secondUserQuiz)).toStrictEqual({
-        error: ERROR_TYPES.INVALID_QUIZ_ID,
-        message: expect.any(String)
-      });
+      expect(() => adminQuizRemove(newUserId, secondUserQuiz)).toThrow(
+        expect.objectContaining({
+          error: ERROR_TYPES.INVALID_QUIZ_ID,
+          message: expect.any(String)
+        })
+      );
     });
   });
 });

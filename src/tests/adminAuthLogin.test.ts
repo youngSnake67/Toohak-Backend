@@ -1,5 +1,5 @@
 import { adminAuthRegister, adminAuthLogin } from '../auth';
-import { AuthSuccess, ErrorObject } from '../interfaces';
+import { AuthSuccess } from '../interfaces';
 import { ERROR_TYPES } from '../constants';
 import { clear } from '../other';
 
@@ -29,7 +29,7 @@ describe('This tests the adminAuthLogin function', () => {
     // Test case: A user provides correct credentials
     test('Matching email and password given', () => {
       // Attempt to log in with the details of the user registered in beforeEach
-      const result: AuthSuccess | ErrorObject = adminAuthLogin(VALID_EMAIL, VALID_PASSWORD);
+      const result: AuthSuccess = adminAuthLogin(VALID_EMAIL, VALID_PASSWORD);
 
       // Expect the login to be successful and return a session
       expect(result).toStrictEqual({ session: expect.any(String) });
@@ -40,29 +40,26 @@ describe('This tests the adminAuthLogin function', () => {
   describe('Error cases', () => {
     // Test case: The provided email is not registered
     test('Email does not exist', () => {
-      // Attempt to log in with an email that has not been registered
-      const result: AuthSuccess | ErrorObject = adminAuthLogin(RANDOM_EMAIL, VALID_PASSWORD);
-
       // Expect an error indicating invalid credentials
-      expect(result).toStrictEqual({ error: ERROR_TYPES.INVALID_CREDENTIALS, message: expect.any(String) });
+      expect(() => adminAuthLogin(RANDOM_EMAIL, VALID_PASSWORD)).toThrow(
+        expect.objectContaining({ error: ERROR_TYPES.INVALID_CREDENTIALS, message: expect.any(String) })
+      );
     });
 
     // Test case: The email is correct, but the password is not
     test('Password is not correct for given email', () => {
-      // Use the correct email but an incorrect password
-      const result: AuthSuccess | ErrorObject = adminAuthLogin(VALID_EMAIL, RANDOM_PASSWORD);
-
       // Expect an error indicating invalid credentials
-      expect(result).toStrictEqual({ error: ERROR_TYPES.INVALID_CREDENTIALS, message: expect.any(String) });
+      expect(() => adminAuthLogin(VALID_EMAIL, RANDOM_PASSWORD)).toThrow(
+        expect.objectContaining({ error: ERROR_TYPES.INVALID_CREDENTIALS, message: expect.any(String) })
+      );
     });
 
     // Test case: Both the email and password are incorrect
     test('Both email and password are incorrect', () => {
-      // Use an unregistered email and a random password
-      const result: AuthSuccess | ErrorObject = adminAuthLogin(RANDOM_EMAIL, RANDOM_PASSWORD);
-
       // Expect an error indicating invalid credentials
-      expect(result).toStrictEqual({ error: ERROR_TYPES.INVALID_CREDENTIALS, message: expect.any(String) });
+      expect(() => adminAuthLogin(RANDOM_EMAIL, RANDOM_PASSWORD)).toThrow(
+        expect.objectContaining({ error: ERROR_TYPES.INVALID_CREDENTIALS, message: expect.any(String) })
+      );
     });
   });
 });

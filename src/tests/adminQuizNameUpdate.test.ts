@@ -2,7 +2,7 @@ import { adminQuizNameUpdate, adminQuizInfo, adminQuizCreate } from '../quiz';
 import { adminAuthRegister } from '../auth';
 import { clear } from '../other';
 import { getUserIdFromSession } from '../sessions';
-import { AuthSuccess, QuizIdReturn, QuizInfo, ErrorObject } from '../interfaces';
+import { AuthSuccess, QuizIdReturn, QuizInfo } from '../interfaces';
 import { ERROR_TYPES } from '../constants';
 
 // Reusable Test Data
@@ -129,63 +129,79 @@ describe('Tests for adminQuizNameUpdate', () => {
   describe('Fail cases', () => {
     // Test the case that the userId given does not exist, expecting an error
     test('userId does not exist', () => {
-      expect(adminQuizNameUpdate(NON_EXISTENT_USER_ID, secondQuizId, NEW_NAME) as ErrorObject).toStrictEqual({
-        error: ERROR_TYPES.UNAUTHORISED,
-        message: expect.any(String)
-      });
+      expect(() => adminQuizNameUpdate(NON_EXISTENT_USER_ID, secondQuizId, NEW_NAME)).toThrow(
+        expect.objectContaining({
+          error: ERROR_TYPES.UNAUTHORISED,
+          message: expect.any(String)
+        })
+      );
     });
 
     // Test the case that the name has non-alphanumeric characters other than a space
     test('Name has invalid characters', () => {
-      expect(adminQuizNameUpdate(newUserId, newQuizId, INVALID_QUIZ_NAME) as ErrorObject).toStrictEqual({
-        error: ERROR_TYPES.INVALID_QUIZ_NAME,
-        message: expect.any(String)
-      });
-      expect(adminQuizNameUpdate(newUserId, newQuizId, INVALID_QUIZ_NAME2) as ErrorObject).toStrictEqual({
-        error: ERROR_TYPES.INVALID_QUIZ_NAME,
-        message: expect.any(String)
-      });
+      expect(() => adminQuizNameUpdate(newUserId, newQuizId, INVALID_QUIZ_NAME)).toThrow(
+        expect.objectContaining({
+          error: ERROR_TYPES.INVALID_QUIZ_NAME,
+          message: expect.any(String)
+        })
+      );
+      expect(() => adminQuizNameUpdate(newUserId, newQuizId, INVALID_QUIZ_NAME2)).toThrow(
+        expect.objectContaining({
+          error: ERROR_TYPES.INVALID_QUIZ_NAME,
+          message: expect.any(String)
+        })
+      );
     });
 
     // Test the case that the quizId does not match a quiz which exists
     test('QuizId does not match an existing quiz', () => {
-      expect(adminQuizNameUpdate(newUserId, NON_EXISTENT_QUIZ_ID, NEW_NAME) as ErrorObject).toStrictEqual({
-        error: ERROR_TYPES.INVALID_QUIZ_ID,
-        message: expect.any(String)
-      });
+      expect(() => adminQuizNameUpdate(newUserId, NON_EXISTENT_QUIZ_ID, NEW_NAME)).toThrow(
+        expect.objectContaining({
+          error: ERROR_TYPES.INVALID_QUIZ_ID,
+          message: expect.any(String)
+        })
+      );
     });
 
     // Test the case that the quizId does not belong to a quiz which the user owns
     test('QuizId does not match the given userId', () => {
-      expect(adminQuizNameUpdate(newUserId, secondQuizId, NEW_NAME) as ErrorObject).toStrictEqual({
-        error: ERROR_TYPES.INVALID_QUIZ_ID,
-        message: expect.any(String)
-      });
+      expect(() => adminQuizNameUpdate(newUserId, secondQuizId, NEW_NAME)).toThrow(
+        expect.objectContaining({
+          error: ERROR_TYPES.INVALID_QUIZ_ID,
+          message: expect.any(String)
+        })
+      );
     });
 
     // Test the case that a quiz which the user owns already has the name to be updated to
     test('Returns an error because the new name already exists in the quizzes of the owner', () => {
       // Attempt to rename 'Yuva quiz2' to 'Yuva quiz3', which already exists for this user
-      expect(adminQuizNameUpdate(secondUserId, secondQuizId, QUIZ_NAME3) as ErrorObject).toStrictEqual({
-        error: ERROR_TYPES.DUPLICATE_QUIZ_NAME,
-        message: expect.any(String)
-      });
+      expect(() => adminQuizNameUpdate(secondUserId, secondQuizId, QUIZ_NAME3)).toThrow(
+        expect.objectContaining({
+          error: ERROR_TYPES.DUPLICATE_QUIZ_NAME,
+          message: expect.any(String)
+        })
+      );
     });
 
     // If the name is less than 3 characters it is invalid
     test('Name too short', () => {
-      expect(adminQuizNameUpdate(secondUserId, secondQuizId, TOO_SHORT_NAME) as ErrorObject).toStrictEqual({
-        error: ERROR_TYPES.INVALID_QUIZ_NAME,
-        message: expect.any(String)
-      });
+      expect(() => adminQuizNameUpdate(secondUserId, secondQuizId, TOO_SHORT_NAME)).toThrow(
+        expect.objectContaining({
+          error: ERROR_TYPES.INVALID_QUIZ_NAME,
+          message: expect.any(String)
+        })
+      );
     });
 
     // If the name is more than 30 characters it is invalid
     test('Name too long', () => {
-      expect(adminQuizNameUpdate(secondUserId, secondQuizId, OVERLY_LONG_NAME) as ErrorObject).toStrictEqual({
-        error: ERROR_TYPES.INVALID_QUIZ_NAME,
-        message: expect.any(String)
-      });
+      expect(() => adminQuizNameUpdate(secondUserId, secondQuizId, OVERLY_LONG_NAME)).toThrow(
+        expect.objectContaining({
+          error: ERROR_TYPES.INVALID_QUIZ_NAME,
+          message: expect.any(String)
+        })
+      );
     });
   });
 });

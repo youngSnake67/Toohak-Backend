@@ -2,7 +2,7 @@ import { adminQuizList, adminQuizRemove, adminQuizCreate } from '../quiz';
 import { adminAuthRegister } from '../auth';
 import { clear } from '../other';
 import { getUserIdFromSession } from '../sessions';
-import { AuthSuccess, QuizIdReturn, QuizListReturn, ErrorObject } from '../interfaces';
+import { AuthSuccess, QuizIdReturn, QuizListReturn } from '../interfaces';
 import { ERROR_TYPES } from '../constants';
 
 // Reusable Test Data
@@ -142,10 +142,12 @@ describe('Tests for adminQuizList', () => {
     // check that an error is returned if the userId cannot be found
     test('Invalid user ID', () => {
       // Use a non-existent user ID and expect an UNAUTHORISED error
-      expect(adminQuizList(NON_EXISTENT_USER_ID) as ErrorObject).toStrictEqual({
-        error: ERROR_TYPES.UNAUTHORISED,
-        message: expect.any(String)
-      });
+      expect(() => adminQuizList(NON_EXISTENT_USER_ID)).toThrow(
+        expect.objectContaining({
+          error: ERROR_TYPES.UNAUTHORISED,
+          message: expect.any(String)
+        })
+      );
     });
   });
 });

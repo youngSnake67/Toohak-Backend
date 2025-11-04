@@ -2,7 +2,7 @@ import { adminAuthRegister } from '../auth';
 import { adminQuizCreate, adminQuizInfo } from '../quiz';
 import { clear } from '../other';
 import { getUserIdFromSession } from '../sessions';
-import { AuthSuccess, ErrorObject, QuizIdReturn, QuizInfo } from '../interfaces';
+import { AuthSuccess, QuizIdReturn, QuizInfo } from '../interfaces';
 import { ERROR_TYPES } from '../constants';
 
 // Main user variables
@@ -140,45 +140,45 @@ describe('Error test cases', () => {
   // i.e. Fails to create quiz with an invalid userId
   test('Invalid/non-existent user attempts to create a quiz', () => {
     const userInvalid = INVALID_USER_ID;
-    const quiz = adminQuizCreate(userInvalid, VALID_NAME, VALID_DESC) as ErrorObject;
-
-    expect(quiz).toStrictEqual({
-      error: ERROR_TYPES.UNAUTHORISED,
-      message: expect.any(String)
-    });
+    expect(() => adminQuizCreate(userInvalid, VALID_NAME, VALID_DESC)).toThrow(
+      expect.objectContaining({
+        error: ERROR_TYPES.UNAUTHORISED,
+        message: expect.any(String)
+      })
+    );
   });
 
   // Error handling INVALID_QUIZ_NAME
   // i.e. Fails to create a quiz - name shorter than 3 characters
   test('User attempts to create a quiz with a name shorter than 3 characters', () => {
-    const quiz = adminQuizCreate(userId, SHORT_NAME, VALID_DESC) as ErrorObject;
-
-    expect(quiz).toStrictEqual({
-      error: ERROR_TYPES.INVALID_QUIZ_NAME,
-      message: expect.any(String)
-    });
+    expect(() => adminQuizCreate(userId, SHORT_NAME, VALID_DESC)).toThrow(
+      expect.objectContaining({
+        error: ERROR_TYPES.INVALID_QUIZ_NAME,
+        message: expect.any(String)
+      })
+    );
   });
 
   // Error handling INVALID_QUIZ_NAME
   // i.e. Fails to create a quiz - name longer than 30 characters
   test('User attempts to create a quiz with a name longer than 30 characters', () => {
-    const quiz = adminQuizCreate(userId, LONG_NAME, VALID_DESC) as ErrorObject;
-
-    expect(quiz).toStrictEqual({
-      error: ERROR_TYPES.INVALID_QUIZ_NAME,
-      message: expect.any(String)
-    });
+    expect(() => adminQuizCreate(userId, LONG_NAME, VALID_DESC)).toThrow(
+      expect.objectContaining({
+        error: ERROR_TYPES.INVALID_QUIZ_NAME,
+        message: expect.any(String)
+      })
+    );
   });
 
   // Error handling INVALID_QUIZ_NAME
   // i.e. Fails to create a quiz - name contains invalid characters
   test('User attempts to create a quiz with a name that has invalid characters', () => {
-    const quiz = adminQuizCreate(userId, INVALID_CHAR_NAME, VALID_DESC) as ErrorObject;
-
-    expect(quiz).toStrictEqual({
-      error: ERROR_TYPES.INVALID_QUIZ_NAME,
-      message: expect.any(String)
-    });
+    expect(() => adminQuizCreate(userId, INVALID_CHAR_NAME, VALID_DESC)).toThrow(
+      expect.objectContaining({
+        error: ERROR_TYPES.INVALID_QUIZ_NAME,
+        message: expect.any(String)
+      })
+    );
   });
 
   // Error handling DUPLICATE_QUIZ_NAME
@@ -187,22 +187,22 @@ describe('Error test cases', () => {
     // Create the first quiz
     adminQuizCreate(userId, VALID_NAME, VALID_DESC);
     // Attempt to create a second quiz with the same name
-    const quiz = adminQuizCreate(userId, VALID_NAME, VALID_DESC) as ErrorObject;
-
-    expect(quiz).toStrictEqual({
-      error: ERROR_TYPES.DUPLICATE_QUIZ_NAME,
-      message: expect.any(String)
-    });
+    expect(() => adminQuizCreate(userId, VALID_NAME, VALID_DESC)).toThrow(
+      expect.objectContaining({
+        error: ERROR_TYPES.DUPLICATE_QUIZ_NAME,
+        message: expect.any(String)
+      })
+    );
   });
 
   // Error handling INVALID_DESCRIPTION
   // i.e. Fails to create a quiz with a description longer than 100 characters
   test('User attempts to create a quiz with a description longer than 100 characters', () => {
-    const quiz = adminQuizCreate(userId, VALID_NAME, OVER_HUNDRED_CHAR) as ErrorObject;
-
-    expect(quiz).toStrictEqual({
-      error: ERROR_TYPES.INVALID_DESCRIPTION,
-      message: expect.any(String)
-    });
+    expect(() => adminQuizCreate(userId, VALID_NAME, OVER_HUNDRED_CHAR)).toThrow(
+      expect.objectContaining({
+        error: ERROR_TYPES.INVALID_DESCRIPTION,
+        message: expect.any(String)
+      })
+    );
   });
 });
