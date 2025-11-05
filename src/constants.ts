@@ -33,6 +33,7 @@ export const ERROR_TYPES = {
   QUIZ_IS_EMPTY: 'QUIZ_IS_EMPTY',
   INVALID_GAME: 'INVALID_GAME',
   MAX_ACTIVE_GAMES: 'MAX_ACTIVE_GAMES',
+  ACTIVE_GAME_EXISTS: 'ACTIVE_GAME_EXISTS',
 };
 
 // Validation constants
@@ -87,6 +88,7 @@ export const ERROR_MESSAGES = {
   // Quiz errors
   QUESTION_ID_NOT_IN_QUIZ: 'The provided questionId does not exist in this quiz.',
   THUMBNAIL_INVALID_FORMAT: 'The thumbnailUrl must be a JPG, JPEG, or PNG file and must begin with http:// or https://.',
+  ACTIVE_GAME_EXISTS: 'Cannot remove question while a game is in progress.',
 
   // Email validation
   EMAIL_INVALID_FORMAT: 'The email format is not valid.',
@@ -156,6 +158,7 @@ export const ROUTES = {
       QUESTION: {
         CREATE: '/v1/admin/quiz/:quizid/question',
         BY_ID: '/v1/admin/quiz/:quizid/question/:questionid',
+        BY_ID2: '/v2/admin/quiz/:quizid/question/:questionid'
       },
       GAME: {
         START: '/v1/admin/quiz/:quizid/game/start',

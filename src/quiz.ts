@@ -40,7 +40,13 @@ import { ToohakError } from './toohakError';
 * @returns {EmptyObject} - An empty object on success.
 */
 function adminQuizQuestionRemove(userId: number, quizId: number, questionId: number): EmptyObject {
+  const data: DataStore = getData();
   const { quiz } = findAndVerifyQuizOwner(userId, quizId);
+
+  const activeGames = data.games.filter(game => game.quizId === quizId && game.state !== 'END');
+  if (activeGames.length > 0) {
+    throw new ToohakError(ERROR_TYPES.ACTIVE_GAME_EXISTS, ERROR_MESSAGES.ACTIVE_GAME_EXISTS);
+  }
 
   const questionIndex = quiz.questions.findIndex(currQues => currQues.questionId === questionId);
   if (questionIndex === -1) {

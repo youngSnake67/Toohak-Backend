@@ -68,10 +68,10 @@ app.post(ROUTES.ADMIN.AUTH.LOGOUT, (req: Request, res: Response, next: NextFunct
 });
 
 /*
- * Route: DELETE /v1/admin/quiz/:quizid/question/:questionid
+ * Route: DELETE /v2/admin/quiz/:quizid/question/:questionid
  * Description: Deletes a question from the given quiz owned by the logged-in user.
  */
-app.delete(ROUTES.ADMIN.QUIZ.QUESTION.BY_ID, (req: Request, res: Response, next: NextFunction) => {
+app.delete(ROUTES.ADMIN.QUIZ.QUESTION.BY_ID2, (req: Request, res: Response, next: NextFunction) => {
   try {
     const session = req.header(HEADERS.SESSION);
     const quizId = parseInt(req.params.quizid);

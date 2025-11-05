@@ -21,6 +21,7 @@ const PATH_USER_DETAILS = '/v1/admin/user/details';
 const PATH_USER_PASSWORD = '/v1/admin/user/password';
 const PATH_QUIZ_LIST = '/v1/admin/quiz/list';
 const PATH_QUIZ = '/v1/admin/quiz';
+const PATH_QUIZ_V2 = '/v2/admin/quiz';
 
 /**
  * Wrapper for the clear() function
@@ -335,7 +336,7 @@ export function reqQuizQuestionUpdate(session: string, quizId: number, questionI
 /**
  * Wrapper for deleting a quiz question (new Iteration-2 requirement)
  *
- * Sends HTTP DELETE request to /v1/admin/quiz/:quizid/question/:questionid route
+ * Sends HTTP DELETE request to /v2/admin/quiz/:quizid/question/:questionid route
  *
  * @param {string} session - The session string for authentication
  * @param {number} quizId - The ID of the quiz
@@ -344,11 +345,36 @@ export function reqQuizQuestionUpdate(session: string, quizId: number, questionI
  * @returns {RequestResult}
  */
 export function reqQuizQuestionRemove(session: string, quizId: number, questionId: number): RequestResult {
-  const res = request('DELETE' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString() + '/question' + '/' + questionId.toString(), { headers: { session } });
+  const res = request('DELETE' as HttpVerb, SERVER_URL + PATH_QUIZ_V2 + '/' + quizId.toString() + '/question' + '/' + questionId.toString(), { headers: { session } });
 
   return {
     body: JSON.parse(res.body.toString()),
     statusCode: res.statusCode
+  };
+}
+
+/**
+ * Wrapper for starting a game via the /v1/admin/quiz/:quizid/game/start route
+ *
+ * @param {string} session - Session string for authentication
+ * @param {number} quizId - ID of the quiz to start a game for
+ * @param {object} body - Request body, e.g., { autoStartNum: 1 }
+ *
+ * @returns {RequestResult}
+ */
+export function reqGameCreate(session: string, quizId: number, body: object): RequestResult {
+  const res = request(
+    'POST' as HttpVerb,
+    `${SERVER_URL}/v1/admin/quiz/${quizId}/game/start`,
+    {
+      headers: { session, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }
+  );
+
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode,
   };
 }
 
