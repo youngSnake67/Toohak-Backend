@@ -1,4 +1,4 @@
-import { reqQuizCreate, reqAuthRegister, reqQuizQuestionCreate, reqQuizInfo, reqClear, reqQuizQuestionRemove, reqGameCreate } from './wrappers';
+import { reqQuizCreate, reqAuthRegister, reqQuizQuestionCreate, reqQuizInfo, reqClear, reqQuizQuestionRemove, reqGameStart } from './wrappers';
 import { AuthSuccess, QuizIdReturn, QuestionIdReturn, QuizInfo } from '../interfaces';
 import { HTTP_STATUS, ERROR_TYPES } from '../constants';
 
@@ -287,7 +287,7 @@ describe('Tests for reqQuizQuestionRemove', () => {
 
     test('Returns ACTIVE_GAME_EXISTS when a non-ended game exists for this quiz', () => {
       // Start a new game for the quiz
-      const game = reqGameCreate(firstUserSession, firstQuiz1, { autoStartNum: 1 });
+      const game = reqGameStart(firstUserSession, firstQuiz1, { autoStartNum: 1 });
       expect(game.statusCode).toBe(HTTP_STATUS.OK);
 
       // Attempt to remove a question while the game is active
