@@ -10,6 +10,7 @@ import {
   validatePassword
 } from './helpers';
 import { AUTH_DEFAULTS, ERROR_MESSAGES, ERROR_TYPES, NameType } from './constants';
+import bcrypt from "bcrypt";
 
 /**
  * Given a registered user's email and password, returns their sessionId.
@@ -177,10 +178,13 @@ function adminAuthRegister(email: string, password: string, nameFirst: string, n
     return lastNameError;
   }
 
+  const saltRounds = 10;
+  const hashedPassword = bcrypt.hashSync(password, saltRounds);
+
   const newUser: StoredUser = {
     userId: data.users.length + 1,
     email,
-    password,
+    password: hashedPassword,
     nameFirst,
     nameLast,
     passwordHistory: [],
