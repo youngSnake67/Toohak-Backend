@@ -491,3 +491,22 @@ export function reqPlayerInfo(playerId: number): RequestResult {
     statusCode: res.statusCode,
   };
 }
+
+/**
+ * Wrapper for getting current question info for a player
+ *
+ * Sends HTTP GET request to /v1/player/:playerid/question/:questionposition
+ *
+ * @param {number} playerId - The ID of the player
+ * @param {number} questionPosition - The position of the question (starts at 1)
+ *
+ * @returns {RequestResult}
+ */
+export function reqPlayerQuestionInfo(playerId: number, questionPosition: number): RequestResult {
+  const res = request('GET' as HttpVerb, `${SERVER_URL}${PATH_PLAYER}/${playerId}/question/${questionPosition}`, {});
+  
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode,
+  };
+}
