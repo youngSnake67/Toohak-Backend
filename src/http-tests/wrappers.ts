@@ -351,3 +351,44 @@ export function reqQuizQuestionRemove(session: string, quizId: number, questionI
     statusCode: res.statusCode
   };
 }
+
+
+export function reqGameStart(session: string, quizId: number, autoStartNum: number): RequestResult {
+  const res = request('POST' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString() + '/game/start', { headers: { session }, json: { autoStartNum } });
+
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode
+  };
+}
+
+/**
+ * Wrapper for updating a quiz game state
+ *
+ * Sends HTTP PUT request to /v1/admin/quiz/:quizid/game/:gameid route
+ *
+ * @param {string} session - The session string for authentication
+ * @param {number} quizId - The ID of the quiz
+ * @param {number} gameId - The ID of the game to update
+ * @param {string} action - The action to apply (NEXT_QUESTION, SKIP_COUNTDOWN, GO_TO_ANSWER, GO_TO_FINAL_RESULTS, END)
+ *
+ * @returns {RequestResult}
+ */
+export function reqGameUpdate(session: string, quizId: number, gameId: number, action: string): RequestResult {
+  const res = request('PUT' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString() + '/game/' + gameId.toString(), { headers: { session }, json: { action } });
+
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode
+  };
+}
+
+
+export function reqGameInfo(session: string, quizId: number, gameId: number): RequestResult {
+  const res = request('GET' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString() + '/game/' + gameId.toString(), { headers: { session } });
+
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode
+  };
+}
