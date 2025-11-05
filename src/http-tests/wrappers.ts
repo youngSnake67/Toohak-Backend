@@ -364,14 +364,28 @@ export function reqQuizQuestionRemove(session: string, quizId: number, questionI
  * @returns {RequestResult}
  */
 export function reqGameStart(session: string, quizId: number, body: { autoStartNum: number }): RequestResult {
-  const res = request(
-    'POST' as HttpVerb,
-    SERVER_URL + PATH_QUIZ + '/' + quizId.toString() + '/game/start',
-    { headers: { session }, json: body }
-  );
+  const res = request('POST' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString() + '/game/start', { headers: { session }, json: body });
 
   return {
     body: JSON.parse(res.body.toString()),
-    statusCode: res.statusCode,
+    statusCode: res.statusCode
+  };
+}
+
+/**
+ * Retrieves the final results for a completed quiz game on behalf of an admin.
+ *
+ * @param {number} quizId - The ID of the quiz the game belongs to.
+ * @param {number} gameId - The ID of the game session.
+ * @param {string} session - The session token of the authenticated admin user.
+ * 
+ * @returns {RequestResult} - An object containing the parsed JSON response body and the HTTP status code.
+ */
+export function reqGameResults(session: string, quizId: number, gameId: number): RequestResult {
+  const res = request('GET' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString() + '/game/' + gameId.toString() + '/results', { headers: { session } });
+
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode
   };
 }
