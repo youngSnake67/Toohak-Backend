@@ -8,6 +8,7 @@
 
 ## Change Log
 23/10: Remove camelCase requirement from ESlint configuration file.
+05/11: Edit ESlint to use the typescript version of `no-unused-vars`.
 
 ## 🫡 0. Aims:
 
