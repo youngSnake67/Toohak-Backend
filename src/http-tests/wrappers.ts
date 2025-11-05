@@ -374,3 +374,22 @@ export function reqGameStart(session: string, quizId: number, body: { autoStartN
     statusCode: res.statusCode,
   };
 }
+
+/**
+ * Wrapper for viewing active/inactive games for a quiz
+ *
+ * Sends HTTP GET request to /v1/admin/quiz/:quizid/games
+ *
+ * @param {string} session - The session string for authentication
+ * @param {number} quizId - The ID of the quiz
+ *
+ * @returns {RequestResult}
+ */
+export function reqQuizGameList(session: string, quizId: number): RequestResult {
+  const res = request('GET' as HttpVerb, `${SERVER_URL}${PATH_QUIZ}/${quizId}/games`, { headers: { session } });
+  
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode,
+  };
+}
