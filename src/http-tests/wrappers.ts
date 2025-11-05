@@ -448,6 +448,25 @@ export function reqQuizGameInfo(session: string, quizId: number, gameId: number)
  */
 export function reqQuizGameResults(session: string, quizId: number, gameId: number): RequestResult {
   const res = request('GET' as HttpVerb, `${SERVER_URL}${PATH_QUIZ}/${quizId}/game/${gameId}/results`, { headers: { session } });
+
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode,
+  };
+}
+
+/**
+ * Wrapper for a guest player to join a game
+ *
+ * Sends HTTP POST request to /v1/player/join
+ *
+ * @param {number} gameId - The ID of the game to join
+ * @param {string} playerName - The name of the player
+ *
+ * @returns {RequestResult}
+ */
+export function reqPlayerJoin(gameId: number, playerName: string): RequestResult {
+  const res = request('POST' as HttpVerb, SERVER_URL + PATH_PLAYER_JOIN, { json: { gameId, playerName } });
   
   return {
     body: JSON.parse(res.body.toString()),
