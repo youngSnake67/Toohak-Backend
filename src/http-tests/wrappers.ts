@@ -347,7 +347,7 @@ export function reqQuizQuestionUpdate(session: string, quizId: number, questionI
  * @returns {RequestResult}
  */
 export function reqQuizQuestionRemove(session: string, quizId: number, questionId: number): RequestResult {
-  const res = request('DELETE' as HttpVerb, `${SERVER_URL}${PATH_QUIZ}/${quizId}/question/${questionId}`, { headers: { session } });
+  const res = request('DELETE' as HttpVerb, `${SERVER_URL}${PATH_QUIZ_V2}/${quizId}/question/${questionId}`, { headers: { session } });
 
   return {
     body: JSON.parse(res.body.toString()),
@@ -523,7 +523,7 @@ export function reqPlayerQuestionInfo(playerId: number, questionPosition: number
  * @returns {RequestResult}
  */
 export function reqPlayerSubmitAnswer(playerId: number, questionPosition: number, answerIds: number[]): RequestResult {
-  const res = request('PUT'as HttpVerb, `${SERVER_URL}${PATH_PLAYER}/${playerId}/question/${questionPosition}/answer`, { json: { answerIds } });
+  const res = request('PUT' as HttpVerb, `${SERVER_URL}${PATH_PLAYER}/${playerId}/question/${questionPosition}/answer`, { json: { answerIds } });
 
   return {
     body: JSON.parse(res.body.toString()),
@@ -559,9 +559,9 @@ export function reqPlayerQuestionResults(playerId: number, questionPosition: num
  *
  * @returns {RequestResult}
  */
-export function reqPlayerFinalResults(playerId: number): RequestResult {
+export function reqPlayerResults(playerId: number): RequestResult {
   const res = request('GET' as HttpVerb, `${SERVER_URL}${PATH_PLAYER}/${playerId}/results`, {});
-  
+
   return {
     body: JSON.parse(res.body.toString()),
     statusCode: res.statusCode,
