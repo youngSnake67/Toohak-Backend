@@ -410,12 +410,32 @@ function adminQuizGameStateUpdate(
   }
 
   // Apply state transition based on current state and action
+  applyStateTransition(game, action);
+
+  // Save the updated data
+  saveData();
+
+  return {};
+}
+
+/**
+ * Applies a state transition to a game based on the current state and action.
+ *
+ * This helper function covers the game state machine logic, determining
+ * which state transitions are valid for each combination of current state and action.
+ *
+ * @param {StoredGame} game - The game object to update
+ * @param {string} action - The action to apply
+ *
+ * @throws {ToohakError} INCOMPATIBLE_GAME_STATE - If the action cannot be applied in the current state
+ */
+function applyStateTransition(game: StoredGame, action: string): void {
   const currentState = game.state;
 
   // END action can be applied from any state
   if (action === GAME_ACTIONS.END) {
     game.state = 'END';
-    return {};
+    return;
   }
 
   // GO_TO_FINAL_RESULTS can be applied from any state except END
@@ -425,7 +445,7 @@ function adminQuizGameStateUpdate(
     }
     game.state = 'FINAL_RESULTS';
     game.atQuestion = 0;
-    return {};
+    return;
   }
 
   // Handle state-specific transitions
@@ -484,14 +504,7 @@ function adminQuizGameStateUpdate(
     default:
       throw new ToohakError(ERROR_TYPES.INCOMPATIBLE_GAME_STATE, ERROR_MESSAGES.INCOMPATIBLE_STATE_TRANSITION);
   }
-
-  // Save the updated data
-  saveData();
-
-  return {};
 }
-
-
 
 export {
   adminQuizNameUpdate,
