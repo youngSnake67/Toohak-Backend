@@ -246,3 +246,70 @@ export interface QuizInfo {
   timeLimit: number; // Sum of the timeLimit of all questions in the quiz.
   thumbnailUrl?: string;
 }
+
+/**
+ * Return object for GET /v1/admin/quiz/:quizid/game/:gameid.
+ */
+export interface GameStatusReturn {
+  state: string;
+  atQuestion: number;
+  players: string[];
+  metadata: QuizInfo;
+}
+
+/**
+ * Return object for GET /v1/player/:playerid.
+ */
+export interface PlayerStatusReturn {
+  state: 'LOBBY' | 'QUESTION_COUNTDOWN' | 'QUESTION_OPEN' | 'QUESTION_CLOSE' | 'ANSWER_SHOW' | 'FINAL_RESULTS' | 'END';
+  numQuestions: number;
+  atQuestion: number;
+}
+
+/**
+ * Represents a single public-facing answer option (i.e. correctness is hidden).
+ */
+export interface PublicAnswerOption {
+  answerId: number;
+  answer: string;
+  colour: string;
+}
+
+/**
+ * Represents question info for a player (GET /v1/player/:playerid/question/:questionposition).
+ */
+export interface PlayerQuestionInfo {
+  questionId: number;
+  question: string;
+  timeLimit: number;
+  thumbnailUrl: string;
+  points: number;
+  answerOptions: PublicAnswerOption[];
+}
+
+/**
+ * Represents the performance results for a single question in a completed game.
+ */
+export interface QuestionResult {
+  questionId: number;
+  playersCorrect: string[]; // A list of player names, sorted alphabetically
+  averageAnswerTime: number; // Rounded to the nearest second
+  percentCorrect: number; // Rounded to the nearest whole number
+}
+
+/**
+ * Represents a single player's rank and final score.
+ */
+export interface UserRank {
+  playerName: string;
+  score: number;
+}
+
+/**
+ * The complete, final results for a quiz game session, as returned by
+ * GET /v1/admin/quiz/:quizid/game/:gameid/results or GET /v1/player/:playerid/results.
+ */
+export interface FinalResults {
+  usersRankedByScore: UserRank[]; // Players ranked in descending order by score
+  questionResults: QuestionResult[];
+}
