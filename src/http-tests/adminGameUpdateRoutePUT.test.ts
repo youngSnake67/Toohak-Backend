@@ -1,4 +1,4 @@
-import { reqClear, reqAuthRegister, reqQuizCreate, reqQuizQuestionCreate, reqGameStart, reqGameUpdate, reqGameInfo } from './wrappers';
+import { reqClear, reqAuthRegister, reqQuizCreate, reqQuizQuestionCreate, reqQuizGameStart, reqQuizGameStateUpdate, reqQuizGameInfo } from './wrappers';
 
 // Test data variables
 const USER_ONE = {
@@ -89,13 +89,13 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
       reqQuizQuestionCreate(sessionOne, quizIdOne, QUESTION_ONE);
       
       // Start a game
-      const gameResult = reqGameStart(sessionOne, quizIdOne, 0);
+      const gameResult = reqQuizGameStart(sessionOne, quizIdOne, 0);
       gameIdOne = (gameResult.body as { gameId: number }).gameId;
     });
 
     // Fails with a 401 UNAUTHORISED error if the session token is missing or invalid
     test('Returns 401 for an invalid session', () => {
-      const result = reqGameUpdate(INVALID_SESSION, quizIdOne, gameIdOne, ACTION_END);
+      const result = reqQuizGameStateUpdate(INVALID_SESSION, quizIdOne, gameIdOne, ACTION_END);
       
       expect(result.statusCode).toBe(401);
       expect(result.body).toHaveProperty('error');
@@ -112,7 +112,7 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
       );
       const sessionTwo = (registrationResultTwo.body as { session: string }).session;
       
-      const result = reqGameUpdate(sessionTwo, quizIdOne, gameIdOne, ACTION_END);
+      const result = reqQuizGameStateUpdate(sessionTwo, quizIdOne, gameIdOne, ACTION_END);
       
       expect(result.statusCode).toBe(403);
       expect(result.body).toHaveProperty('error');
@@ -142,13 +142,13 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
       reqQuizQuestionCreate(sessionOne, quizIdOne, QUESTION_ONE);
       
       // Start a game
-      const gameResult = reqGameStart(sessionOne, quizIdOne, 0);
+      const gameResult = reqQuizGameStart(sessionOne, quizIdOne, 0);
       gameIdOne = (gameResult.body as { gameId: number }).gameId;
     });
 
     // Fails with a 400 BAD REQUEST (INVALID_GAME_ID) error if the gameid does not exist for the given quizid
     test('Returns 400 for invalid gameId', () => {
-      const result = reqGameUpdate(sessionOne, quizIdOne, INVALID_GAME_ID, ACTION_END);
+      const result = reqQuizGameStateUpdate(sessionOne, quizIdOne, INVALID_GAME_ID, ACTION_END);
       
       expect(result.statusCode).toBe(400);
       expect(result.body).toHaveProperty('error');
@@ -156,7 +156,7 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
 
     // Fails with a 400 BAD REQUEST (INVALID_ACTION) error if the action string is not valid
     test('Returns 400 for invalid action', () => {
-      const result = reqGameUpdate(sessionOne, quizIdOne, gameIdOne, INVALID_ACTION);
+      const result = reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, INVALID_ACTION);
       
       expect(result.statusCode).toBe(400);
       expect(result.body).toHaveProperty('error');
@@ -187,14 +187,14 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
       reqQuizQuestionCreate(sessionOne, quizIdOne, QUESTION_TWO);
       
       // Start a game
-      const gameResult = reqGameStart(sessionOne, quizIdOne, 0);
+      const gameResult = reqQuizGameStart(sessionOne, quizIdOne, 0);
       gameIdOne = (gameResult.body as { gameId: number }).gameId;
     });
 
     // Fails if you try to SKIP_COUNTDOWN when the state is LOBBY
     test('Returns 400 for SKIP_COUNTDOWN from LOBBY state', () => {
       // Game should start in LOBBY state
-      const result = reqGameUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_SKIP_COUNTDOWN);
+      const result = reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_SKIP_COUNTDOWN);
       
       expect(result.statusCode).toBe(400);
       expect(result.body).toHaveProperty('error');
@@ -203,11 +203,11 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
     // Fails if you try to NEXT_QUESTION when the state is QUESTION_OPEN
     test('Returns 400 for NEXT_QUESTION from QUESTION_OPEN state', () => {
       // Move to QUESTION_COUNTDOWN
-      reqGameUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION);
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION);
       // Move to QUESTION_OPEN
-      reqGameUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_SKIP_COUNTDOWN);
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_SKIP_COUNTDOWN);
       
-      const result = reqGameUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION);
+      const result = reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION);
       
       expect(result.statusCode).toBe(400);
       expect(result.body).toHaveProperty('error');
@@ -216,9 +216,9 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
     // Fails if you try to GO_TO_ANSWER when the state is FINAL_RESULTS
     test('Returns 400 for GO_TO_ANSWER from FINAL_RESULTS state', () => {
       // Move to FINAL_RESULTS by using GO_TO_FINAL_RESULTS action
-      reqGameUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_GO_TO_FINAL_RESULTS);
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_GO_TO_FINAL_RESULTS);
       
-      const result = reqGameUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_GO_TO_ANSWER);
+      const result = reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_GO_TO_ANSWER);
       
       expect(result.statusCode).toBe(400);
       expect(result.body).toHaveProperty('error');
@@ -227,13 +227,13 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
     // Fails if you try to SKIP_COUNTDOWN when the state is ANSWER_SHOW
     test('Returns 400 for SKIP_COUNTDOWN from ANSWER_SHOW state', () => {
       // Move to QUESTION_COUNTDOWN
-      reqGameUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION);
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION);
       // Move to QUESTION_OPEN
-      reqGameUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_SKIP_COUNTDOWN);
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_SKIP_COUNTDOWN);
       // Move to ANSWER_SHOW
-      reqGameUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_GO_TO_ANSWER);
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_GO_TO_ANSWER);
       
-      const result = reqGameUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_SKIP_COUNTDOWN);
+      const result = reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_SKIP_COUNTDOWN);
       
       expect(result.statusCode).toBe(400);
       expect(result.body).toHaveProperty('error');
@@ -242,9 +242,9 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
     // Fails if you try to GO_TO_ANSWER when the state is END
     test('Returns 400 for GO_TO_ANSWER from END state', () => {
       // Move directly to END state
-      reqGameUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_END);
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_END);
       
-      const result = reqGameUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_GO_TO_ANSWER);
+      const result = reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_GO_TO_ANSWER);
       
       expect(result.statusCode).toBe(400);
       expect(result.body).toHaveProperty('error');
@@ -275,19 +275,19 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
       reqQuizQuestionCreate(sessionOne, quizIdOne, QUESTION_TWO);
       
       // Start a game
-      const gameResult = reqGameStart(sessionOne, quizIdOne, 0);
+      const gameResult = reqQuizGameStart(sessionOne, quizIdOne, 0);
       gameIdOne = (gameResult.body as { gameId: number }).gameId;
     });
 
     // A call with NEXT_QUESTION from LOBBY successfully changes the state to QUESTION_COUNTDOWN
     test('Transitions from LOBBY to QUESTION_COUNTDOWN with NEXT_QUESTION', () => {
-      const result = reqGameUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION);
+      const result = reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION);
       
       expect(result.statusCode).toBe(200);
       expect(result.body).toStrictEqual({});
       
       // Verify the state changed to QUESTION_COUNTDOWN
-      const gameInfo = reqGameInfo(sessionOne, quizIdOne, gameIdOne);
+      const gameInfo = reqQuizGameInfo(sessionOne, quizIdOne, gameIdOne);
       const gameData = gameInfo.body as { state: string; atQuestion: number };
       expect(gameData.state).toStrictEqual('QUESTION_COUNTDOWN');
       expect(gameData.atQuestion).toStrictEqual(1);
@@ -296,15 +296,15 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
     // A call with SKIP_COUNTDOWN from QUESTION_COUNTDOWN successfully changes the state to QUESTION_OPEN
     test('Transitions from QUESTION_COUNTDOWN to QUESTION_OPEN with SKIP_COUNTDOWN', () => {
       // Move to QUESTION_COUNTDOWN
-      reqGameUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION);
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION);
       
-      const result = reqGameUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_SKIP_COUNTDOWN);
+      const result = reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_SKIP_COUNTDOWN);
       
       expect(result.statusCode).toBe(200);
       expect(result.body).toStrictEqual({});
       
       // Verify the state changed to QUESTION_OPEN
-      const gameInfo = reqGameInfo(sessionOne, quizIdOne, gameIdOne);
+      const gameInfo = reqQuizGameInfo(sessionOne, quizIdOne, gameIdOne);
       const gameData = gameInfo.body as { state: string; atQuestion: number };
       expect(gameData.state).toStrictEqual('QUESTION_OPEN');
       expect(gameData.atQuestion).toStrictEqual(1);
@@ -313,17 +313,17 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
     // A call with GO_TO_ANSWER from QUESTION_OPEN successfully changes the state to ANSWER_SHOW
     test('Transitions from QUESTION_OPEN to ANSWER_SHOW with GO_TO_ANSWER', () => {
       // Move to QUESTION_COUNTDOWN
-      reqGameUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION);
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION);
       // Move to QUESTION_OPEN
-      reqGameUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_SKIP_COUNTDOWN);
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_SKIP_COUNTDOWN);
       
-      const result = reqGameUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_GO_TO_ANSWER);
+      const result = reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_GO_TO_ANSWER);
       
       expect(result.statusCode).toBe(200);
       expect(result.body).toStrictEqual({});
       
       // Verify the state changed to ANSWER_SHOW
-      const gameInfo = reqGameInfo(sessionOne, quizIdOne, gameIdOne);
+      const gameInfo = reqQuizGameInfo(sessionOne, quizIdOne, gameIdOne);
       const gameData = gameInfo.body as { state: string; atQuestion: number };
       expect(gameData.state).toStrictEqual('ANSWER_SHOW');
       expect(gameData.atQuestion).toStrictEqual(1);
@@ -332,19 +332,19 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
     // A call with NEXT_QUESTION from ANSWER_SHOW successfully moves to the next question's QUESTION_COUNTDOWN
     test('Transitions from ANSWER_SHOW to next question QUESTION_COUNTDOWN with NEXT_QUESTION', () => {
       // Move to QUESTION_COUNTDOWN (question 1)
-      reqGameUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION);
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION);
       // Move to QUESTION_OPEN
-      reqGameUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_SKIP_COUNTDOWN);
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_SKIP_COUNTDOWN);
       // Move to ANSWER_SHOW
-      reqGameUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_GO_TO_ANSWER);
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_GO_TO_ANSWER);
       
-      const result = reqGameUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION);
+      const result = reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION);
       
       expect(result.statusCode).toBe(200);
       expect(result.body).toStrictEqual({});
       
       // Verify the state changed to QUESTION_COUNTDOWN for question 2
-      const gameInfo = reqGameInfo(sessionOne, quizIdOne, gameIdOne);
+      const gameInfo = reqQuizGameInfo(sessionOne, quizIdOne, gameIdOne);
       const gameData = gameInfo.body as { state: string; atQuestion: number };
       expect(gameData.state).toStrictEqual('QUESTION_COUNTDOWN');
       expect(gameData.atQuestion).toStrictEqual(2);
@@ -353,23 +353,23 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
     // A call with NEXT_QUESTION from the last question's ANSWER_SHOW successfully changes the state to FINAL_RESULTS
     test('Transitions from last question ANSWER_SHOW to FINAL_RESULTS with NEXT_QUESTION', () => {
       // Move through first question
-      reqGameUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION); // QUESTION_COUNTDOWN Q1
-      reqGameUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_SKIP_COUNTDOWN); // QUESTION_OPEN Q1
-      reqGameUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_GO_TO_ANSWER); // ANSWER_SHOW Q1
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION); // QUESTION_COUNTDOWN Q1
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_SKIP_COUNTDOWN); // QUESTION_OPEN Q1
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_GO_TO_ANSWER); // ANSWER_SHOW Q1
       
       // Move through second (last) question
-      reqGameUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION); // QUESTION_COUNTDOWN Q2
-      reqGameUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_SKIP_COUNTDOWN); // QUESTION_OPEN Q2
-      reqGameUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_GO_TO_ANSWER); // ANSWER_SHOW Q2
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION); // QUESTION_COUNTDOWN Q2
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_SKIP_COUNTDOWN); // QUESTION_OPEN Q2
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_GO_TO_ANSWER); // ANSWER_SHOW Q2
       
       // Now at ANSWER_SHOW of last question
-      const result = reqGameUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION);
+      const result = reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION);
       
       expect(result.statusCode).toBe(200);
       expect(result.body).toStrictEqual({});
       
       // Verify the state changed to FINAL_RESULTS
-      const gameInfo = reqGameInfo(sessionOne, quizIdOne, gameIdOne);
+      const gameInfo = reqQuizGameInfo(sessionOne, quizIdOne, gameIdOne);
       const gameData = gameInfo.body as { state: string; atQuestion: number };
       expect(gameData.state).toStrictEqual('FINAL_RESULTS');
       expect(gameData.atQuestion).toStrictEqual(0); // atQuestion should be 0 in FINAL_RESULTS
@@ -377,62 +377,62 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
 
     // A call with END from any state successfully changes the state to END
     test('Transitions from LOBBY to END with END action', () => {
-      const result = reqGameUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_END);
+      const result = reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_END);
       
       expect(result.statusCode).toBe(200);
       expect(result.body).toStrictEqual({});
       
       // Verify the state changed to END
-      const gameInfo = reqGameInfo(sessionOne, quizIdOne, gameIdOne);
+      const gameInfo = reqQuizGameInfo(sessionOne, quizIdOne, gameIdOne);
       const gameData = gameInfo.body as { state: string };
       expect(gameData.state).toStrictEqual('END');
     });
 
     test('Transitions from QUESTION_COUNTDOWN to END with END action', () => {
       // Move to QUESTION_COUNTDOWN
-      reqGameUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION);
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION);
       
-      const result = reqGameUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_END);
+      const result = reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_END);
       
       expect(result.statusCode).toBe(200);
       expect(result.body).toStrictEqual({});
       
       // Verify the state changed to END
-      const gameInfo = reqGameInfo(sessionOne, quizIdOne, gameIdOne);
+      const gameInfo = reqQuizGameInfo(sessionOne, quizIdOne, gameIdOne);
       const gameData = gameInfo.body as { state: string };
       expect(gameData.state).toStrictEqual('END');
     });
 
     test('Transitions from ANSWER_SHOW to END with END action', () => {
       // Move to QUESTION_COUNTDOWN
-      reqGameUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION);
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION);
       // Move to QUESTION_OPEN
-      reqGameUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_SKIP_COUNTDOWN);
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_SKIP_COUNTDOWN);
       // Move to ANSWER_SHOW
-      reqGameUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_GO_TO_ANSWER);
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_GO_TO_ANSWER);
       
-      const result = reqGameUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_END);
+      const result = reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_END);
       
       expect(result.statusCode).toBe(200);
       expect(result.body).toStrictEqual({});
       
       // Verify the state changed to END
-      const gameInfo = reqGameInfo(sessionOne, quizIdOne, gameIdOne);
+      const gameInfo = reqQuizGameInfo(sessionOne, quizIdOne, gameIdOne);
       const gameData = gameInfo.body as { state: string };
       expect(gameData.state).toStrictEqual('END');
     });
 
     test('Transitions from FINAL_RESULTS to END with END action', () => {
       // Move directly to FINAL_RESULTS
-      reqGameUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_GO_TO_FINAL_RESULTS);
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_GO_TO_FINAL_RESULTS);
       
-      const result = reqGameUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_END);
+      const result = reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_END);
       
       expect(result.statusCode).toBe(200);
       expect(result.body).toStrictEqual({});
       
       // Verify the state changed to END
-      const gameInfo = reqGameInfo(sessionOne, quizIdOne, gameIdOne);
+      const gameInfo = reqQuizGameInfo(sessionOne, quizIdOne, gameIdOne);
       const gameData = gameInfo.body as { state: string };
       expect(gameData.state).toStrictEqual('END');
     });

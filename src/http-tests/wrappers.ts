@@ -353,7 +353,7 @@ export function reqQuizQuestionRemove(session: string, quizId: number, questionI
 }
 
 
-export function reqGameStart(session: string, quizId: number, autoStartNum: number): RequestResult {
+export function reqQuizGameStart(session: string, quizId: number, autoStartNum: number): RequestResult {
   const res = request('POST' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString() + '/game/start', { headers: { session }, json: { autoStartNum } });
 
   return {
@@ -374,7 +374,7 @@ export function reqGameStart(session: string, quizId: number, autoStartNum: numb
  *
  * @returns {RequestResult}
  */
-export function reqGameUpdate(session: string, quizId: number, gameId: number, action: string): RequestResult {
+export function reqQuizGameStateUpdate(session: string, quizId: number, gameId: number, action: string): RequestResult {
   const res = request('PUT' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString() + '/game/' + gameId.toString(), { headers: { session }, json: { action } });
 
   return {
@@ -384,7 +384,7 @@ export function reqGameUpdate(session: string, quizId: number, gameId: number, a
 }
 
 
-export function reqGameInfo(session: string, quizId: number, gameId: number): RequestResult {
+export function reqQuizGameInfo(session: string, quizId: number, gameId: number): RequestResult {
   const res = request('GET' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString() + '/game/' + gameId.toString(), { headers: { session } });
 
   return {
