@@ -373,13 +373,15 @@ export function reqGameStart(session: string, quizId: number, body: { autoStartN
 }
 
 /**
- * Retrieves the final results for a completed quiz game on behalf of an admin.
+ * Wrapper for getting final results for a quiz game
  *
- * @param {number} quizId - The ID of the quiz the game belongs to.
- * @param {number} gameId - The ID of the game session.
- * @param {string} session - The session token of the authenticated admin user.
- * 
- * @returns {RequestResult} - An object containing the parsed JSON response body and the HTTP status code.
+ * Sends HTTP GET request to /v1/admin/quiz/:quizid/game/:gameid/results route
+ *
+ * @param {string} session - The session string for authentication
+ * @param {number} quizId - The ID of the quiz
+ * @param {number} gameId - The ID of the game
+ *
+ * @returns {RequestResult}
  */
 export function reqGameResults(session: string, quizId: number, gameId: number): RequestResult {
   const res = request('GET' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString() + '/game/' + gameId.toString() + '/results', { headers: { session } });
