@@ -467,7 +467,25 @@ export function reqQuizGameResults(session: string, quizId: number, gameId: numb
  */
 export function reqPlayerJoin(gameId: number, playerName: string): RequestResult {
   const res = request('POST' as HttpVerb, SERVER_URL + PATH_PLAYER_JOIN, { json: { gameId, playerName } });
-  
+
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode,
+  };
+}
+
+/**
+ * Wrapper for getting the status of a guest player
+ *
+ * Sends HTTP GET request to /v1/player/:playerid
+ *
+ * @param {number} playerId - The ID of the player
+ *
+ * @returns {RequestResult}
+ */
+export function reqPlayerInfo(playerId: number): RequestResult {
+  const res = request('GET' as HttpVerb, `${SERVER_URL}${PATH_PLAYER}/${playerId}`, {});
+
   return {
     body: JSON.parse(res.body.toString()),
     statusCode: res.statusCode,
