@@ -543,6 +543,24 @@ export function reqPlayerSubmitAnswer(playerId: number, questionPosition: number
  */
 export function reqPlayerQuestionResults(playerId: number, questionPosition: number): RequestResult {
   const res = request('GET' as HttpVerb, `${SERVER_URL}${PATH_PLAYER}/${playerId}/question/${questionPosition}/results`, {});
+
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode,
+  };
+}
+
+/**
+ * Wrapper for getting the final results for a game for a player
+ *
+ * Sends HTTP GET request to /v1/player/:playerid/results
+ *
+ * @param {number} playerId - The ID of the player
+ *
+ * @returns {RequestResult}
+ */
+export function reqPlayerFinalResults(playerId: number): RequestResult {
+  const res = request('GET' as HttpVerb, `${SERVER_URL}${PATH_PLAYER}/${playerId}/results`, {});
   
   return {
     body: JSON.parse(res.body.toString()),
