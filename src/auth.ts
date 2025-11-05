@@ -10,7 +10,7 @@ import {
   validatePassword
 } from './helpers';
 import { AUTH_DEFAULTS, ERROR_MESSAGES, ERROR_TYPES, NameType } from './constants';
-import bcrypt from "bcrypt";
+import bcrypt from 'bcrypt';
 
 /**
  * Given a registered user's email and password, returns their sessionId.
@@ -29,7 +29,10 @@ function adminAuthLogin(email: string, password: string): ErrorObject | AuthSucc
     return createError(ERROR_TYPES.INVALID_CREDENTIALS, ERROR_MESSAGES.EMAIL_NONEXISTENT);
   }
 
-  if (user.password !== password) {
+  // compare the password hashed and password and extract salt and hash to check
+  const passwordMatches = bcrypt.compareSync(password, user.password);
+
+  if (!passwordMatches) {
     user.numFailedPasswordsSinceLastLogin++;
     return createError(ERROR_TYPES.INVALID_CREDENTIALS, ERROR_MESSAGES.PASSWORD_INCORRECT);
   }
@@ -119,16 +122,24 @@ function adminUserPasswordUpdate(userId: number, oldPassword: string, newPasswor
     return createError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
   }
 
-  if (user.password !== oldPassword) {
+  // check that password matches
+  const oldPasswordMatches = bcrypt.compareSync(oldPassword, user.password);
+
+  if (!oldPasswordMatches) {
     return createError(ERROR_TYPES.INVALID_OLD_PASSWORD, ERROR_MESSAGES.OLD_PASSWORD_INCORRECT);
   }
 
-  if (oldPassword === newPassword) {
+  // stop them from reusing same password
+  const samePassword = bcrypt.compareSync(newPassword, user.password);
+
+  if (samePassword) {
     return createError(ERROR_TYPES.INVALID_NEW_PASSWORD, ERROR_MESSAGES.NEW_PASSWORD_SAME_AS_OLD);
   }
 
-  if (user.passwordHistory.includes(newPassword)) {
-    return createError(ERROR_TYPES.INVALID_NEW_PASSWORD, ERROR_MESSAGES.NEW_PASSWORD_USED_BEFORE);
+  for (const oldHash of user.passwordHistory) {
+    if (bcrypt.compareSync(newPassword, oldHash)) {
+      return createError(ERROR_TYPES.INVALID_NEW_PASSWORD, ERROR_MESSAGES.NEW_PASSWORD_USED_BEFORE);
+    }
   }
 
   const passwordFormatError = validatePassword(newPassword);
@@ -137,9 +148,12 @@ function adminUserPasswordUpdate(userId: number, oldPassword: string, newPasswor
     return createError(ERROR_TYPES.INVALID_NEW_PASSWORD, passwordFormatError.message);
   }
 
+  const salt = 8;
+  const newHashedPassword = bcrypt.hashSync(newPassword, salt);
+
   // Update password and history
-  user.passwordHistory.push(oldPassword);
-  user.password = newPassword;
+  user.passwordHistory.push(user.password);
+  user.password = newHashedPassword;
 
   return {};
 }
@@ -178,8 +192,8 @@ function adminAuthRegister(email: string, password: string, nameFirst: string, n
     return lastNameError;
   }
 
-  const saltRounds = 10;
-  const hashedPassword = bcrypt.hashSync(password, saltRounds);
+  const salt = 8;
+  const hashedPassword = bcrypt.hashSync(password, salt);
 
   const newUser: StoredUser = {
     userId: data.users.length + 1,
