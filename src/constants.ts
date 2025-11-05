@@ -110,6 +110,11 @@ export const ERROR_MESSAGES = {
   INVALID_TIMELIMIT_POSITIVE: 'Question timeLimit must be a positive number.',
   INVALID_TIMELIMIT_TOTAL: `Total quiz timeLimit cannot exceed the configured limit of ${VALIDATION.QUIZ.TOTAL_TIME_LIMIT_SECONDS} seconds.`,
   INVALID_THUMBNAIL_EMPTY: 'Thumbnail URL cannot be an empty string',
+
+  // Game start errors
+  QUIZ_IS_EMPTY: 'Quiz must have at least one question to start a game.',
+  INVALID_GAME: 'autoStartNum must not exceed 50.',
+  MAX_ACTIVE_GAMES: 'Maximum of 10 active games reached for this quiz.',
 };
 
 // Default numerical values for new user registration
