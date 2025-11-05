@@ -9,6 +9,7 @@ import {
   QuestionIdReturn,
   StoredQuestion,
   QuestionBody,
+  StoredGame,
 } from './interfaces';
 import {
   findUserById,
@@ -23,6 +24,7 @@ import {
   ERROR_MESSAGES,
   ERROR_TYPES,
   VALIDATION,
+  GAME_ACTIONS,
 } from './constants';
 import { saveData } from './other';
 import { ToohakError } from './toohakError';
@@ -357,6 +359,140 @@ function adminQuizThumbnailUpdate(userId: number, quizId: number, thumbnailUrl: 
   return {};
 }
 
+/**
+ * Updates the state of a quiz game session by applying an action.
+ *
+ * Validates the user's ownership of the quiz, verifies the game exists,
+ * checks if the action is valid, and ensures the action is compatible with
+ * the current game state before applying the state transition.
+ *
+ * Valid state transitions:
+ * - LOBBY: Can go to QUESTION_COUNTDOWN (NEXT_QUESTION) or END (END)
+ * - QUESTION_COUNTDOWN: Can go to QUESTION_OPEN (SKIP_COUNTDOWN) or END (END)
+ * - QUESTION_OPEN: Can go to ANSWER_SHOW (GO_TO_ANSWER) or END (END)
+ * - ANSWER_SHOW: Can go to QUESTION_COUNTDOWN for next question or FINAL_RESULTS (NEXT_QUESTION), or END (END)
+ * - FINAL_RESULTS: Can only go to END (END)
+ * - Any state: Can go to FINAL_RESULTS (GO_TO_FINAL_RESULTS) or END (END)
+ *
+ * @param {number} userId - The ID of the user attempting to update the game
+ * @param {number} quizId - The ID of the quiz that owns the game
+ * @param {number} gameId - The ID of the game session to update
+ * @param {string} action - The action to apply (NEXT_QUESTION, SKIP_COUNTDOWN, GO_TO_ANSWER, GO_TO_FINAL_RESULTS, END)
+ *
+ * @throws {ToohakError} INVALID_QUIZ_ID - If the quiz doesn't exist or the user doesn't own it
+ * @throws {ToohakError} INVALID_GAME_ID - If the game doesn't exist within the specified quiz
+ * @throws {ToohakError} INVALID_ACTION - If the action is not a valid game action
+ * @throws {ToohakError} INCOMPATIBLE_GAME_STATE - If the action cannot be applied in the current game state
+ *
+ * @returns {EmptyObject} - An empty object on successful state update
+ */
+function adminQuizGameStateUpdate(
+  userId: number,
+  quizId: number,
+  gameId: number,
+  action: string
+): EmptyObject {
+  const data = getData();
+
+  // Verify the user owns the quiz
+  findAndVerifyQuizOwner(userId, quizId);
+
+  // Find the game for this quiz
+  const game = data.games.find(g => g.gameId === gameId && g.quizId === quizId);
+  if (!game) {
+    throw new ToohakError(ERROR_TYPES.INVALID_GAME_ID, ERROR_MESSAGES.GAME_ID_INVALID);
+  }
+
+  // Validate the action is a valid game action
+  const validActions = Object.values(GAME_ACTIONS);
+  if (!validActions.includes(action)) {
+    throw new ToohakError(ERROR_TYPES.INVALID_ACTION, ERROR_MESSAGES.ACTION_INVALID);
+  }
+
+  // Apply state transition based on current state and action
+  const currentState = game.state;
+
+  // END action can be applied from any state
+  if (action === GAME_ACTIONS.END) {
+    game.state = 'END';
+    return {};
+  }
+
+  // GO_TO_FINAL_RESULTS can be applied from any state except END
+  if (action === GAME_ACTIONS.GO_TO_FINAL_RESULTS) {
+    if (currentState === 'END') {
+      throw new ToohakError(ERROR_TYPES.INCOMPATIBLE_GAME_STATE, ERROR_MESSAGES.INCOMPATIBLE_STATE_TRANSITION);
+    }
+    game.state = 'FINAL_RESULTS';
+    game.atQuestion = 0;
+    return {};
+  }
+
+  // Handle state-specific transitions
+  switch (currentState) {
+    case 'LOBBY':
+      if (action === GAME_ACTIONS.NEXT_QUESTION) {
+        game.state = 'QUESTION_COUNTDOWN';
+        game.atQuestion = 1;
+      } else {
+        throw new ToohakError(ERROR_TYPES.INCOMPATIBLE_GAME_STATE, ERROR_MESSAGES.INCOMPATIBLE_STATE_TRANSITION);
+      }
+      break;
+
+    case 'QUESTION_COUNTDOWN':
+      if (action === GAME_ACTIONS.SKIP_COUNTDOWN) {
+        game.state = 'QUESTION_OPEN';
+        game.questionOpenTime = getCurrentUnixTimestamp();
+      } else {
+        throw new ToohakError(ERROR_TYPES.INCOMPATIBLE_GAME_STATE, ERROR_MESSAGES.INCOMPATIBLE_STATE_TRANSITION);
+      }
+      break;
+
+    case 'QUESTION_OPEN':
+      if (action === GAME_ACTIONS.GO_TO_ANSWER) {
+        game.state = 'ANSWER_SHOW';
+      } else {
+        throw new ToohakError(ERROR_TYPES.INCOMPATIBLE_GAME_STATE, ERROR_MESSAGES.INCOMPATIBLE_STATE_TRANSITION);
+      }
+      break;
+
+    case 'ANSWER_SHOW':
+      if (action === GAME_ACTIONS.NEXT_QUESTION) {
+        // Check if there are more questions
+        if (game.atQuestion < game.questions.length) {
+          // Move to the next question
+          game.state = 'QUESTION_COUNTDOWN';
+          game.atQuestion += 1;
+        } else {
+          // No more questions, go to final results
+          game.state = 'FINAL_RESULTS';
+          game.atQuestion = 0;
+        }
+      } else {
+        throw new ToohakError(ERROR_TYPES.INCOMPATIBLE_GAME_STATE, ERROR_MESSAGES.INCOMPATIBLE_STATE_TRANSITION);
+      }
+      break;
+
+    case 'FINAL_RESULTS':
+      // From FINAL_RESULTS, only END action is valid (already handled above)
+      throw new ToohakError(ERROR_TYPES.INCOMPATIBLE_GAME_STATE, ERROR_MESSAGES.INCOMPATIBLE_STATE_TRANSITION);
+
+    case 'END':
+      // No transitions allowed from END state
+      throw new ToohakError(ERROR_TYPES.INCOMPATIBLE_GAME_STATE, ERROR_MESSAGES.INCOMPATIBLE_STATE_TRANSITION);
+
+    default:
+      throw new ToohakError(ERROR_TYPES.INCOMPATIBLE_GAME_STATE, ERROR_MESSAGES.INCOMPATIBLE_STATE_TRANSITION);
+  }
+
+  // Save the updated data
+  saveData();
+
+  return {};
+}
+
+
+
 export {
   adminQuizNameUpdate,
   adminQuizRemove,
@@ -367,5 +503,6 @@ export {
   adminQuizQuestionCreate,
   adminQuizQuestionRemove,
   adminQuizThumbnailUpdate,
-  adminQuizQuestionUpdate
+  adminQuizQuestionUpdate,
+  adminQuizGameStateUpdate,
 };
