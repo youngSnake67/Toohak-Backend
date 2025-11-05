@@ -10,6 +10,7 @@ const data: DataStore = {
   questionIdCounter: 0,
   answerIdCounter: 0,
   gameIdCounter: 0,
+  playerIdCounter: 0,
   /* Follows this structure
     users: [
         {

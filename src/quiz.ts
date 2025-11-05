@@ -1,7 +1,6 @@
 import { getData } from './dataStore';
 import {
   DataStore,
-  ErrorObject,
   QuizInfo,
   QuizIdReturn,
   EmptyObject,
@@ -14,7 +13,6 @@ import {
   GameIdReturn
 } from './interfaces';
 import {
-  createError,
   findUserById,
   findAndVerifyQuizOwner,
   validateQuizName,
@@ -22,13 +20,14 @@ import {
   validateQuestionBody,
   getRandomColours,
   getCurrentUnixTimestamp,
-  hasError,
 } from './helpers';
 import {
   ERROR_MESSAGES,
   ERROR_TYPES,
   VALIDATION,
 } from './constants';
+import { saveData } from './other';
+import { ToohakError } from './toohakError';
 
 /**
  * Removes a specified question from a given quiz.
@@ -37,29 +36,21 @@ import {
  * @param {number} quizId - The numeric identifier of the quiz.
  * @param {number} questionId - The ID of the question to remove.
  *
- * @returns {EmptyObject | ErrorObject} - An empty object on success, otherwise an error object.
+ * @throws {ToohakError} If quiz/question is not found or user is not authorised.
+ * @returns {EmptyObject} - An empty object on success.
  */
-function adminQuizQuestionRemove(userId: number, quizId: number, questionId: number): EmptyObject | ErrorObject {
-  // Verify existence of user and quiz and the owner of the quiz
-  const quizResult = findAndVerifyQuizOwner(userId, quizId);
+function adminQuizQuestionRemove(userId: number, quizId: number, questionId: number): EmptyObject {
+  const { quiz } = findAndVerifyQuizOwner(userId, quizId);
 
-  // Error handling after verification
-  if (hasError(quizResult)) {
-    return quizResult;
-  }
-
-  // Otherwise on success
-  const { quiz } = quizResult;
-
-  // Ensure question exists in the quiz
   const questionIndex = quiz.questions.findIndex(currQues => currQues.questionId === questionId);
   if (questionIndex === -1) {
-    return createError(ERROR_TYPES.INVALID_QUESTION_ID, ERROR_MESSAGES.QUESTION_ID_NOT_IN_QUIZ);
-  };
+    throw new ToohakError(ERROR_TYPES.INVALID_QUESTION_ID, ERROR_MESSAGES.QUESTION_ID_NOT_IN_QUIZ);
+  }
 
-  // Delete the question from the quiz list of questions
   quiz.questions.splice(questionIndex, 1);
   quiz.timeLastEdited = getCurrentUnixTimestamp();
+
+  saveData();
 
   return {};
 }
@@ -71,37 +62,21 @@ function adminQuizQuestionRemove(userId: number, quizId: number, questionId: num
  * @param {number} quizId - The numeric identifier of the quiz.
  * @param {string} name - The new name for the quiz.
  *
- * @returns {EmptyObject | ErrorObject} - An empty object on success, otherwise an error object.
+ * @throws {ToohakError} If user/quiz not found, user not authorised, or name is invalid.
+ * @returns {EmptyObject} - An empty object on success.
  */
-function adminQuizNameUpdate(userId: number, quizId: number, name: string): EmptyObject | ErrorObject {
-  // Check if the user with the given userId exists
-  const user = findUserById(userId);
-
-  // Error handling for UNAUTHORISED user
-  if (!user) {
-    return createError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
+function adminQuizNameUpdate(userId: number, quizId: number, name: string): EmptyObject {
+  if (!findUserById(userId)) {
+    throw new ToohakError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
   }
 
-  // Verify existence of user and quiz and the owner of the quiz
-  const quizResult = findAndVerifyQuizOwner(userId, quizId);
+  const { quiz } = findAndVerifyQuizOwner(userId, quizId);
+  validateQuizName(name, userId, quizId);
 
-  // Error handling after verification
-  if (hasError(quizResult)) {
-    return quizResult;
-  }
-
-  // Otherwise on success
-  const { quiz } = quizResult;
-
-  // Error handling for invalid quiz name
-  const nameError = validateQuizName(name, userId, quizId);
-  if (nameError) {
-    return nameError;
-  }
-
-  // Update quiz name and time of last edit.
   quiz.name = name;
   quiz.timeLastEdited = getCurrentUnixTimestamp();
+
+  saveData();
 
   return {};
 }
@@ -112,29 +87,26 @@ function adminQuizNameUpdate(userId: number, quizId: number, name: string): Empt
  * @param {number} userId - The ID of the authenticated user.
  * @param {number} quizId - The identifier of the quiz to remove.
  *
- * @returns {EmptyObject | ErrorObject} - An empty object on success, otherwise an error object.
+ * @throws {ToohakError} If user/quiz not found or user is not authorised.
+ * @returns {EmptyObject} - An empty object on success.
  */
-function adminQuizRemove(userId: number, quizId: number): EmptyObject | ErrorObject {
-  // Fetch data from dataStore.ts
+function adminQuizRemove(userId: number, quizId: number): EmptyObject {
   const data: DataStore = getData();
 
-  // Check if the user with the given userId exists
-  const user = findUserById(userId);
-
-  // Error handling for UNAUTHORISED user
-  if (!user) {
-    return createError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
+  if (!findUserById(userId)) {
+    throw new ToohakError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
   }
 
-  // Error handling for finding and verifying quiz ownership and existence
-  const quizResult = findAndVerifyQuizOwner(userId, quizId);
-  if (hasError(quizResult)) {
-    return quizResult;
-  }
+  // This will throw an error if the quiz doesn't exist or isn't owned by the user.
+  findAndVerifyQuizOwner(userId, quizId);
 
-  // Find the quiz index and remove it from the array of quizzes in data
   const quizIndex: number = data.quizzes.findIndex(quiz => quiz.quizId === quizId);
-  data.quizzes.splice(quizIndex, 1);
+  // We check index just in case, though findAndVerifyQuizOwner should have caught it.
+  if (quizIndex !== -1) {
+    data.quizzes.splice(quizIndex, 1);
+  }
+
+  saveData();
 
   return {};
 }
@@ -146,40 +118,23 @@ function adminQuizRemove(userId: number, quizId: number): EmptyObject | ErrorObj
  * @param {string} name - The name of the new quiz.
  * @param {string} description - The description of the new quiz.
  *
- * @returns {QuizIdReturn | ErrorObject} - The quizId of the newly created quiz, or an error object.
+ * @throws {ToohakError} If user not found or quiz details are invalid.
+ * @returns {QuizIdReturn} - The quizId of the newly created quiz.
  */
-function adminQuizCreate(userId: number, name: string, description: string): QuizIdReturn | ErrorObject {
-  // Fetch data for users and quizzes in dataStore
+function adminQuizCreate(userId: number, name: string, description: string): QuizIdReturn {
   const data: DataStore = getData();
 
-  // Check if the user with the given userId exists
-  const user = findUserById(userId);
-
-  // Error handling for UNAUTHORISED user
-  if (!user) {
-    return createError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
+  if (!findUserById(userId)) {
+    throw new ToohakError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
   }
 
-  // Error handling for invalid quiz name due to invalid length or characters
-  const nameError = validateQuizName(name, userId);
-  if (nameError) {
-    return nameError;
-  }
+  validateQuizName(name, userId);
+  validateQuizDescription(description);
 
-  // Error handling for invalid quiz description due to invalid length
-  const descError = validateQuizDescription(description);
-  if (descError) {
-    return descError;
-  }
-
-  // Increment and assign the new unique quizId
   data.quizIdCounter += 1;
   const newQuizId = data.quizIdCounter;
-
-  // Get the current Unix timestamp in seconds
   const createdTimestamp = getCurrentUnixTimestamp();
 
-  // Create new quiz object with new fields for Iteration 2
   const newQuiz: StoredQuiz = {
     quizId: newQuizId,
     ownerId: userId,
@@ -190,8 +145,9 @@ function adminQuizCreate(userId: number, name: string, description: string): Qui
     questions: [],
   };
 
-  // Update dataStore with the newQuiz
   data.quizzes.push(newQuiz);
+
+  saveData();
 
   // Return the new quizId
   return {
@@ -206,42 +162,18 @@ function adminQuizCreate(userId: number, name: string, description: string): Qui
  * @param {number} quizId - The ID of the quiz to add the question to.
  * @param {QuestionBody} questionBody - An object containing the new question's details.
  *
- * @returns {QuestionIdReturn | ErrorObject} - The new question's ID or an error object.
+ * @throws {ToohakError} If quiz not found, user not authorised, or question body is invalid.
+ * @returns {QuestionIdReturn} - The new question's ID.
  */
-function adminQuizQuestionCreate(
-  userId: number,
-  quizId: number,
-  questionBody: QuestionBody
-): QuestionIdReturn | ErrorObject {
-  // Fetch data from dataStore
+function adminQuizQuestionCreate(userId: number, quizId: number, questionBody: QuestionBody): QuestionIdReturn {
   const data: DataStore = getData();
+  const { quiz } = findAndVerifyQuizOwner(userId, quizId);
+  validateQuestionBody(questionBody, quiz);
 
-  // Verify existence and ownership of quiz
-  const quizResult = findAndVerifyQuizOwner(userId, quizId);
-
-  // Error handling
-  if (hasError(quizResult)) {
-    return quizResult;
-  }
-
-  // Otherwise on a success case
-  const { quiz } = quizResult;
-
-  // Error handling for invalid or valid elements in question body
-  const validationError = validateQuestionBody(questionBody, quiz);
-  if (validationError) {
-    return validationError;
-  }
-
-  // Success Logic
-  // Generate a new unique questionId
   data.questionIdCounter += 1;
   const newQuestionId = data.questionIdCounter;
-
-  // Generate unique random colors for the answerOptions
   const uniqueColors = getRandomColours(questionBody.answerOptions.length);
 
-  // Construct the new StoredQuestion object
   const newQuestion: StoredQuestion = {
     questionId: newQuestionId,
     question: questionBody.question,
@@ -259,9 +191,10 @@ function adminQuizQuestionCreate(
     }),
   };
 
-  // Update the quiz with the new question and update its last edited time
   quiz.questions.push(newQuestion);
   quiz.timeLastEdited = getCurrentUnixTimestamp();
+
+  saveData();
 
   // Return the new questionId
   return { questionId: newQuestionId };
@@ -275,46 +208,27 @@ function adminQuizQuestionCreate(
  * @param {number} questionId - The ID of the question to update.
  * @param {QuestionBody} questionBody - The updated question details.
  *
- * @returns {EmptyObject | ErrorObject} - An empty object on success, or an error object.
+ * @throws {ToohakError} If quiz/question not found, user not authorised, or question body is invalid.
+ * @returns {EmptyObject} - An empty object on success.
  */
-function adminQuizQuestionUpdate(
-  userId: number,
-  quizId: number,
-  questionId: number,
-  questionBody: QuestionBody
-): EmptyObject | ErrorObject {
-  // Fetch data
+function adminQuizQuestionUpdate(userId: number, quizId: number, questionId: number, questionBody: QuestionBody): EmptyObject {
   const data: DataStore = getData();
+  const { quiz } = findAndVerifyQuizOwner(userId, quizId);
 
-  // Error handling for verification of ownership and existence of quiz
-  const quizResult = findAndVerifyQuizOwner(userId, quizId);
-  if (hasError(quizResult)) {
-    return quizResult;
-  }
-
-  // Otherwise success case
-  const { quiz } = quizResult;
-
-  // Error handling for invalid question ID
-  const question = quiz.questions.find(quiz => quiz.questionId === questionId);
+  const question = quiz.questions.find(q => q.questionId === questionId);
   if (!question) {
-    return createError(ERROR_TYPES.INVALID_QUESTION_ID, ERROR_MESSAGES.QUESTION_ID_NOT_IN_QUIZ);
+    throw new ToohakError(ERROR_TYPES.INVALID_QUESTION_ID, ERROR_MESSAGES.QUESTION_ID_NOT_IN_QUIZ);
   }
 
-  // Error handling for invalid or valid elements in question body
-  const validationError = validateQuestionBody(questionBody, quiz, questionId);
-  if (validationError) {
-    return validationError;
-  }
+  validateQuestionBody(questionBody, quiz, questionId);
 
-  // --- Success: Update Question ---
   const randomColors = getRandomColours(questionBody.answerOptions.length);
-
   question.question = questionBody.question;
   question.timeLimit = questionBody.timeLimit;
   question.points = questionBody.points;
   question.thumbnailUrl = questionBody.thumbnailUrl;
   question.answerOptions = questionBody.answerOptions.map((a, i) => ({
+    // Try to reuse existing answerId if possible, otherwise generate a new one
     answerId: question.answerOptions[i]?.answerId ?? ++data.answerIdCounter,
     answer: a.answer,
     correct: a.correct,
@@ -322,6 +236,8 @@ function adminQuizQuestionUpdate(
   }));
 
   quiz.timeLastEdited = getCurrentUnixTimestamp();
+
+  saveData();
 
   return {};
 }
@@ -331,19 +247,16 @@ function adminQuizQuestionUpdate(
  *
  * @param {number} userId - The ID of the authenticated user.
  *
- * @returns {QuizListReturn | ErrorObject} - An object containing the user's quiz list, or an error object.
+ * @throws {ToohakError} If user is not found.
+ * @returns {QuizListReturn} - An object containing the user's quiz list.
  */
-function adminQuizList(userId: number): QuizListReturn | ErrorObject {
-  // Fetch data from dataStore.ts
+function adminQuizList(userId: number): QuizListReturn {
   const data: DataStore = getData();
 
-  // Checks if the user exists
-  const user = findUserById(userId);
-  if (!user) {
-    return createError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
+  if (!findUserById(userId)) {
+    throw new ToohakError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
   }
 
-  // Main functionality to create new (not reference) an array to return with list of quizzes
   const quizList = data.quizzes.filter(quiz => quiz.ownerId === userId).map(quiz => ({ quizId: quiz.quizId, name: quiz.name }));
 
   return { quizzes: quizList };
@@ -355,33 +268,17 @@ function adminQuizList(userId: number): QuizListReturn | ErrorObject {
  * @param {number} userId - The ID of the authenticated user.
  * @param {number} quizId - The unique ID of the quiz.
  *
- * @returns {QuizInfo | ErrorObject} - A detailed object about the quiz or an error object.
+ * @throws {ToohakError} If user/quiz not found or user is not authorised.
+ * @returns {QuizInfo} - A detailed object about the quiz.
  */
-function adminQuizInfo(
-  userId: number,
-  quizId: number
-): QuizInfo | ErrorObject {
-  // Check if the user with the given userId exists
-  const user = findUserById(userId);
-
-  // Error handling for UNAUTHORISED user
-  if (!user) {
-    return createError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
+function adminQuizInfo(userId: number, quizId: number): QuizInfo {
+  if (!findUserById(userId)) {
+    throw new ToohakError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
   }
 
-  // Error handling for verification of ownership and existence of quiz
-  const quizResult = findAndVerifyQuizOwner(userId, quizId);
-  if (hasError(quizResult)) {
-    return quizResult;
-  }
-
-  // Otherwise success case
-  const { quiz } = quizResult;
-
-  // Calculate total quiz timeLimit by summing up the timeLimit of each question
+  const { quiz } = findAndVerifyQuizOwner(userId, quizId);
   const totalTimeLimit = quiz.questions.reduce((sum, question) => sum + question.timeLimit, 0);
 
-  // Success case: return the detailed quiz info object
   return {
     quizId: quiz.quizId,
     name: quiz.name,
@@ -414,37 +311,21 @@ function adminQuizInfo(
  * @param {number} quizId - The unique identifier for the quiz.
  * @param {string} description - The new description for the quiz.
  *
- * @returns {EmptyObject | ErrorObject} - An empty object on success, or an error object.
+ * @throws {ToohakError} If user/quiz not found, user not authorised, or description is invalid.
+ * @returns {EmptyObject} - An empty object on success.
 */
-function adminQuizDescriptionUpdate(userId: number, quizId: number, description: string): EmptyObject | ErrorObject {
-  // Check if the user with the given userId exists
-  const user = findUserById(userId);
-
-  // Error handling for UNAUTHORISED user
-  if (!user) {
-    return createError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
+function adminQuizDescriptionUpdate(userId: number, quizId: number, description: string): EmptyObject {
+  if (!findUserById(userId)) {
+    throw new ToohakError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
   }
 
-  // Error handling for verification of ownership and existence of quiz
-  const quizResult = findAndVerifyQuizOwner(userId, quizId);
-  if (hasError(quizResult)) {
-    return quizResult;
-  }
+  const { quiz } = findAndVerifyQuizOwner(userId, quizId);
+  validateQuizDescription(description);
 
-  // Otherwise success case
-  const { quiz } = quizResult;
-
-  // Error handling for invalid quiz description due to invalid length
-  const descError = validateQuizDescription(description);
-  if (descError) {
-    return descError;
-  }
-
-  // Update quiz's description
   quiz.description = description;
-
-  // Update timeLastEdited timestamp
   quiz.timeLastEdited = getCurrentUnixTimestamp();
+
+  saveData();
 
   return {};
 }
@@ -456,30 +337,24 @@ function adminQuizDescriptionUpdate(userId: number, quizId: number, description:
  * @param {number} quizId - The ID of the quiz.
  * @param {string} thumbnailUrl - The URL of the updated thumbnail.
  *
- * @returns {EmptyObject | ErrorObject} - An empty object on success, or an error object.
+ * @throws {ToohakError} If user/quiz not found, user not authorised, or URL is invalid.
+ * @returns {EmptyObject} - An empty object on success.
  */
-function adminQuizThumbnailUpdate(userId: number, quizId: number, thumbnailUrl: string): EmptyObject | ErrorObject {
-  // Error handling for verification of ownership and existence of quiz
-  const quizResult = findAndVerifyQuizOwner(userId, quizId);
-  if (hasError(quizResult)) {
-    return quizResult;
-  }
+function adminQuizThumbnailUpdate(userId: number, quizId: number, thumbnailUrl: string): EmptyObject {
+  const { quiz } = findAndVerifyQuizOwner(userId, quizId);
 
-  // Otherwise success case
-  const { quiz } = quizResult;
-
-  // Error handling for invalid extension or protocol in URL
   const lowercaseUrl = thumbnailUrl.toLowerCase();
   const hasValidExtension = VALIDATION.THUMBNAIL.VALID_EXTENSIONS.some((ext: string) => lowercaseUrl.endsWith(ext));
   const hasValidProtocol = VALIDATION.THUMBNAIL.VALID_PROTOCOLS.some((proto: string) => lowercaseUrl.startsWith(proto));
 
   if (!hasValidExtension || !hasValidProtocol) {
-    return createError(ERROR_TYPES.INVALID_THUMBNAIL, ERROR_MESSAGES.THUMBNAIL_INVALID_FORMAT);
+    throw new ToohakError(ERROR_TYPES.INVALID_THUMBNAIL, ERROR_MESSAGES.THUMBNAIL_INVALID_FORMAT);
   }
 
-  // Success case and main functionality
   quiz.thumbnailUrl = thumbnailUrl;
   quiz.timeLastEdited = getCurrentUnixTimestamp();
+
+  saveData();
 
   return {};
 }

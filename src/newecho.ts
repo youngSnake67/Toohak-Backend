@@ -1,15 +1,10 @@
 // Do not delete this file
-type ErrorMsg = {
-  error: string;
-  message: string;
-};
+import { ToohakError } from './toohakError';
+import { ERROR_TYPES } from './constants';
 
-function echo(value: string): { value: string } | ErrorMsg {
+function echo(value: string): { value: string } {
   if (value === 'echo') {
-    return {
-      error: 'INVALID_ECHO',
-      message: 'You cannot echo the word echo itself',
-    };
+    throw new ToohakError(ERROR_TYPES.INVALID_ECHO, 'You cannot echo the word echo itself');
   }
 
   return {

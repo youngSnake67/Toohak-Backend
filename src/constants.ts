@@ -35,69 +35,6 @@ export const ERROR_TYPES = {
   MAX_ACTIVE_GAMES: 'MAX_ACTIVE_GAMES',
 };
 
-// User-facing error messages
-export const ERROR_MESSAGES = {
-  // General auth errors
-  SESSION_INVALID: 'Session is empty or invalid.',
-  USER_ID_INVALID: 'The provided userId does not refer to a valid user.',
-
-  // Login errors
-  EMAIL_NONEXISTENT: 'Email address does not exist.',
-  PASSWORD_INCORRECT: 'Wrong password for provided email.',
-
-  // Password update errors
-  OLD_PASSWORD_INCORRECT: 'Old Password is not the correct old password.',
-  NEW_PASSWORD_SAME_AS_OLD: 'Old Password and New Password match exactly.',
-  NEW_PASSWORD_USED_BEFORE: 'New Password has already been used before by this user.',
-
-  // Quiz errors
-  QUESTION_ID_NOT_IN_QUIZ: 'The provided questionId does not exist in this quiz.',
-  THUMBNAIL_INVALID_FORMAT: 'The thumbnailUrl must be a JPG, JPEG, or PNG file and must begin with http:// or https://.',
-
-  // Email validation
-  EMAIL_INVALID_FORMAT: 'The email format is not valid.',
-  EMAIL_TAKEN: 'Email has already been taken.',
-
-  // Password validation
-  PASSWORD_TOO_SHORT: 'Password must be at least 8 characters long.',
-  PASSWORD_FORMAT: 'Password must contain at least one letter and one number.',
-
-  // Quiz & question messages
-  QUIZ_ID_INVALID: 'Quiz ID not found or user does not own quiz.',
-  INVALID_QUIZ_NAME: 'Name must be between 3 and 30 characters long and only contain alphanumeric characters and spaces.',
-  DUPLICATE_QUIZ_NAME: 'Name is already used by another quiz you own.',
-  INVALID_DESCRIPTION: 'Description cannot be more than 100 characters long.',
-  INVALID_QUESTION_LENGTH: 'Question string must be between 5 and 50 characters.',
-  INVALID_QUESTION_POINTS: 'Points must be between 1 and 10.',
-  INVALID_ANSWERS_COUNT: 'Must provide between 2 and 6 answerOptions.',
-  INVALID_ANSWERS_NO_CORRECT: 'At least one answer must be correct.',
-  INVALID_ANSWERS_DUPLICATE: 'Answer strings must not be duplicates.',
-  INVALID_ANSWERS_LENGTH: 'Each answer must be between 1 and 30 characters.',
-  INVALID_TIMELIMIT_POSITIVE: 'Question timeLimit must be a positive number.',
-  INVALID_TIMELIMIT_TOTAL: 'Total quiz timeLimit cannot exceed the configured limit.',
-  INVALID_THUMBNAIL_EMPTY: 'Thumbnail URL cannot be an empty string',
-
-  // Quiz/game start messages
-  QUIZ_IS_EMPTY: 'The quiz does not have any questions in it.',
-  MAX_ACTIVE_GAMES: 'Maximum of 10 active games allowed for this quiz.',
-  INVALID_GAME: 'Invalid game request.',
-};
-
-// Default numerical values for new user registration
-export const AUTH_DEFAULTS = {
-  NUM_SUCCESSFUL_LOGINS: 1,
-  NUM_FAILED_PASSWORDS_ON_SUCCESS: 0,
-};
-
-// HTTP Status Codes
-export const HTTP_STATUS = {
-  OK: 200,
-  BAD_REQUEST: 400,
-  UNAUTHORISED: 401,
-  FORBIDDEN: 403,
-  NOT_FOUND: 404
-};
-
 // Validation constants
 export const VALIDATION = {
   USER: {
@@ -130,6 +67,64 @@ export const VALIDATION = {
     URL_REGEX: /\.(jpg|jpeg|png)$/i,
     VALID_PROTOCOLS: ['http://', 'https://'],
   }
+};
+
+// User-facing error messages
+export const ERROR_MESSAGES = {
+  // General auth errors
+  SESSION_INVALID: 'Session is empty or invalid.',
+  USER_ID_INVALID: 'The provided userId does not refer to a valid user.',
+
+  // Login errors
+  EMAIL_NONEXISTENT: 'Email address does not exist.',
+  PASSWORD_INCORRECT: 'Wrong password for provided email.',
+
+  // Password update errors
+  OLD_PASSWORD_INCORRECT: 'Old Password is not the correct old password.',
+  NEW_PASSWORD_SAME_AS_OLD: 'Old Password and New Password match exactly.',
+  NEW_PASSWORD_USED_BEFORE: 'New Password has already been used before by this user.',
+
+  // Quiz errors
+  QUESTION_ID_NOT_IN_QUIZ: 'The provided questionId does not exist in this quiz.',
+  THUMBNAIL_INVALID_FORMAT: 'The thumbnailUrl must be a JPG, JPEG, or PNG file and must begin with http:// or https://.',
+
+  // Email validation
+  EMAIL_INVALID_FORMAT: 'The email format is not valid.',
+  EMAIL_TAKEN: 'Email has already been taken.',
+
+  // Password validation
+  PASSWORD_TOO_SHORT: `Password must be at least ${VALIDATION.USER.PASSWORD_MIN_LENGTH} characters long.`,
+  PASSWORD_FORMAT: 'Password must contain at least one letter and one number.',
+
+  // Quiz & question messages
+  QUIZ_ID_INVALID: 'Quiz ID not found or user does not own quiz.',
+  INVALID_QUIZ_NAME: `Name must be between ${VALIDATION.QUIZ.NAME_MIN_LENGTH} and ${VALIDATION.QUIZ.NAME_MAX_LENGTH} characters long and only contain alphanumeric characters and spaces.`,
+  DUPLICATE_QUIZ_NAME: 'Name is already used by another quiz you own.',
+  INVALID_DESCRIPTION: `Description cannot be more than ${VALIDATION.QUIZ.DESC_MAX_LENGTH} characters long.`,
+  INVALID_QUESTION_LENGTH: `Question string must be between ${VALIDATION.QUESTION.TEXT_MIN_LENGTH} and ${VALIDATION.QUESTION.TEXT_MAX_LENGTH} characters.`,
+  INVALID_QUESTION_POINTS: `Points must be between ${VALIDATION.QUESTION.POINTS_MIN} and ${VALIDATION.QUESTION.POINTS_MAX}.`,
+  INVALID_ANSWERS_COUNT: `Must provide between ${VALIDATION.QUESTION.ANSWERS_MIN_COUNT} and ${VALIDATION.QUESTION.ANSWERS_MAX_COUNT} answerOptions.`,
+  INVALID_ANSWERS_NO_CORRECT: 'At least one answer must be correct.',
+  INVALID_ANSWERS_DUPLICATE: 'Answer strings must not be duplicates.',
+  INVALID_ANSWERS_LENGTH: `Each answer must be between ${VALIDATION.QUESTION.ANSWER_TEXT_MIN_LENGTH} and ${VALIDATION.QUESTION.ANSWER_TEXT_MAX_LENGTH} characters.`,
+  INVALID_TIMELIMIT_POSITIVE: 'Question timeLimit must be a positive number.',
+  INVALID_TIMELIMIT_TOTAL: `Total quiz timeLimit cannot exceed the configured limit of ${VALIDATION.QUIZ.TOTAL_TIME_LIMIT_SECONDS} seconds.`,
+  INVALID_THUMBNAIL_EMPTY: 'Thumbnail URL cannot be an empty string',
+};
+
+// Default numerical values for new user registration
+export const AUTH_DEFAULTS = {
+  NUM_SUCCESSFUL_LOGINS: 1,
+  NUM_FAILED_PASSWORDS_ON_SUCCESS: 0,
+};
+
+// HTTP Status Codes
+export const HTTP_STATUS = {
+  OK: 200,
+  BAD_REQUEST: 400,
+  UNAUTHORISED: 401,
+  FORBIDDEN: 403,
+  NOT_FOUND: 404
 };
 
 // Routes
