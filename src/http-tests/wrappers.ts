@@ -351,3 +351,27 @@ export function reqQuizQuestionRemove(session: string, quizId: number, questionI
     statusCode: res.statusCode
   };
 }
+
+/**
+ * Wrapper for starting a new game for a quiz (Iteration 3)
+ *
+ * Sends HTTP POST request to /v1/admin/quiz/:quizid/game/start route
+ *
+ * @param {string} session - The session string for authentication
+ * @param {number} quizId - The ID of the quiz to start a game for
+ * @param {object} body - The request body containing autoStartNum
+ *
+ * @returns {RequestResult}
+ */
+export function reqGameStart(session: string, quizId: number, body: { autoStartNum: number }): RequestResult {
+  const res = request(
+    'POST' as HttpVerb,
+    SERVER_URL + PATH_QUIZ + '/' + quizId.toString() + '/game/start',
+    { headers: { session }, json: body }
+  );
+
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode,
+  };
+}

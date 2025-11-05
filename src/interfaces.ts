@@ -141,11 +141,11 @@ export interface DataStore {
   quizzes: StoredQuiz[];
   sessions: Session[];
   games: StoredGame[];
-  playerIdCounter: number;
   quizIdCounter: number;
   questionIdCounter: number;
   answerIdCounter: number;
   gameIdCounter: number;
+  playerIdCounter: number;
 }
 
 // API Return Types
