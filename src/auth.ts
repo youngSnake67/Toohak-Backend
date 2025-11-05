@@ -1,8 +1,7 @@
 import { getData } from './dataStore';
-import { DataStore, StoredUser, EmptyObject, ErrorObject, AuthSuccess, UserDetails } from './interfaces';
+import { DataStore, StoredUser, EmptyObject, AuthSuccess, UserDetails } from './interfaces';
 import { generateSessionId, getUserIdFromSession, removeSession } from './sessions';
 import {
-  createError,
   findUserById,
   findUserByEmail,
   validateEmail,
@@ -11,6 +10,7 @@ import {
 } from './helpers';
 import { AUTH_DEFAULTS, ERROR_MESSAGES, ERROR_TYPES, NameType } from './constants';
 import bcrypt from 'bcrypt';
+import { ToohakError } from './toohakError';
 
 /**
  * Given a registered user's email and password, returns their sessionId.
@@ -18,15 +18,15 @@ import bcrypt from 'bcrypt';
  * @param {string} email - A string containing the user's email.
  * @param {string} password - A string containing the user's password.
  *
- * @returns {ErrorObject | AuthSuccess} - On success, an object containing the new sessionId.
- *                                        On failure, an error object.
+ * @throws {ToohakError} If credentials are invalid.
+ * @returns {AuthSuccess} - On success, an object containing the new sessionId.
  */
-function adminAuthLogin(email: string, password: string): ErrorObject | AuthSuccess {
+function adminAuthLogin(email: string, password: string): AuthSuccess {
   const data: DataStore = getData();
   const user = findUserByEmail(email);
 
   if (!user) {
-    return createError(ERROR_TYPES.INVALID_CREDENTIALS, ERROR_MESSAGES.EMAIL_NONEXISTENT);
+    throw new ToohakError(ERROR_TYPES.INVALID_CREDENTIALS, ERROR_MESSAGES.EMAIL_NONEXISTENT);
   }
 
   // compare the password hashed and password and extract salt and hash to check
@@ -34,7 +34,7 @@ function adminAuthLogin(email: string, password: string): ErrorObject | AuthSucc
 
   if (!passwordMatches) {
     user.numFailedPasswordsSinceLastLogin++;
-    return createError(ERROR_TYPES.INVALID_CREDENTIALS, ERROR_MESSAGES.PASSWORD_INCORRECT);
+    throw new ToohakError(ERROR_TYPES.INVALID_CREDENTIALS, ERROR_MESSAGES.PASSWORD_INCORRECT);
   }
 
   // Successful login
@@ -57,11 +57,12 @@ function adminAuthLogin(email: string, password: string): ErrorObject | AuthSucc
  *
  * @param {string} session - A string containing the user's session token.
  *
- * @returns {EmptyObject | ErrorObject} - Returns an empty object on success, otherwise an error object.
+ * @throws {ToohakError} If the session is invalid.
+ * @returns {EmptyObject} - Returns an empty object on success.
  */
-function adminAuthLogout(session: string): EmptyObject | ErrorObject {
+function adminAuthLogout(session: string): EmptyObject {
   if (!getUserIdFromSession(session)) {
-    return createError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.SESSION_INVALID);
+    throw new ToohakError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.SESSION_INVALID);
   }
 
   removeSession(session);
@@ -76,28 +77,19 @@ function adminAuthLogout(session: string): EmptyObject | ErrorObject {
  * @param {string} nameFirst - The new first name for the user.
  * @param {string} nameLast - The new last name for the user.
  *
- * @returns {EmptyObject | ErrorObject} - Returns an empty object on success, otherwise an error object.
+ * @throws {ToohakError} If the userId is invalid or any new details are invalid.
+ * @returns {EmptyObject} - Returns an empty object on success.
  */
-function adminUserDetailsUpdate(userId: number, email: string, nameFirst: string, nameLast: string): EmptyObject | ErrorObject {
+function adminUserDetailsUpdate(userId: number, email: string, nameFirst: string, nameLast: string): EmptyObject {
   const user = findUserById(userId);
   if (!user) {
-    return createError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
+    throw new ToohakError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
   }
 
-  const emailError = validateEmail(email, userId);
-  if (emailError) {
-    return emailError;
-  }
-
-  const firstNameError = validateName(nameFirst, NameType.FIRST);
-  if (firstNameError) {
-    return firstNameError;
-  }
-
-  const lastNameError = validateName(nameLast, NameType.LAST);
-  if (lastNameError) {
-    return lastNameError;
-  }
+  // These helper functions will now throw an error if validation fails
+  validateEmail(email, userId);
+  validateName(nameFirst, NameType.FIRST);
+  validateName(nameLast, NameType.LAST);
 
   // Update user details
   user.email = email;
@@ -114,38 +106,42 @@ function adminUserDetailsUpdate(userId: number, email: string, nameFirst: string
  * @param {string} oldPassword - The user's current password.
  * @param {string} newPassword - The user's desired new password.
  *
- * @returns {EmptyObject | ErrorObject} - Returns an empty object on success, otherwise an error object.
+ * @throws {ToohakError} If userId is invalid or passwords do not meet criteria.
+ * @returns {EmptyObject} - Returns an empty object on success.
  */
-function adminUserPasswordUpdate(userId: number, oldPassword: string, newPassword: string): EmptyObject | ErrorObject {
+function adminUserPasswordUpdate(userId: number, oldPassword: string, newPassword: string): EmptyObject {
   const user = findUserById(userId);
   if (!user) {
-    return createError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
+    throw new ToohakError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
   }
 
   // check that password matches
   const oldPasswordMatches = bcrypt.compareSync(oldPassword, user.password);
 
   if (!oldPasswordMatches) {
-    return createError(ERROR_TYPES.INVALID_OLD_PASSWORD, ERROR_MESSAGES.OLD_PASSWORD_INCORRECT);
+    throw new ToohakError(ERROR_TYPES.INVALID_OLD_PASSWORD, ERROR_MESSAGES.OLD_PASSWORD_INCORRECT);
   }
 
   // stop them from reusing same password
   const samePassword = bcrypt.compareSync(newPassword, user.password);
 
   if (samePassword) {
-    return createError(ERROR_TYPES.INVALID_NEW_PASSWORD, ERROR_MESSAGES.NEW_PASSWORD_SAME_AS_OLD);
+    throw new ToohakError(ERROR_TYPES.INVALID_NEW_PASSWORD, ERROR_MESSAGES.NEW_PASSWORD_SAME_AS_OLD);
   }
 
   for (const oldHash of user.passwordHistory) {
     if (bcrypt.compareSync(newPassword, oldHash)) {
-      return createError(ERROR_TYPES.INVALID_NEW_PASSWORD, ERROR_MESSAGES.NEW_PASSWORD_USED_BEFORE);
+      throw new ToohakError(ERROR_TYPES.INVALID_NEW_PASSWORD, ERROR_MESSAGES.NEW_PASSWORD_USED_BEFORE);
     }
   }
 
-  const passwordFormatError = validatePassword(newPassword);
-  if (passwordFormatError) {
-    // Re-create the error with the correct type
-    return createError(ERROR_TYPES.INVALID_NEW_PASSWORD, passwordFormatError.message);
+  try {
+    validatePassword(newPassword);
+  } catch (e) {
+    if (e instanceof ToohakError) {
+      throw new ToohakError(ERROR_TYPES.INVALID_NEW_PASSWORD, e.message);
+    }
+    throw e;
   }
 
   const salt = 8;
@@ -158,6 +154,7 @@ function adminUserPasswordUpdate(userId: number, oldPassword: string, newPasswor
   return {};
 }
 
+
 /**
  * Registers a new user and creates a new session for them.
  *
@@ -166,31 +163,17 @@ function adminUserPasswordUpdate(userId: number, oldPassword: string, newPasswor
  * @param {string} nameFirst - The first name of the user.
  * @param {string} nameLast - The last name of the user.
  *
- * @returns {ErrorObject | AuthSuccess} - On success, an object with the new sessionId.
- *                                        On failure, an error object.
+ * @throws {ToohakError} If any of the registration details are invalid.
+ * @returns {AuthSuccess} - On success, an object with the new sessionId.
  */
-function adminAuthRegister(email: string, password: string, nameFirst: string, nameLast: string): ErrorObject | AuthSuccess {
+function adminAuthRegister(email: string, password: string, nameFirst: string, nameLast: string): AuthSuccess {
   const data: DataStore = getData();
 
-  const emailError = validateEmail(email);
-  if (emailError) {
-    return emailError;
-  }
-
-  const passwordError = validatePassword(password);
-  if (passwordError) {
-    return passwordError;
-  }
-
-  const firstNameError = validateName(nameFirst, NameType.FIRST);
-  if (firstNameError) {
-    return firstNameError;
-  }
-
-  const lastNameError = validateName(nameLast, NameType.LAST);
-  if (lastNameError) {
-    return lastNameError;
-  }
+  // These helpers will throw an error if validation fails, stopping execution
+  validateEmail(email);
+  validatePassword(password);
+  validateName(nameFirst, NameType.FIRST);
+  validateName(nameLast, NameType.LAST);
 
   const salt = 8;
   const hashedPassword = bcrypt.hashSync(password, salt);
@@ -223,14 +206,14 @@ function adminAuthRegister(email: string, password: string, nameFirst: string, n
  *
  * @param {number} userId - The ID of the authenticated user.
  *
- * @returns {UserDetails | ErrorObject} - On success, an object containing the user's details.
- *                                        On failure, an error object.
+ * @throws {ToohakError} If the user is not found.
+ * @returns {UserDetails} - On success, an object containing the user's details.
  */
-function adminUserDetails(userId: number): UserDetails | ErrorObject {
+function adminUserDetails(userId: number): UserDetails {
   const user = findUserById(userId);
 
   if (!user) {
-    return createError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
+    throw new ToohakError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
   }
 
   return {

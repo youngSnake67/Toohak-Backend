@@ -1,7 +1,8 @@
 import { adminAuthRegister, adminUserPasswordUpdate, adminAuthLogin } from '../auth';
+import { ToohakError } from '../toohakError';
 import { clear } from '../other';
 import { getUserIdFromSession } from '../sessions';
-import { AuthSuccess, ErrorObject } from '../interfaces';
+import { AuthSuccess } from '../interfaces';
 import { ERROR_TYPES } from '../constants';
 
 // Main user variables
@@ -50,12 +51,14 @@ describe('Success Case Tests', () => {
     const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST) as AuthSuccess;
     const userId = getUserIdFromSession(user.session) as number;
     adminUserPasswordUpdate(userId, USER_PASSWORD, NEW_USER_PASSWORD);
-    const login = adminAuthLogin(USER_EMAIL, USER_PASSWORD) as ErrorObject;
-
-    expect(login).toStrictEqual({
-      error: ERROR_TYPES.INVALID_CREDENTIALS,
-      message: expect.any(String)
-    });
+    try {
+      adminAuthLogin(USER_EMAIL, USER_PASSWORD);
+      fail('Expected error to be thrown');
+    } catch (err) {
+      expect(err).toBeInstanceOf(ToohakError);
+      expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.INVALID_CREDENTIALS);
+      expect((err as ToohakError).message).toStrictEqual(expect.any(String));
+    }
   });
 });
 
@@ -69,36 +72,42 @@ describe('Error case tests', () => {
   // i.e. UNAUTHORISED due to non-existent email
   test('Attempt to update the password of a non-existent email or user', () => {
     const invalidUserId = -1;
-    const update = adminUserPasswordUpdate(invalidUserId, USER_PASSWORD, NEW_USER_PASSWORD) as ErrorObject;
-
-    expect(update).toStrictEqual({
-      error: ERROR_TYPES.UNAUTHORISED,
-      message: expect.any(String)
-    });
+    try {
+      adminUserPasswordUpdate(invalidUserId, USER_PASSWORD, NEW_USER_PASSWORD);
+      fail('Expected error to be thrown');
+    } catch (err) {
+      expect(err).toBeInstanceOf(ToohakError);
+      expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.UNAUTHORISED);
+      expect((err as ToohakError).message).toStrictEqual(expect.any(String));
+    }
   });
 
   // Error handling for if the user tries to update their password with the incorrect old password
   test('Fails to update passwords if the given old password is incorrect', () => {
     const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST) as AuthSuccess;
     const userId = getUserIdFromSession(user.session) as number;
-    const update = adminUserPasswordUpdate(userId, WRONG_USER_PASSWORD, NEW_USER_PASSWORD) as ErrorObject;
-
-    expect(update).toStrictEqual({
-      error: ERROR_TYPES.INVALID_OLD_PASSWORD,
-      message: expect.any(String)
-    });
+    try {
+      adminUserPasswordUpdate(userId, WRONG_USER_PASSWORD, NEW_USER_PASSWORD);
+      fail('Expected error to be thrown');
+    } catch (err) {
+      expect(err).toBeInstanceOf(ToohakError);
+      expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.INVALID_OLD_PASSWORD);
+      expect((err as ToohakError).message).toStrictEqual(expect.any(String));
+    }
   });
 
   // Error handling for if the user attempts to update the new password as the same as the old password
   test('Fails when newPassword is the same as oldPassword', () => {
     const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST) as AuthSuccess;
     const userId = getUserIdFromSession(user.session) as number;
-    const update = adminUserPasswordUpdate(userId, USER_PASSWORD, USER_PASSWORD) as ErrorObject;
-
-    expect(update).toStrictEqual({
-      error: ERROR_TYPES.INVALID_NEW_PASSWORD,
-      message: expect.any(String)
-    });
+    try {
+      adminUserPasswordUpdate(userId, USER_PASSWORD, USER_PASSWORD);
+      fail('Expected error to be thrown');
+    } catch (err) {
+      expect(err).toBeInstanceOf(ToohakError);
+      expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.INVALID_NEW_PASSWORD);
+      expect((err as ToohakError).message).toStrictEqual(expect.any(String));
+    }
   });
 
   // Error handling for if the user attempts to update the new password to a password they've used previously
@@ -107,47 +116,55 @@ describe('Error case tests', () => {
     const userId = getUserIdFromSession(user.session) as number;
 
     adminUserPasswordUpdate(userId, USER_PASSWORD, NEW_USER_PASSWORD);
-    const update = adminUserPasswordUpdate(userId, NEW_USER_PASSWORD, USER_PASSWORD) as ErrorObject;
-
-    expect(update).toStrictEqual({
-      error: ERROR_TYPES.INVALID_NEW_PASSWORD,
-      message: expect.any(String)
-    });
+    try {
+      adminUserPasswordUpdate(userId, NEW_USER_PASSWORD, USER_PASSWORD);
+      fail('Expected error to be thrown');
+    } catch (err) {
+      expect(err).toBeInstanceOf(ToohakError);
+      expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.INVALID_NEW_PASSWORD);
+      expect((err as ToohakError).message).toStrictEqual(expect.any(String));
+    }
   });
 
   // Error handling for if the user attempts to update to a new password that is less than 8 characters long
   test('Fails when newPassword is less than 8 characters', () => {
     const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST) as AuthSuccess;
     const userId = getUserIdFromSession(user.session) as number;
-    const update = adminUserPasswordUpdate(userId, USER_PASSWORD, SHORT_PASSWORD) as ErrorObject;
-
-    expect(update).toStrictEqual({
-      error: ERROR_TYPES.INVALID_NEW_PASSWORD,
-      message: expect.any(String)
-    });
+    try {
+      adminUserPasswordUpdate(userId, USER_PASSWORD, SHORT_PASSWORD);
+      fail('Expected error to be thrown');
+    } catch (err) {
+      expect(err).toBeInstanceOf(ToohakError);
+      expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.INVALID_NEW_PASSWORD);
+      expect((err as ToohakError).message).toStrictEqual(expect.any(String));
+    }
   });
 
   // Error handling for if the user attempts to update to a new password that does not have at least one letter
   test('Fails when newPassword does not contain a letter', () => {
     const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST) as AuthSuccess;
     const userId = getUserIdFromSession(user.session) as number;
-    const update = adminUserPasswordUpdate(userId, USER_PASSWORD, NUMBERS_ONLY) as ErrorObject;
-
-    expect(update).toStrictEqual({
-      error: ERROR_TYPES.INVALID_NEW_PASSWORD,
-      message: expect.any(String)
-    });
+    try {
+      adminUserPasswordUpdate(userId, USER_PASSWORD, NUMBERS_ONLY);
+      fail('Expected error to be thrown');
+    } catch (err) {
+      expect(err).toBeInstanceOf(ToohakError);
+      expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.INVALID_NEW_PASSWORD);
+      expect((err as ToohakError).message).toStrictEqual(expect.any(String));
+    }
   });
 
   // Error handling for if the user attempts to update to a new password that does not have at least one number
   test('Fails when newPassword does not contain a number', () => {
     const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST) as AuthSuccess;
     const userId = getUserIdFromSession(user.session) as number;
-    const update = adminUserPasswordUpdate(userId, USER_PASSWORD, LETTERS_ONLY) as ErrorObject;
-
-    expect(update).toStrictEqual({
-      error: ERROR_TYPES.INVALID_NEW_PASSWORD,
-      message: expect.any(String)
-    });
+    try {
+      adminUserPasswordUpdate(userId, USER_PASSWORD, LETTERS_ONLY);
+      fail('Expected error to be thrown');
+    } catch (err) {
+      expect(err).toBeInstanceOf(ToohakError);
+      expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.INVALID_NEW_PASSWORD);
+      expect((err as ToohakError).message).toStrictEqual(expect.any(String));
+    }
   });
 });
