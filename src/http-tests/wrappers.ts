@@ -524,6 +524,25 @@ export function reqPlayerQuestionInfo(playerId: number, questionPosition: number
  */
 export function reqPlayerSubmitAnswer(playerId: number, questionPosition: number, answerIds: number[]): RequestResult {
   const res = request('PUT'as HttpVerb, `${SERVER_URL}${PATH_PLAYER}/${playerId}/question/${questionPosition}/answer`, { json: { answerIds } });
+
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode,
+  };
+}
+
+/**
+ * Wrapper for getting the results for a specific question for a player
+ *
+ * Sends HTTP GET request to /v1/player/:playerid/question/:questionposition/results
+ *
+ * @param {number} playerId - The ID of the player
+ * @param {number} questionPosition - The position of the question (starts at 1)
+ *
+ * @returns {RequestResult}
+ */
+export function reqPlayerQuestionResults(playerId: number, questionPosition: number): RequestResult {
+  const res = request('GET' as HttpVerb, `${SERVER_URL}${PATH_PLAYER}/${playerId}/question/${questionPosition}/results`, {});
   
   return {
     body: JSON.parse(res.body.toString()),
