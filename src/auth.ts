@@ -154,7 +154,6 @@ function adminUserPasswordUpdate(userId: number, oldPassword: string, newPasswor
   return {};
 }
 
-
 /**
  * Registers a new user and creates a new session for them.
  *
