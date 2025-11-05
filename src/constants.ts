@@ -4,6 +4,15 @@ export const NameType = {
   LAST: 'last',
 };
 
+// Game action types
+export const GAME_ACTIONS = {
+  NEXT_QUESTION: 'NEXT_QUESTION',
+  SKIP_COUNTDOWN: 'SKIP_COUNTDOWN',
+  GO_TO_ANSWER: 'GO_TO_ANSWER',
+  GO_TO_FINAL_RESULTS: 'GO_TO_FINAL_RESULTS',
+  END: 'END',
+};
+
 // API error type strings
 export const ERROR_TYPES = {
   // Auth & user errors
@@ -28,6 +37,11 @@ export const ERROR_TYPES = {
   INVALID_ANSWERS: 'INVALID_ANSWERS',
   INVALID_TIMELIMIT: 'INVALID_TIMELIMIT',
   ROUTE_NOT_FOUND: 'ROUTE_NOT_FOUND',
+
+  // Game errors
+  INVALID_GAME_ID: 'INVALID_GAME_ID',
+  INVALID_ACTION: 'INVALID_ACTION',
+  INCOMPATIBLE_GAME_STATE: 'INCOMPATIBLE_GAME_STATE',
 };
 
 // Validation constants
@@ -105,6 +119,11 @@ export const ERROR_MESSAGES = {
   INVALID_TIMELIMIT_POSITIVE: 'Question timeLimit must be a positive number.',
   INVALID_TIMELIMIT_TOTAL: `Total quiz timeLimit cannot exceed the configured limit of ${VALIDATION.QUIZ.TOTAL_TIME_LIMIT_SECONDS} seconds.`,
   INVALID_THUMBNAIL_EMPTY: 'Thumbnail URL cannot be an empty string',
+
+  // Game errors
+  GAME_ID_INVALID: 'Game ID does not refer to a valid game within this quiz.',
+  ACTION_INVALID: 'Action provided is not a valid action.',
+  INCOMPATIBLE_STATE_TRANSITION: 'Action cannot be applied in the current game state.',
 };
 
 // Default numerical values for new user registration
