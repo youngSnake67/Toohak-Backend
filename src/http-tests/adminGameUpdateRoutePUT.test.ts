@@ -89,7 +89,7 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
       reqQuizQuestionCreate(sessionOne, quizIdOne, QUESTION_ONE);
       
       // Start a game
-      const gameResult = reqQuizGameStart(sessionOne, quizIdOne, 0);
+      const gameResult = reqQuizGameStart(sessionOne, quizIdOne, { autoStartNum: 0 });
       gameIdOne = (gameResult.body as { gameId: number }).gameId;
     });
 
@@ -142,7 +142,7 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
       reqQuizQuestionCreate(sessionOne, quizIdOne, QUESTION_ONE);
       
       // Start a game
-      const gameResult = reqQuizGameStart(sessionOne, quizIdOne, 0);
+      const gameResult = reqQuizGameStart(sessionOne, quizIdOne, { autoStartNum: 0 });
       gameIdOne = (gameResult.body as { gameId: number }).gameId;
     });
 
@@ -163,7 +163,7 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
     });
   });
 
-  // State Transition Logic Tests (INCOMPATIBLE_GAME_STATE)
+    // State Transition Logic Tests
   describe('State Transition Logic Tests (INCOMPATIBLE_GAME_STATE)', () => {
     let sessionOne: string;
     let quizIdOne: number;
@@ -187,7 +187,7 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
       reqQuizQuestionCreate(sessionOne, quizIdOne, QUESTION_TWO);
       
       // Start a game
-      const gameResult = reqQuizGameStart(sessionOne, quizIdOne, 0);
+      const gameResult = reqQuizGameStart(sessionOne, quizIdOne, { autoStartNum: 0 });
       gameIdOne = (gameResult.body as { gameId: number }).gameId;
     });
 
@@ -275,7 +275,7 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
       reqQuizQuestionCreate(sessionOne, quizIdOne, QUESTION_TWO);
       
       // Start a game
-      const gameResult = reqQuizGameStart(sessionOne, quizIdOne, 0);
+      const gameResult = reqQuizGameStart(sessionOne, quizIdOne, { autoStartNum: 0 });
       gameIdOne = (gameResult.body as { gameId: number }).gameId;
     });
 
