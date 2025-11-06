@@ -162,6 +162,7 @@ export const ROUTES = {
       },
       GAME: {
         START: '/v1/admin/quiz/:quizid/game/start',
+        LIST: '/v1/admin/quiz/:quizid/games'
       }
     },
   },

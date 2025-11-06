@@ -11,7 +11,7 @@ import { clear, saveData, loadData } from './other';
 import { ToohakError } from './toohakError';
 import { adminAuthLogin, adminAuthLogout, adminAuthRegister, adminUserDetails, adminUserDetailsUpdate, adminUserPasswordUpdate } from './auth';
 import { ERROR_TYPES, ERROR_MESSAGES, HTTP_STATUS, ROUTES, HEADERS } from './constants';
-import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizNameUpdate, adminQuizQuestionCreate, adminQuizThumbnailUpdate, adminQuizQuestionUpdate, adminQuizQuestionRemove, adminQuizGameStart } from './quiz';
+import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizNameUpdate, adminQuizQuestionCreate, adminQuizThumbnailUpdate, adminQuizQuestionUpdate, adminQuizQuestionRemove, adminQuizGameStart, adminQuizGameList } from './quiz';
 import { validateSession, getUserIdFromSession } from './sessions';
 import { echo } from './newecho';
 
@@ -46,6 +46,22 @@ const HOST: string = process.env.IP || '127.0.0.1';
 app.get(ROUTES.ECHO, (req: Request, res: Response, next: NextFunction) => {
   try {
     const result = echo(req.query.echo as string);
+    res.status(HTTP_STATUS.OK).json(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+/*
+ * Route: GET /v1/admin/quiz/:quizid/games
+ * Description: Creates a list of active and inactive game Ids of a quiz
+ */
+app.get(ROUTES.ADMIN.QUIZ.GAME.LIST, (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const session = req.header(HEADERS.SESSION);
+    const userId = validateSession(session);
+    let quizId = parseInt(req.params.quizid);
+    const result = adminQuizGameList(userId, quizId);
     res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
     next(err);
@@ -363,6 +379,7 @@ app.post(ROUTES.ADMIN.QUIZ.GAME.START, (req: Request, res: Response) => {
   // Success: return 200 with gameId
   return res.status(HTTP_STATUS.OK).json(result);
 });
+
 // load data at the start of the server
 loadData();
 
