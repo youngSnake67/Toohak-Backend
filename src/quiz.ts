@@ -10,6 +10,7 @@ import {
   StoredQuestion,
   QuestionBody,
   StoredGame,
+  GameIdReturn
 } from './interfaces';
 import {
   findUserById,
@@ -30,17 +31,23 @@ import { saveData } from './other';
 import { ToohakError } from './toohakError';
 
 /**
- * Removes a specified question from a given quiz.
- *
- * @param {number} userId - The ID of the authenticated user.
- * @param {number} quizId - The numeric identifier of the quiz.
- * @param {number} questionId - The ID of the question to remove.
- *
- * @throws {ToohakError} If quiz/question is not found or user is not authorised.
- * @returns {EmptyObject} - An empty object on success.
- */
+* Removes a specified question from a given quiz.
+*
+* @param {number} userId - The ID of the authenticated user.
+* @param {number} quizId - The numeric identifier of the quiz.
+* @param {number} questionId - The ID of the question to remove.
+*
+* @throws {ToohakError} If quiz/question is not found or user is not authorised.
+* @returns {EmptyObject} - An empty object on success.
+*/
 function adminQuizQuestionRemove(userId: number, quizId: number, questionId: number): EmptyObject {
+  const data: DataStore = getData();
   const { quiz } = findAndVerifyQuizOwner(userId, quizId);
+
+  const activeGames = data.games.filter(game => game.quizId === quizId && game.state !== 'END');
+  if (activeGames.length > 0) {
+    throw new ToohakError(ERROR_TYPES.ACTIVE_GAME_EXISTS, ERROR_MESSAGES.ACTIVE_GAME_EXISTS);
+  }
 
   const questionIndex = quiz.questions.findIndex(currQues => currQues.questionId === questionId);
   if (questionIndex === -1) {
@@ -56,15 +63,15 @@ function adminQuizQuestionRemove(userId: number, quizId: number, questionId: num
 }
 
 /**
- * Updates the name of a quiz for an authenticated user.
- *
- * @param {number} userId - The ID of the authenticated user.
- * @param {number} quizId - The numeric identifier of the quiz.
- * @param {string} name - The new name for the quiz.
- *
- * @throws {ToohakError} If user/quiz not found, user not authorised, or name is invalid.
- * @returns {EmptyObject} - An empty object on success.
- */
+* Updates the name of a quiz for an authenticated user.
+*
+* @param {number} userId - The ID of the authenticated user.
+* @param {number} quizId - The numeric identifier of the quiz.
+* @param {string} name - The new name for the quiz.
+*
+* @throws {ToohakError} If user/quiz not found, user not authorised, or name is invalid.
+* @returns {EmptyObject} - An empty object on success.
+*/
 function adminQuizNameUpdate(userId: number, quizId: number, name: string): EmptyObject {
   if (!findUserById(userId)) {
     throw new ToohakError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
@@ -82,14 +89,14 @@ function adminQuizNameUpdate(userId: number, quizId: number, name: string): Empt
 }
 
 /**
- * Deletes a quiz permanently for an authenticated user.
- *
- * @param {number} userId - The ID of the authenticated user.
- * @param {number} quizId - The identifier of the quiz to remove.
- *
- * @throws {ToohakError} If user/quiz not found or user is not authorised.
- * @returns {EmptyObject} - An empty object on success.
- */
+* Deletes a quiz permanently for an authenticated user.
+*
+* @param {number} userId - The ID of the authenticated user.
+* @param {number} quizId - The identifier of the quiz to remove.
+*
+* @throws {ToohakError} If user/quiz not found or user is not authorised or if any active (non-ended) game exists for this quiz.
+* @returns {EmptyObject} - An empty object on success.
+*/
 function adminQuizRemove(userId: number, quizId: number): EmptyObject {
   const data: DataStore = getData();
 
@@ -99,6 +106,12 @@ function adminQuizRemove(userId: number, quizId: number): EmptyObject {
 
   // This will throw an error if the quiz doesn't exist or isn't owned by the user.
   findAndVerifyQuizOwner(userId, quizId);
+
+  // --- NEW LOGIC for v2: Prevent deleting if any active game exists ---
+  const activeGames = data.games.filter(game => game.quizId === quizId && game.state !== 'END');
+  if (activeGames.length > 0) {
+    throw new ToohakError(ERROR_TYPES.ACTIVE_GAME_EXISTS, ERROR_MESSAGES.ACTIVE_GAME_EXISTS);
+  }
 
   const quizIndex: number = data.quizzes.findIndex(quiz => quiz.quizId === quizId);
   // We check index just in case, though findAndVerifyQuizOwner should have caught it.
@@ -112,15 +125,15 @@ function adminQuizRemove(userId: number, quizId: number): EmptyObject {
 }
 
 /**
- * Creates a new quiz for the authenticated user.
- *
- * @param {number} userId - The ID of the authenticated user.
- * @param {string} name - The name of the new quiz.
- * @param {string} description - The description of the new quiz.
- *
- * @throws {ToohakError} If user not found or quiz details are invalid.
- * @returns {QuizIdReturn} - The quizId of the newly created quiz.
- */
+* Creates a new quiz for the authenticated user.
+*
+* @param {number} userId - The ID of the authenticated user.
+* @param {string} name - The name of the new quiz.
+* @param {string} description - The description of the new quiz.
+*
+* @throws {ToohakError} If user not found or quiz details are invalid.
+* @returns {QuizIdReturn} - The quizId of the newly created quiz.
+*/
 function adminQuizCreate(userId: number, name: string, description: string): QuizIdReturn {
   const data: DataStore = getData();
 
@@ -156,15 +169,15 @@ function adminQuizCreate(userId: number, name: string, description: string): Qui
 }
 
 /**
- * Creates a new question for a specified quiz.
- *
- * @param {number} userId - The ID of the authenticated user.
- * @param {number} quizId - The ID of the quiz to add the question to.
- * @param {QuestionBody} questionBody - An object containing the new question's details.
- *
- * @throws {ToohakError} If quiz not found, user not authorised, or question body is invalid.
- * @returns {QuestionIdReturn} - The new question's ID.
- */
+* Creates a new question for a specified quiz.
+*
+* @param {number} userId - The ID of the authenticated user.
+* @param {number} quizId - The ID of the quiz to add the question to.
+* @param {QuestionBody} questionBody - An object containing the new question's details.
+*
+* @throws {ToohakError} If quiz not found, user not authorised, or question body is invalid.
+* @returns {QuestionIdReturn} - The new question's ID.
+*/
 function adminQuizQuestionCreate(userId: number, quizId: number, questionBody: QuestionBody): QuestionIdReturn {
   const data: DataStore = getData();
   const { quiz } = findAndVerifyQuizOwner(userId, quizId);
@@ -201,16 +214,16 @@ function adminQuizQuestionCreate(userId: number, quizId: number, questionBody: Q
 }
 
 /**
- * Updates the details of a specific question within a quiz.
- *
- * @param {number} userId - The ID of the authenticated user.
- * @param {number} quizId - The ID of the quiz containing the question.
- * @param {number} questionId - The ID of the question to update.
- * @param {QuestionBody} questionBody - The updated question details.
- *
- * @throws {ToohakError} If quiz/question not found, user not authorised, or question body is invalid.
- * @returns {EmptyObject} - An empty object on success.
- */
+* Updates the details of a specific question within a quiz.
+*
+* @param {number} userId - The ID of the authenticated user.
+* @param {number} quizId - The ID of the quiz containing the question.
+* @param {number} questionId - The ID of the question to update.
+* @param {QuestionBody} questionBody - The updated question details.
+*
+* @throws {ToohakError} If quiz/question not found, user not authorised, or question body is invalid.
+* @returns {EmptyObject} - An empty object on success.
+*/
 function adminQuizQuestionUpdate(userId: number, quizId: number, questionId: number, questionBody: QuestionBody): EmptyObject {
   const data: DataStore = getData();
   const { quiz } = findAndVerifyQuizOwner(userId, quizId);
@@ -243,13 +256,13 @@ function adminQuizQuestionUpdate(userId: number, quizId: number, questionId: num
 }
 
 /**
- * Returns a list of all the quizzes the authenticated user owns.
- *
- * @param {number} userId - The ID of the authenticated user.
- *
- * @throws {ToohakError} If user is not found.
- * @returns {QuizListReturn} - An object containing the user's quiz list.
- */
+* Returns a list of all the quizzes the authenticated user owns.
+*
+* @param {number} userId - The ID of the authenticated user.
+*
+* @throws {ToohakError} If user is not found.
+* @returns {QuizListReturn} - An object containing the user's quiz list.
+*/
 function adminQuizList(userId: number): QuizListReturn {
   const data: DataStore = getData();
 
@@ -263,14 +276,14 @@ function adminQuizList(userId: number): QuizListReturn {
 }
 
 /**
- * Retrieves all relevant information about a specific quiz for an authenticated user.
- *
- * @param {number} userId - The ID of the authenticated user.
- * @param {number} quizId - The unique ID of the quiz.
- *
- * @throws {ToohakError} If user/quiz not found or user is not authorised.
- * @returns {QuizInfo} - A detailed object about the quiz.
- */
+* Retrieves all relevant information about a specific quiz for an authenticated user.
+*
+* @param {number} userId - The ID of the authenticated user.
+* @param {number} quizId - The unique ID of the quiz.
+*
+* @throws {ToohakError} If user/quiz not found or user is not authorised.
+* @returns {QuizInfo} - A detailed object about the quiz.
+*/
 function adminQuizInfo(userId: number, quizId: number): QuizInfo {
   if (!findUserById(userId)) {
     throw new ToohakError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
@@ -305,14 +318,14 @@ function adminQuizInfo(userId: number, quizId: number): QuizInfo {
 }
 
 /**
- * Updates the description of a quiz for an authenticated user.
- *
- * @param {number} userId - The ID of the authenticated user.
- * @param {number} quizId - The unique identifier for the quiz.
- * @param {string} description - The new description for the quiz.
- *
- * @throws {ToohakError} If user/quiz not found, user not authorised, or description is invalid.
- * @returns {EmptyObject} - An empty object on success.
+* Updates the description of a quiz for an authenticated user.
+*
+* @param {number} userId - The ID of the authenticated user.
+* @param {number} quizId - The unique identifier for the quiz.
+* @param {string} description - The new description for the quiz.
+*
+* @throws {ToohakError} If user/quiz not found, user not authorised, or description is invalid.
+* @returns {EmptyObject} - An empty object on success.
 */
 function adminQuizDescriptionUpdate(userId: number, quizId: number, description: string): EmptyObject {
   if (!findUserById(userId)) {
@@ -331,15 +344,15 @@ function adminQuizDescriptionUpdate(userId: number, quizId: number, description:
 }
 
 /**
- * Updates the thumbnail URL for a quiz.
- *
- * @param {number} userId - The ID of the authenticated user.
- * @param {number} quizId - The ID of the quiz.
- * @param {string} thumbnailUrl - The URL of the updated thumbnail.
- *
- * @throws {ToohakError} If user/quiz not found, user not authorised, or URL is invalid.
- * @returns {EmptyObject} - An empty object on success.
- */
+* Updates the thumbnail URL for a quiz.
+*
+* @param {number} userId - The ID of the authenticated user.
+* @param {number} quizId - The ID of the quiz.
+* @param {string} thumbnailUrl - The URL of the updated thumbnail.
+*
+* @throws {ToohakError} If user/quiz not found, user not authorised, or URL is invalid.
+* @returns {EmptyObject} - An empty object on success.
+*/
 function adminQuizThumbnailUpdate(userId: number, quizId: number, thumbnailUrl: string): EmptyObject {
   const { quiz } = findAndVerifyQuizOwner(userId, quizId);
 
@@ -357,6 +370,79 @@ function adminQuizThumbnailUpdate(userId: number, quizId: number, thumbnailUrl: 
   saveData();
 
   return {};
+}
+
+/**
+* Start a new game session for a quiz.
+*
+* Copies the quiz so that edits during an active game do not affect the game.
+*
+* @param {number} userId - The ID of the user starting the game
+* @param {number} quizId - The ID of the quiz to start a game for
+* @param {number} autoStartNum - Number of players to auto-start with (max 50)
+*
+* @throws {ToohakError} UNAUTHORISED - If user ID is invalid
+* @throws {ToohakError} INVALID_QUIZ_ID - If quiz doesn't exist or user doesn't own it
+* @throws {ToohakError} QUIZ_IS_EMPTY - If quiz has no questions
+* @throws {ToohakError} INVALID_GAME - If autoStartNum exceeds 50
+* @throws {ToohakError} MAX_ACTIVE_GAMES - If 10 or more active games exist for this quiz
+*
+* @returns {GameIdReturn} - Object containing the new game ID
+*/
+function adminQuizGameStart(userId: number, quizId: number, autoStartNum: number): GameIdReturn {
+  const data = getData();
+
+  // Check user exists
+  const user = findUserById(userId);
+  if (!user) {
+    throw new ToohakError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
+  }
+
+  // Verify quiz ownership
+  const { quiz } = findAndVerifyQuizOwner(userId, quizId);
+
+  // Check quiz has questions
+  if (!quiz.questions || quiz.questions.length === 0) {
+    throw new ToohakError(ERROR_TYPES.QUIZ_IS_EMPTY, ERROR_MESSAGES.QUIZ_IS_EMPTY);
+  }
+
+  // Validate autoStartNum (max 50)
+  if (autoStartNum > 50) {
+    throw new ToohakError(ERROR_TYPES.INVALID_GAME, ERROR_MESSAGES.INVALID_GAME);
+  }
+
+  // Check max active games (10)
+  const activeGames = data.games.filter(g => g.quizId === quizId && g.state !== 'END');
+  if (activeGames.length >= 10) {
+    throw new ToohakError(ERROR_TYPES.MAX_ACTIVE_GAMES, ERROR_MESSAGES.MAX_ACTIVE_GAMES);
+  }
+
+  // Increment game counter
+  data.gameIdCounter += 1;
+  const newGameId = data.gameIdCounter;
+
+  // Deep copy quiz questions
+  const copiedQuestions = quiz.questions.map(q => ({
+    ...q,
+    answerOptions: q.answerOptions.map(a => ({ ...a })),
+  }));
+
+  // Create new game object
+  const newGame: StoredGame = {
+    gameId: newGameId,
+    quizId: quiz.quizId,
+    ownerId: userId,
+    questions: copiedQuestions,
+    state: 'LOBBY',
+    atQuestion: 0,
+    players: [],
+    questionOpenTime: 0,
+  };
+
+  data.games.push(newGame);
+  saveData();
+
+  return { gameId: newGame.gameId };
 }
 
 /**
@@ -517,5 +603,6 @@ export {
   adminQuizQuestionRemove,
   adminQuizThumbnailUpdate,
   adminQuizQuestionUpdate,
-  adminQuizGameStateUpdate,
+  adminQuizGameStart,
+  adminQuizGameStateUpdate
 };

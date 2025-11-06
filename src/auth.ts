@@ -9,6 +9,7 @@ import {
   validatePassword
 } from './helpers';
 import { AUTH_DEFAULTS, ERROR_MESSAGES, ERROR_TYPES, NameType } from './constants';
+import bcrypt from 'bcrypt';
 import { ToohakError } from './toohakError';
 
 /**
@@ -28,7 +29,10 @@ function adminAuthLogin(email: string, password: string): AuthSuccess {
     throw new ToohakError(ERROR_TYPES.INVALID_CREDENTIALS, ERROR_MESSAGES.EMAIL_NONEXISTENT);
   }
 
-  if (user.password !== password) {
+  // compare the password hashed and password and extract salt and hash to check
+  const passwordMatches = bcrypt.compareSync(password, user.password);
+
+  if (!passwordMatches) {
     user.numFailedPasswordsSinceLastLogin++;
     throw new ToohakError(ERROR_TYPES.INVALID_CREDENTIALS, ERROR_MESSAGES.PASSWORD_INCORRECT);
   }
@@ -111,32 +115,41 @@ function adminUserPasswordUpdate(userId: number, oldPassword: string, newPasswor
     throw new ToohakError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
   }
 
-  if (user.password !== oldPassword) {
+  // check that password matches
+  const oldPasswordMatches = bcrypt.compareSync(oldPassword, user.password);
+
+  if (!oldPasswordMatches) {
     throw new ToohakError(ERROR_TYPES.INVALID_OLD_PASSWORD, ERROR_MESSAGES.OLD_PASSWORD_INCORRECT);
   }
 
-  if (oldPassword === newPassword) {
+  // stop them from reusing same password
+  const samePassword = bcrypt.compareSync(newPassword, user.password);
+
+  if (samePassword) {
     throw new ToohakError(ERROR_TYPES.INVALID_NEW_PASSWORD, ERROR_MESSAGES.NEW_PASSWORD_SAME_AS_OLD);
   }
 
-  if (user.passwordHistory.includes(newPassword)) {
-    throw new ToohakError(ERROR_TYPES.INVALID_NEW_PASSWORD, ERROR_MESSAGES.NEW_PASSWORD_USED_BEFORE);
+  for (const oldHash of user.passwordHistory) {
+    if (bcrypt.compareSync(newPassword, oldHash)) {
+      throw new ToohakError(ERROR_TYPES.INVALID_NEW_PASSWORD, ERROR_MESSAGES.NEW_PASSWORD_USED_BEFORE);
+    }
   }
 
   try {
     validatePassword(newPassword);
   } catch (e) {
-    // Catch the generic password error
     if (e instanceof ToohakError) {
       throw new ToohakError(ERROR_TYPES.INVALID_NEW_PASSWORD, e.message);
     }
-    // Re-throw any other unexpected error if not ToohakError
     throw e;
   }
 
+  const salt = 8;
+  const newHashedPassword = bcrypt.hashSync(newPassword, salt);
+
   // Update password and history
-  user.passwordHistory.push(oldPassword);
-  user.password = newPassword;
+  user.passwordHistory.push(user.password);
+  user.password = newHashedPassword;
 
   return {};
 }
@@ -161,10 +174,13 @@ function adminAuthRegister(email: string, password: string, nameFirst: string, n
   validateName(nameFirst, NameType.FIRST);
   validateName(nameLast, NameType.LAST);
 
+  const salt = 8;
+  const hashedPassword = bcrypt.hashSync(password, salt);
+
   const newUser: StoredUser = {
     userId: data.users.length + 1,
     email,
-    password,
+    password: hashedPassword,
     nameFirst,
     nameLast,
     passwordHistory: [],

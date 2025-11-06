@@ -10,9 +10,9 @@ import process from 'process';
 import { clear, saveData, loadData } from './other';
 import { ToohakError } from './toohakError';
 import { adminAuthLogin, adminAuthLogout, adminAuthRegister, adminUserDetails, adminUserDetailsUpdate, adminUserPasswordUpdate } from './auth';
-import { ERROR_TYPES, HTTP_STATUS, ROUTES, HEADERS } from './constants';
-import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizNameUpdate, adminQuizQuestionCreate, adminQuizThumbnailUpdate, adminQuizQuestionUpdate, adminQuizQuestionRemove } from './quiz';
-import { validateSession } from './sessions';
+import { ERROR_TYPES, ERROR_MESSAGES, HTTP_STATUS, ROUTES, HEADERS } from './constants';
+import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizNameUpdate, adminQuizQuestionCreate, adminQuizThumbnailUpdate, adminQuizQuestionUpdate, adminQuizQuestionRemove, adminQuizGameStart } from './quiz';
+import { validateSession, getUserIdFromSession } from './sessions';
 import { echo } from './newecho';
 
 // Set up web app
@@ -68,10 +68,10 @@ app.post(ROUTES.ADMIN.AUTH.LOGOUT, (req: Request, res: Response, next: NextFunct
 });
 
 /*
- * Route: DELETE /v1/admin/quiz/:quizid/question/:questionid
+ * Route: DELETE /v2/admin/quiz/:quizid/question/:questionid
  * Description: Deletes a question from the given quiz owned by the logged-in user.
  */
-app.delete(ROUTES.ADMIN.QUIZ.QUESTION.BY_ID, (req: Request, res: Response, next: NextFunction) => {
+app.delete(ROUTES.ADMIN.QUIZ.QUESTION.BY_ID2, (req: Request, res: Response, next: NextFunction) => {
   try {
     const session = req.header(HEADERS.SESSION);
     const quizId = parseInt(req.params.quizid);
@@ -134,10 +134,10 @@ app.put(ROUTES.ADMIN.USER.DETAILS, (req: Request, res: Response, next: NextFunct
 });
 
 /*
- * Route: DELETE /v1/admin/quiz/:quizid
- * Description: deletes a quiz from a given user's set of quizzes.
+ * Route: DELETE /v2/admin/quiz/:quizid
+ * Description: Deletes a quiz owned by the logged-in user, but prevents deletion if any active game exists.
  */
-app.delete(ROUTES.ADMIN.QUIZ.BY_ID, (req: Request, res: Response, next: NextFunction) => {
+app.delete(ROUTES.ADMIN.QUIZ.BY_ID2, (req: Request, res: Response, next: NextFunction) => {
   try {
     const session = req.header(HEADERS.SESSION);
     const quizId = parseInt(req.params.quizid);
@@ -323,6 +323,46 @@ app.put(ROUTES.ADMIN.QUIZ.QUESTION.BY_ID, (req: Request, res: Response, next: Ne
   }
 });
 
+/*
+ * Route: POST /v1/admin/quiz/:quizid/game/start
+ * Description: Starts a new game for a quiz owned by the logged-in user.
+ */
+app.post(ROUTES.ADMIN.QUIZ.GAME.START, (req: Request, res: Response) => {
+  const session = req.header(HEADERS.SESSION);
+
+  // Check session header
+  if (!session) {
+    return res.status(HTTP_STATUS.UNAUTHORISED).json({
+      error: ERROR_TYPES.UNAUTHORISED,
+      message: ERROR_MESSAGES.SESSION_INVALID
+    });
+  }
+
+  const userId = getUserIdFromSession(session);
+  if (userId === null) {
+    return res.status(HTTP_STATUS.UNAUTHORISED).json({
+      error: ERROR_TYPES.UNAUTHORISED,
+      message: ERROR_MESSAGES.SESSION_INVALID
+    });
+  }
+
+  const quizId = parseInt(req.params.quizid);
+  const { autoStartNum } = req.body;
+
+  // Call the core function
+  const result = adminQuizGameStart(userId, quizId, autoStartNum);
+
+  if ('error' in result) {
+    // Map errors to correct HTTP status
+    let status = HTTP_STATUS.BAD_REQUEST;
+    if (result.error === ERROR_TYPES.UNAUTHORISED) status = HTTP_STATUS.UNAUTHORISED;
+    if (result.error === ERROR_TYPES.INVALID_QUIZ_ID) status = HTTP_STATUS.FORBIDDEN;
+    return res.status(status).json(result);
+  }
+
+  // Success: return 200 with gameId
+  return res.status(HTTP_STATUS.OK).json(result);
+});
 // load data at the start of the server
 loadData();
 
@@ -353,6 +393,9 @@ app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
         break;
       case ERROR_TYPES.INVALID_QUIZ_ID:
         status = HTTP_STATUS.FORBIDDEN;
+        break;
+      case ERROR_TYPES.ACTIVE_GAME_EXISTS:
+        status = HTTP_STATUS.BAD_REQUEST;
         break;
       case ERROR_TYPES.ROUTE_NOT_FOUND:
         status = HTTP_STATUS.NOT_FOUND;
