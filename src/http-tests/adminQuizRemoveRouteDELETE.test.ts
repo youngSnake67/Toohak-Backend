@@ -1,4 +1,4 @@
-import { reqQuizCreate, reqAuthRegister, reqQuizRemove, reqQuizList, reqClear, reqGameStart, reqQuizQuestionCreate } from './wrappers';
+import { reqQuizCreate, reqAuthRegister, reqQuizRemove, reqQuizList, reqClear, reqQuizGameStart, reqQuizQuestionCreate } from './wrappers';
 import { AuthSuccess, QuizIdReturn } from '../interfaces';
 import { HTTP_STATUS, ERROR_TYPES } from '../constants';
 
@@ -175,7 +175,7 @@ describe('Tests for reqQuizRemove', () => {
         thumbnailUrl: 'https://example.com/thumb.jpg',
       });
       // Start a game for firstQuiz1
-      const gameRes = reqGameStart(firstUserSession, firstQuiz1, { autoStartNum: 1 });
+      const gameRes = reqQuizGameStart(firstUserSession, firstQuiz1, { autoStartNum: 1 });
       expect(gameRes.statusCode).toBe(HTTP_STATUS.OK);
 
       // Attempt to remove the quiz via v2
