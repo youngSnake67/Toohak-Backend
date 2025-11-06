@@ -3,7 +3,7 @@ import {
   reqAuthRegister,
   reqQuizCreate,
   reqQuizQuestionCreate,
-  reqGameStart,
+  reqQuizGameStart,
 } from './wrappers';
 import { AuthSuccess, QuizIdReturn } from '../interfaces';
 import { HTTP_STATUS, ERROR_TYPES } from '../constants';
@@ -40,7 +40,7 @@ const VALID_QUESTION_BODY = {
 };
 
 // Test Suite: POST /v1/admin/quiz/{quizid}/game/start
-describe('POST /v1/admin/quiz/{quizid}/game/start: reqGameStart', () => {
+describe('POST /v1/admin/quiz/{quizid}/game/start: reqQuizGameStart', () => {
   let session: string;
   let quizId: number;
   let otherQuizId: number;
@@ -67,7 +67,7 @@ describe('POST /v1/admin/quiz/{quizid}/game/start: reqGameStart', () => {
   // --- Success Case ---
   describe('Success Case Tests (200 OK)', () => {
     test('Successfully starts a new game and returns gameId', () => {
-      const res = reqGameStart(session, quizId, { autoStartNum: 3 });
+      const res = reqQuizGameStart(session, quizId, { autoStartNum: 3 });
       expect(res.statusCode).toBe(HTTP_STATUS.OK);
       expect(res.body).toStrictEqual({
         gameId: expect.any(Number),
@@ -77,7 +77,7 @@ describe('POST /v1/admin/quiz/{quizid}/game/start: reqGameStart', () => {
     test('Creates multiple games for the same quiz until limit', () => {
       // Create 10 valid games (should be fine)
       for (let i = 0; i < 10; i++) {
-        const res = reqGameStart(session, quizId, { autoStartNum: 1 });
+        const res = reqQuizGameStart(session, quizId, { autoStartNum: 1 });
         expect(res.statusCode).toBe(HTTP_STATUS.OK);
         expect(res.body).toStrictEqual({ gameId: expect.any(Number) });
       }
@@ -88,7 +88,7 @@ describe('POST /v1/admin/quiz/{quizid}/game/start: reqGameStart', () => {
   describe('Error Case Tests', () => {
     // 401 UNAUTHORISED
     test('Returns 401 when session header is missing', () => {
-      const res = reqGameStart('', quizId, { autoStartNum: 3 });
+      const res = reqQuizGameStart('', quizId, { autoStartNum: 3 });
       expect(res.statusCode).toBe(HTTP_STATUS.UNAUTHORISED);
       expect(res.body).toStrictEqual({
         error: ERROR_TYPES.UNAUTHORISED,
@@ -97,7 +97,7 @@ describe('POST /v1/admin/quiz/{quizid}/game/start: reqGameStart', () => {
     });
 
     test('Returns 401 when session is invalid', () => {
-      const res = reqGameStart('fake-session', quizId, { autoStartNum: 3 });
+      const res = reqQuizGameStart('fake-session', quizId, { autoStartNum: 3 });
       expect(res.statusCode).toBe(HTTP_STATUS.UNAUTHORISED);
       expect(res.body).toStrictEqual({
         error: ERROR_TYPES.UNAUTHORISED,
@@ -107,7 +107,7 @@ describe('POST /v1/admin/quiz/{quizid}/game/start: reqGameStart', () => {
 
     // 403 INVALID_QUIZ_ID
     test('Returns 403 when quizId does not exist', () => {
-      const res = reqGameStart(session, -999, { autoStartNum: 3 });
+      const res = reqQuizGameStart(session, -999, { autoStartNum: 3 });
       expect(res.statusCode).toBe(HTTP_STATUS.FORBIDDEN);
       expect(res.body).toStrictEqual({
         error: ERROR_TYPES.INVALID_QUIZ_ID,
@@ -116,7 +116,7 @@ describe('POST /v1/admin/quiz/{quizid}/game/start: reqGameStart', () => {
     });
 
     test('Returns 403 when quiz belongs to another user', () => {
-      const res = reqGameStart(session, otherQuizId, { autoStartNum: 3 });
+      const res = reqQuizGameStart(session, otherQuizId, { autoStartNum: 3 });
       expect(res.statusCode).toBe(HTTP_STATUS.FORBIDDEN);
       expect(res.body).toStrictEqual({
         error: ERROR_TYPES.INVALID_QUIZ_ID,
@@ -126,7 +126,7 @@ describe('POST /v1/admin/quiz/{quizid}/game/start: reqGameStart', () => {
 
     // 400 INVALID_GAME (autoStartNum > 50)
     test('Returns 400 INVALID_GAME when autoStartNum > 50', () => {
-      const res = reqGameStart(session, quizId, { autoStartNum: 51 });
+      const res = reqQuizGameStart(session, quizId, { autoStartNum: 51 });
       expect(res.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
       expect(res.body).toStrictEqual({
         error: ERROR_TYPES.INVALID_GAME,
@@ -141,7 +141,7 @@ describe('POST /v1/admin/quiz/{quizid}/game/start: reqGameStart', () => {
       const emptyQuizRes = reqQuizCreate(emptySession, 'Empty Quiz', 'no questions');
       const emptyQuizId = (emptyQuizRes.body as QuizIdReturn).quizId;
 
-      const res = reqGameStart(emptySession, emptyQuizId, { autoStartNum: 2 });
+      const res = reqQuizGameStart(emptySession, emptyQuizId, { autoStartNum: 2 });
       expect(res.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
       expect(res.body).toStrictEqual({
         error: ERROR_TYPES.QUIZ_IS_EMPTY,
@@ -153,12 +153,12 @@ describe('POST /v1/admin/quiz/{quizid}/game/start: reqGameStart', () => {
     test('Returns 400 MAX_ACTIVATE_GAMES when more than 10 active games exist', () => {
       // Create 10 games successfully
       for (let i = 0; i < 10; i++) {
-        const res = reqGameStart(session, quizId, { autoStartNum: 1 });
+        const res = reqQuizGameStart(session, quizId, { autoStartNum: 1 });
         expect(res.statusCode).toBe(HTTP_STATUS.OK);
       }
 
       // The 11th should fail
-      const failRes = reqGameStart(session, quizId, { autoStartNum: 1 });
+      const failRes = reqQuizGameStart(session, quizId, { autoStartNum: 1 });
       expect(failRes.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
       expect(failRes.body).toStrictEqual({
         error: ERROR_TYPES.MAX_ACTIVE_GAMES,
