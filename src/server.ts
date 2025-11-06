@@ -405,12 +405,14 @@ app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
         status = HTTP_STATUS.BAD_REQUEST;
         break;
     }
-    return res.status(status).json({ error: errorType, message: err.message });
+    res.status(status).json({ error: errorType, message: err.message });
+  } else {
+    // If the error is not a ToohakError, it's an unexpected server bug.
+    console.error('Unexpected server error:', err);
+    res.status(500).json({ error: 'SERVER_ERROR', message: 'An unexpected internal server error occurred.' });
   }
 
-  // If the error is not a ToohakError, it's an unexpected server bug.
-  console.error('Unexpected server error:', err);
-  return res.status(500).json({ error: 'SERVER_ERROR', message: 'An unexpected internal server error occurred.' });
+  next();
 });
 
 // start server
