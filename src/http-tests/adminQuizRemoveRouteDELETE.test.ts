@@ -1,4 +1,4 @@
-import { reqQuizCreate, reqAuthRegister, reqQuizRemove, reqQuizList, reqClear } from './wrappers';
+import { reqQuizCreate, reqAuthRegister, reqQuizRemove, reqQuizList, reqClear, reqGameStart, reqQuizQuestionCreate } from './wrappers';
 import { AuthSuccess, QuizIdReturn } from '../interfaces';
 import { HTTP_STATUS, ERROR_TYPES } from '../constants';
 
@@ -156,6 +156,33 @@ describe('Tests for reqQuizRemove', () => {
 
       expect(res.body).toStrictEqual({
         error: ERROR_TYPES.INVALID_QUIZ_ID,
+        message: expect.any(String)
+      });
+    });
+  });
+
+  describe('v2 Fail case: ACTIVE_GAME_EXISTS', () => {
+    test('Cannot remove quiz if a game is active', () => {
+      // Add at least one question first
+      reqQuizQuestionCreate(firstUserSession, firstQuiz1, {
+        question: 'Question 1',
+        timeLimit: 30,
+        points: 5,
+        answerOptions: [
+          { answer: 'A', correct: true },
+          { answer: 'B', correct: false }
+        ],
+        thumbnailUrl: 'https://example.com/thumb.jpg',
+      });
+      // Start a game for firstQuiz1
+      const gameRes = reqGameStart(firstUserSession, firstQuiz1, { autoStartNum: 1 });
+      expect(gameRes.statusCode).toBe(HTTP_STATUS.OK);
+
+      // Attempt to remove the quiz via v2
+      const res = reqQuizRemove(firstUserSession, firstQuiz1);
+      expect(res.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
+      expect(res.body).toStrictEqual({
+        error: ERROR_TYPES.ACTIVE_GAME_EXISTS,
         message: expect.any(String)
       });
     });

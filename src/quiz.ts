@@ -93,7 +93,7 @@ function adminQuizNameUpdate(userId: number, quizId: number, name: string): Empt
 * @param {number} userId - The ID of the authenticated user.
 * @param {number} quizId - The identifier of the quiz to remove.
 *
-* @throws {ToohakError} If user/quiz not found or user is not authorised.
+* @throws {ToohakError} If user/quiz not found or user is not authorised or if any active (non-ended) game exists for this quiz.
 * @returns {EmptyObject} - An empty object on success.
 */
 function adminQuizRemove(userId: number, quizId: number): EmptyObject {
@@ -105,6 +105,12 @@ function adminQuizRemove(userId: number, quizId: number): EmptyObject {
 
   // This will throw an error if the quiz doesn't exist or isn't owned by the user.
   findAndVerifyQuizOwner(userId, quizId);
+
+  // --- NEW LOGIC for v2: Prevent deleting if any active game exists ---
+  const activeGames = data.games.filter(game => game.quizId === quizId && game.state !== 'END');
+  if (activeGames.length > 0) {
+    throw new ToohakError(ERROR_TYPES.ACTIVE_GAME_EXISTS, ERROR_MESSAGES.ACTIVE_GAME_EXISTS);
+  }
 
   const quizIndex: number = data.quizzes.findIndex(quiz => quiz.quizId === quizId);
   // We check index just in case, though findAndVerifyQuizOwner should have caught it.

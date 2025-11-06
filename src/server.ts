@@ -134,10 +134,10 @@ app.put(ROUTES.ADMIN.USER.DETAILS, (req: Request, res: Response, next: NextFunct
 });
 
 /*
- * Route: DELETE /v1/admin/quiz/:quizid
- * Description: deletes a quiz from a given user's set of quizzes.
+ * Route: DELETE /v2/admin/quiz/:quizid
+ * Description: Deletes a quiz owned by the logged-in user, but prevents deletion if any active game exists.
  */
-app.delete(ROUTES.ADMIN.QUIZ.BY_ID, (req: Request, res: Response, next: NextFunction) => {
+app.delete(ROUTES.ADMIN.QUIZ.BY_ID2, (req: Request, res: Response, next: NextFunction) => {
   try {
     const session = req.header(HEADERS.SESSION);
     const quizId = parseInt(req.params.quizid);
@@ -393,6 +393,9 @@ app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
         break;
       case ERROR_TYPES.INVALID_QUIZ_ID:
         status = HTTP_STATUS.FORBIDDEN;
+        break;
+      case ERROR_TYPES.ACTIVE_GAME_EXISTS:
+        status = HTTP_STATUS.BAD_REQUEST;
         break;
       case ERROR_TYPES.ROUTE_NOT_FOUND:
         status = HTTP_STATUS.NOT_FOUND;

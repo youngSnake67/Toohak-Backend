@@ -207,7 +207,7 @@ export function reqQuizCreate(session: string, name: string, description: string
  * @returns {RequestResult}
  */
 export function reqQuizRemove(session: string, quizId: number): RequestResult {
-  const res = request('DELETE' as HttpVerb, `${SERVER_URL}${PATH_QUIZ}/${quizId}`, { headers: { session } });
+  const res = request('DELETE' as HttpVerb, `${SERVER_URL}${PATH_QUIZ_V2}/${quizId}`, { headers: { session } });
 
   return {
     body: JSON.parse(res.body.toString()),
