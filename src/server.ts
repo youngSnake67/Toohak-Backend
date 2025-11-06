@@ -11,7 +11,7 @@ import { clear, saveData, loadData } from './other';
 import { ToohakError } from './toohakError';
 import { adminAuthLogin, adminAuthLogout, adminAuthRegister, adminUserDetails, adminUserDetailsUpdate, adminUserPasswordUpdate } from './auth';
 import { ERROR_TYPES, ERROR_MESSAGES, HTTP_STATUS, ROUTES, HEADERS } from './constants';
-import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizNameUpdate, adminQuizQuestionCreate, adminQuizThumbnailUpdate, adminQuizQuestionUpdate, adminQuizQuestionRemove, adminQuizGameStart } from './quiz';
+import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizNameUpdate, adminQuizQuestionCreate, adminQuizThumbnailUpdate, adminQuizQuestionUpdate, adminQuizQuestionRemove, adminQuizGameStart, adminQuizGameStateUpdate } from './quiz';
 import { validateSession, getUserIdFromSession } from './sessions';
 import { echo } from './newecho';
 
@@ -363,6 +363,25 @@ app.post(ROUTES.ADMIN.QUIZ.GAME.START, (req: Request, res: Response) => {
   // Success: return 200 with gameId
   return res.status(HTTP_STATUS.OK).json(result);
 });
+
+/*
+ * Route: PUT /v1/admin/quiz/:quizid/game/:gameid
+ * Description: Updates the state of a game for a quiz owned by the logged-in user.
+ */
+app.put(ROUTES.ADMIN.QUIZ.GAME.BY_ID, (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const session = req.header(HEADERS.SESSION);
+    const quizId = parseInt(req.params.quizid);
+    const gameId = parseInt(req.params.gameid);
+    const { action } = req.body;
+    const userId = validateSession(session);
+    const result = adminQuizGameStateUpdate(userId, quizId, gameId, action);
+    res.status(HTTP_STATUS.OK).json(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
 // load data at the start of the server
 loadData();
 
@@ -405,12 +424,14 @@ app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
         status = HTTP_STATUS.BAD_REQUEST;
         break;
     }
-    return res.status(status).json({ error: errorType, message: err.message });
+    res.status(status).json({ error: errorType, message: err.message });
+  } else {
+    // If the error is not a ToohakError, it's an unexpected server bug.
+    console.error('Unexpected server error:', err);
+    res.status(500).json({ error: 'SERVER_ERROR', message: 'An unexpected internal server error occurred.' });
   }
 
-  // If the error is not a ToohakError, it's an unexpected server bug.
-  console.error('Unexpected server error:', err);
-  return res.status(500).json({ error: 'SERVER_ERROR', message: 'An unexpected internal server error occurred.' });
+  next();
 });
 
 // start server
