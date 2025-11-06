@@ -88,7 +88,7 @@ export const ERROR_MESSAGES = {
   // Quiz errors
   QUESTION_ID_NOT_IN_QUIZ: 'The provided questionId does not exist in this quiz.',
   THUMBNAIL_INVALID_FORMAT: 'The thumbnailUrl must be a JPG, JPEG, or PNG file and must begin with http:// or https://.',
-  ACTIVE_GAME_EXISTS: 'Cannot remove question while a game is in progress.',
+  ACTIVE_GAME_EXISTS: 'Any game for this quiz is not in END state',
 
   // Email validation
   EMAIL_INVALID_FORMAT: 'The email format is not valid.',
@@ -152,6 +152,7 @@ export const ROUTES = {
       BASE: '/v1/admin/quiz',
       LIST: '/v1/admin/quiz/list',
       BY_ID: '/v1/admin/quiz/:quizid',
+      BY_ID2: '/v2/admin/quiz/:quizid',
       NAME: '/v1/admin/quiz/:quizid/name',
       DESCRIPTION: '/v1/admin/quiz/:quizid/description',
       THUMBNAIL: '/v1/admin/quiz/:quizid/thumbnail',
