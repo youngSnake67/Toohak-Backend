@@ -178,6 +178,7 @@ export const ROUTES = {
       },
       GAME: {
         START: '/v1/admin/quiz/:quizid/game/start',
+        BY_ID: '/v1/admin/quiz/:quizid/game/:gameid',
       }
     },
   },
