@@ -1,0 +1,231 @@
+import { getData } from './dataStore';
+import validator from 'validator';
+import { StoredUser, StoredQuiz } from './interfaces';
+import { ToohakError } from './toohakError';
+import { ERROR_TYPES, ERROR_MESSAGES, VALIDATION, VALID_COLOURS, NameType } from './constants';
+
+/**
+ * Generates a specified number of unique, random colours from the valid set.
+ *
+ * @param {number} count - The number of unique colours to generate.
+ *
+ * @returns {string[]} An array of unique colour strings.
+ */
+export function getRandomColours(count: number): string[] {
+  const shuffled = [...VALID_COLOURS].sort(() => 0.5 - Math.random());
+  return shuffled.slice(0, count);
+}
+
+/**
+ * Finds a user by their userId.
+ *
+ * @param {number} userId - The ID of the user to find.
+ *
+ * @returns {StoredUser | undefined} - if found, otherwise undefined.
+ */
+export function findUserById(userId: number): StoredUser | undefined {
+  return getData().users.find(user => user.userId === userId);
+}
+
+/**
+ * Finds a user by their email.
+ *
+ * @param {string} email - The email of the user to find.
+ *
+ * @returns {StoredUser | undefined} - if found, otherwise undefined.
+ */
+export function findUserByEmail(email: string): StoredUser | undefined {
+  return getData().users.find(user => user.email === email);
+}
+
+/**
+ * Finds a quiz by its quizId and verifies whether the user owns that quiz.
+ *
+ * @param {number} userId - The ID of the user who should own the quiz.
+ * @param {number} quizId - The ID of the quiz to find.
+ *
+ * @throws {ToohakError} If the quiz is not found or not owned by the user.
+ * @returns {{ quiz: StoredQuiz }} - An object containing the quiz if found and verified.
+ */
+export function findAndVerifyQuizOwner(userId: number, quizId: number): { quiz: StoredQuiz } {
+  const data = getData();
+  const quiz = data.quizzes.find(q => q.quizId === quizId);
+
+  if (!quiz || quiz.ownerId !== userId) {
+    throw new ToohakError(ERROR_TYPES.INVALID_QUIZ_ID, ERROR_MESSAGES.QUIZ_ID_INVALID);
+  }
+  return { quiz };
+}
+
+/**
+ * Validates the format of an email address and whether it is available.
+ *
+ * @param {string} email - The email to validate.
+ * @param {number} [currentUserId] - ID of the user being updated, to exclude their own email from the availability check.
+ *
+ * @throws {ToohakError} If validation fails.
+ */
+export function validateEmail(email: string, currentUserId?: number): void {
+  if (!validator.isEmail(email)) {
+    throw new ToohakError(ERROR_TYPES.INVALID_EMAIL, ERROR_MESSAGES.EMAIL_INVALID_FORMAT);
+  }
+
+  const emailTaken = getData().users.some(user => user.email === email && user.userId !== currentUserId);
+  if (emailTaken) {
+    throw new ToohakError(ERROR_TYPES.INVALID_EMAIL, ERROR_MESSAGES.EMAIL_TAKEN);
+  }
+}
+
+/**
+ * Validates the format of a user's first or last name.
+ *
+ * @param {string} name - The name string to validate.
+ * @param {string} nameType - A string to customise error message, e.g. 'first' or 'last'.
+ *
+ * @throws {ToohakError} If validation fails.
+ */
+export function validateName(name: string, nameType: string): void {
+  const errorType = nameType === NameType.FIRST ? ERROR_TYPES.INVALID_FIRST_NAME : ERROR_TYPES.INVALID_LAST_NAME;
+
+  if (name.length < VALIDATION.USER.NAME_MIN_LENGTH || name.length > VALIDATION.USER.NAME_MAX_LENGTH) {
+    throw new ToohakError(errorType, `${nameType} name has invalid length`);
+  }
+
+  if (!VALIDATION.USER.NAME_REGEX.test(name)) {
+    throw new ToohakError(errorType, `${nameType} name contains invalid characters`);
+  }
+}
+
+/**
+ * Validates the format of a password.
+ *
+ * @param {string} password - The password string to validate.
+ *
+ * @throws {ToohakError} If validation fails.
+ */
+export function validatePassword(password: string): void {
+  if (password.length < VALIDATION.USER.PASSWORD_MIN_LENGTH) {
+    throw new ToohakError(ERROR_TYPES.INVALID_PASSWORD, ERROR_MESSAGES.PASSWORD_TOO_SHORT);
+  }
+
+  if (!VALIDATION.USER.PASSWORD_LETTER_REGEX.test(password) || !VALIDATION.USER.PASSWORD_NUMBER_REGEX.test(password)) {
+    throw new ToohakError(ERROR_TYPES.INVALID_PASSWORD, ERROR_MESSAGES.PASSWORD_FORMAT);
+  }
+}
+
+/**
+ * Validates the format and uniqueness of a quiz name for a specific user.
+ *
+ * @param {string} name - The quiz name to validate.
+ * @param {number} userId - The ID of the user who owns the quiz.
+ * @param {number} [quizId] - The ID of the quiz being updated, for exclusion from the duplicate check.
+ *
+ * @throws {ToohakError} If validation fails.
+ */
+export function validateQuizName(name: string, userId: number, quizId?: number): void {
+  if (name.length < VALIDATION.QUIZ.NAME_MIN_LENGTH || name.length > VALIDATION.QUIZ.NAME_MAX_LENGTH) {
+    throw new ToohakError(ERROR_TYPES.INVALID_QUIZ_NAME, ERROR_MESSAGES.INVALID_QUIZ_NAME);
+  }
+
+  if (!VALIDATION.QUIZ.NAME_REGEX.test(name)) {
+    throw new ToohakError(ERROR_TYPES.INVALID_QUIZ_NAME, ERROR_MESSAGES.INVALID_QUIZ_NAME);
+  }
+
+  const isDuplicate = getData().quizzes.some(quiz => quiz.ownerId === userId && quiz.name === name && quiz.quizId !== quizId);
+  if (isDuplicate) {
+    throw new ToohakError(ERROR_TYPES.DUPLICATE_QUIZ_NAME, ERROR_MESSAGES.DUPLICATE_QUIZ_NAME);
+  }
+}
+
+/**
+ * Validates the length of a quiz description.
+ *
+ * @param {string} description - The description string to validate.
+ *
+ * @throws {ToohakError} If validation fails.
+ */
+export function validateQuizDescription(description: string): void {
+  if (description.length > VALIDATION.QUIZ.DESC_MAX_LENGTH) {
+    throw new ToohakError(ERROR_TYPES.INVALID_DESCRIPTION, ERROR_MESSAGES.INVALID_DESCRIPTION);
+  }
+}
+
+/**
+ * Validates all properties of a question body object for creating or updating a question.
+ *
+ * @param {object} questionBody - The question object from the request.
+ * @param {StoredQuiz} quiz - The parent quiz object, needed to check total timeLimit.
+ * @param {number} [existingQuestionId] - ID of the question being updated, for timeLimit calculation.
+ *
+ * @throws {ToohakError} If any validation fails.
+ */
+export function validateQuestionBody(
+  questionBody: {
+    question: string;
+    timeLimit: number;
+    points: number;
+    thumbnailUrl: string;
+    answerOptions: { answer: string; correct: boolean }[];
+  },
+  quiz: StoredQuiz,
+  existingQuestionId?: number
+): void {
+  // INVALID_QUESTION validation
+  if (questionBody.question.length < VALIDATION.QUESTION.TEXT_MIN_LENGTH || questionBody.question.length > VALIDATION.QUESTION.TEXT_MAX_LENGTH) {
+    throw new ToohakError(ERROR_TYPES.INVALID_QUESTION, ERROR_MESSAGES.INVALID_QUESTION_LENGTH);
+  }
+  if (questionBody.points < VALIDATION.QUESTION.POINTS_MIN || questionBody.points > VALIDATION.QUESTION.POINTS_MAX) {
+    throw new ToohakError(ERROR_TYPES.INVALID_QUESTION, ERROR_MESSAGES.INVALID_QUESTION_POINTS);
+  }
+
+  // INVALID_ANSWERS validation
+  const { answerOptions } = questionBody;
+  if (answerOptions.length < VALIDATION.QUESTION.ANSWERS_MIN_COUNT || answerOptions.length > VALIDATION.QUESTION.ANSWERS_MAX_COUNT) {
+    throw new ToohakError(ERROR_TYPES.INVALID_ANSWERS, ERROR_MESSAGES.INVALID_ANSWERS_COUNT);
+  }
+  if (!answerOptions.some(answer => answer.correct)) {
+    throw new ToohakError(ERROR_TYPES.INVALID_ANSWERS, ERROR_MESSAGES.INVALID_ANSWERS_NO_CORRECT);
+  }
+  const answerStrings = answerOptions.map(answer => answer.answer);
+  if (new Set(answerStrings).size !== answerStrings.length) {
+    throw new ToohakError(ERROR_TYPES.INVALID_ANSWERS, ERROR_MESSAGES.INVALID_ANSWERS_DUPLICATE);
+  }
+  for (const answer of answerOptions) {
+    if (answer.answer.length < VALIDATION.QUESTION.ANSWER_TEXT_MIN_LENGTH || answer.answer.length > VALIDATION.QUESTION.ANSWER_TEXT_MAX_LENGTH) {
+      throw new ToohakError(ERROR_TYPES.INVALID_ANSWERS, ERROR_MESSAGES.INVALID_ANSWERS_LENGTH);
+    }
+  }
+
+  // INVALID_TIMELIMIT validation
+  const otherQuestionsTime = quiz.questions
+    .filter(q => q.questionId !== existingQuestionId)
+    .reduce((sum, q) => sum + q.timeLimit, 0);
+
+  if (questionBody.timeLimit <= 0) {
+    throw new ToohakError(ERROR_TYPES.INVALID_TIMELIMIT, ERROR_MESSAGES.INVALID_TIMELIMIT_POSITIVE);
+  }
+  if (otherQuestionsTime + questionBody.timeLimit > VALIDATION.QUIZ.TOTAL_TIME_LIMIT_SECONDS) {
+    throw new ToohakError(ERROR_TYPES.INVALID_TIMELIMIT, ERROR_MESSAGES.INVALID_TIMELIMIT_TOTAL);
+  }
+
+  // INVALID_THUMBNAIL validation
+  const { thumbnailUrl } = questionBody;
+  if (thumbnailUrl === '') {
+    throw new ToohakError(ERROR_TYPES.INVALID_THUMBNAIL, ERROR_MESSAGES.INVALID_THUMBNAIL_EMPTY);
+  }
+  if (!VALIDATION.THUMBNAIL.VALID_PROTOCOLS.some(proto => thumbnailUrl.toLowerCase().startsWith(proto))) {
+    throw new ToohakError(ERROR_TYPES.INVALID_THUMBNAIL, ERROR_MESSAGES.THUMBNAIL_INVALID_FORMAT);
+  }
+  if (!VALIDATION.THUMBNAIL.URL_REGEX.test(thumbnailUrl)) {
+    throw new ToohakError(ERROR_TYPES.INVALID_THUMBNAIL, ERROR_MESSAGES.THUMBNAIL_INVALID_FORMAT);
+  }
+}
+
+/**
+ * Returns the current time as a Unix timestamp in seconds.
+ *
+ * @returns {number} - The current Unix timestamp.
+ */
+export function getCurrentUnixTimestamp(): number {
+  return Math.floor(Date.now() / 1000);
+}

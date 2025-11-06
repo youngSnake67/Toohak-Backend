@@ -6,6 +6,25 @@ stages:
 before_script:
   - npm install
 
+# Linting: checks for code style & potential errors
+lint:
+  stage: checks
+  only:
+    - master
+    - merge_requests
+  script:
+   - npm run lint
+
+# Typechecking: checks that all types are appropriately defined
+typecheck:
+  stage: checks
+  only:
+    - master
+    - merge_requests
+  script:
+    - npm run tsc
+
+# Testing: runs Jest test suite against a live server
 tests:
   stage: checks
   only:
