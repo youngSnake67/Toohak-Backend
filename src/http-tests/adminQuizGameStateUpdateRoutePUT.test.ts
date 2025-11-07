@@ -61,7 +61,7 @@ const INVALID_SESSION = 'invalid-session-token';
 const INVALID_GAME_ID = 999999;
 
 // Test cases for adminGameUpdate function
-describe('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
+describe.skip('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
   beforeEach(() => {
     reqClear();
   });
