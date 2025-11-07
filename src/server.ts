@@ -10,9 +10,9 @@ import process from 'process';
 import { clear, saveData, loadData } from './other';
 import { ToohakError } from './toohakError';
 import { adminAuthLogin, adminAuthLogout, adminAuthRegister, adminUserDetails, adminUserDetailsUpdate, adminUserPasswordUpdate } from './auth';
-import { ERROR_TYPES, ERROR_MESSAGES, HTTP_STATUS, ROUTES, HEADERS } from './constants';
+import { ERROR_TYPES, HTTP_STATUS, ROUTES, HEADERS } from './constants';
 import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizNameUpdate, adminQuizQuestionCreate, adminQuizThumbnailUpdate, adminQuizQuestionUpdate, adminQuizQuestionRemove, adminQuizGameStart } from './quiz';
-import { validateSession, getUserIdFromSession } from './sessions';
+import { validateSession } from './sessions';
 import { echo } from './newecho';
 
 // Set up web app
@@ -324,45 +324,22 @@ app.put(ROUTES.ADMIN.QUIZ.QUESTION.BY_ID, (req: Request, res: Response, next: Ne
 });
 
 /*
- * Route: POST /v1/admin/quiz/:quizid/game/start
- * Description: Starts a new game for a quiz owned by the logged-in user.
- */
-app.post(ROUTES.ADMIN.QUIZ.GAME.START, (req: Request, res: Response) => {
-  const session = req.header(HEADERS.SESSION);
-
-  // Check session header
-  if (!session) {
-    return res.status(HTTP_STATUS.UNAUTHORISED).json({
-      error: ERROR_TYPES.UNAUTHORISED,
-      message: ERROR_MESSAGES.SESSION_INVALID
-    });
+* Route: POST /v1/admin/quiz/:quizid/game/start
+* Description: Starts a new game for a quiz owned by the logged-in user.
+*/
+app.post(ROUTES.ADMIN.QUIZ.GAME.START, (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const session = req.header(HEADERS.SESSION);
+    const userId = validateSession(session);
+    const quizId = parseInt(req.params.quizid);
+    const { autoStartNum } = req.body;
+    const result = adminQuizGameStart(userId, quizId, autoStartNum);
+    res.status(HTTP_STATUS.OK).json(result);
+  } catch (err) {
+    next(err);
   }
-
-  const userId = getUserIdFromSession(session);
-  if (userId === null) {
-    return res.status(HTTP_STATUS.UNAUTHORISED).json({
-      error: ERROR_TYPES.UNAUTHORISED,
-      message: ERROR_MESSAGES.SESSION_INVALID
-    });
-  }
-
-  const quizId = parseInt(req.params.quizid);
-  const { autoStartNum } = req.body;
-
-  // Call the core function
-  const result = adminQuizGameStart(userId, quizId, autoStartNum);
-
-  if ('error' in result) {
-    // Map errors to correct HTTP status
-    let status = HTTP_STATUS.BAD_REQUEST;
-    if (result.error === ERROR_TYPES.UNAUTHORISED) status = HTTP_STATUS.UNAUTHORISED;
-    if (result.error === ERROR_TYPES.INVALID_QUIZ_ID) status = HTTP_STATUS.FORBIDDEN;
-    return res.status(status).json(result);
-  }
-
-  // Success: return 200 with gameId
-  return res.status(HTTP_STATUS.OK).json(result);
 });
+
 // load data at the start of the server
 loadData();
 
