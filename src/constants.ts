@@ -28,6 +28,7 @@ export const ERROR_TYPES = {
   INVALID_ANSWERS: 'INVALID_ANSWERS',
   INVALID_TIMELIMIT: 'INVALID_TIMELIMIT',
   ROUTE_NOT_FOUND: 'ROUTE_NOT_FOUND',
+  INVALID_GAME_ID: 'INVALID_GAME_ID',
 
   // Game / quiz start errors
   QUIZ_IS_EMPTY: 'QUIZ_IS_EMPTY',
@@ -112,6 +113,7 @@ export const ERROR_MESSAGES = {
   INVALID_TIMELIMIT_POSITIVE: 'Question timeLimit must be a positive number.',
   INVALID_TIMELIMIT_TOTAL: `Total quiz timeLimit cannot exceed the configured limit of ${VALIDATION.QUIZ.TOTAL_TIME_LIMIT_SECONDS} seconds.`,
   INVALID_THUMBNAIL_EMPTY: 'Thumbnail URL cannot be an empty string',
+  INVALID_GAME_ID: 'The game does not exist',
 
   // Game start errors
   QUIZ_IS_EMPTY: 'Quiz must have at least one question to start a game.',

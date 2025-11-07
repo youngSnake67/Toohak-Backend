@@ -10,7 +10,8 @@ import {
   StoredQuestion,
   QuestionBody,
   StoredGame,
-  GameIdReturn
+  GameIdReturn,
+  GameStatusReturn
 } from './interfaces';
 import {
   findUserById,
@@ -29,6 +30,70 @@ import {
 import { saveData } from './other';
 import { ToohakError } from './toohakError';
 
+/**
+ * Returns information about a given game
+ *
+ * @param {number} userId - The ID of the authenticated user.
+ * @param {number} gameId - The ID of the game
+ * @param {number} quizId - The numeric identifier of the quiz.
+ * @throws {ToohakError} If quiz/question is not found or user is not authorised.
+ * @returns {GameStatusReturn} - An object containing all the game info.
+*/
+function adminQuizGameInfo(userId: number, gameId: number, quizId: number): GameStatusReturn {
+  const data: DataStore = getData();
+
+  // throws an error if the quizId doesn't match the userId
+  const { quiz } = findAndVerifyQuizOwner(userId, quizId);
+  const totalTimeLimit = quiz.questions.reduce((sum, question) => sum + question.timeLimit, 0);
+
+  // find the game
+  const theGame = data.games.find(game => gameId === game.gameId) as StoredGame;
+  if (!theGame) {
+    throw new ToohakError(ERROR_TYPES.INVALID_GAME_ID, ERROR_MESSAGES.INVALID_GAME_ID);
+  }
+
+  // construct the list of the player's names
+  const nameList: string[] = [];
+  for (const player of theGame.players) {
+    nameList.push(player.name);
+  }
+
+  nameList.sort((a, b) => a.localeCompare(b));
+
+  // create the questions list in alphabetical order
+  const questionsList = quiz.questions.map(q => ({
+    questionId: q.questionId,
+    question: q.question,
+    timeLimit: q.timeLimit,
+    thumbnailUrl: q.thumbnailUrl,
+    points: q.points,
+    answerOptions: q.answerOptions.map(a => ({
+      answerId: a.answerId,
+      answer: a.answer,
+      colour: a.colour,
+      correct: a.correct
+    }))
+  }));
+  questionsList.sort((a, b) => a.question.localeCompare(b.question));
+
+  const info: GameStatusReturn = {
+    state: theGame.state,
+    atQuestion: theGame.atQuestion,
+    players: nameList,
+    metadata: {
+      quizId: quiz.quizId,
+      name: quiz.name,
+      timeCreated: quiz.timeCreated,
+      timeLastEdited: quiz.timeLastEdited,
+      description: quiz.description,
+      numQuestions: quiz.questions.length,
+      questions: questionsList,
+      timeLimit: totalTimeLimit,
+      thumbnailUrl: quiz.thumbnailUrl
+    }
+  };
+  return info;
+}
 /**
 * Removes a specified question from a given quiz.
 *
@@ -449,5 +514,6 @@ export {
   adminQuizQuestionRemove,
   adminQuizThumbnailUpdate,
   adminQuizQuestionUpdate,
-  adminQuizGameStart
+  adminQuizGameStart,
+  adminQuizGameInfo
 };
