@@ -10,9 +10,9 @@ import process from 'process';
 import { clear, saveData, loadData } from './other';
 import { ToohakError } from './toohakError';
 import { adminAuthLogin, adminAuthLogout, adminAuthRegister, adminUserDetails, adminUserDetailsUpdate, adminUserPasswordUpdate } from './auth';
-import { ERROR_TYPES, ERROR_MESSAGES, HTTP_STATUS, ROUTES, HEADERS } from './constants';
+import { ERROR_TYPES, HTTP_STATUS, ROUTES, HEADERS } from './constants';
 import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizNameUpdate, adminQuizQuestionCreate, adminQuizThumbnailUpdate, adminQuizQuestionUpdate, adminQuizQuestionRemove, adminQuizGameStart, adminQuizGameStateUpdate } from './quiz';
-import { validateSession, getUserIdFromSession } from './sessions';
+import { validateSession } from './sessions';
 import { echo } from './newecho';
 
 // Set up web app
