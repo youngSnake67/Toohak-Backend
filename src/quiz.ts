@@ -48,7 +48,7 @@ function adminQuizGameInfo(userId: number, gameId: number, quizId: number): Game
 
   // find the game
   const theGame = data.games.find(game => gameId === game.gameId) as StoredGame;
-  if (!theGame) {
+  if (!theGame || theGame.quizId !== quizId) {
     throw new ToohakError(ERROR_TYPES.INVALID_GAME_ID, ERROR_MESSAGES.INVALID_GAME_ID);
   }
 

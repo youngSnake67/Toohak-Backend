@@ -6,6 +6,7 @@ import { HTTP_STATUS, ERROR_TYPES } from '../constants';
 
 // User details for creating test accounts
 const VALID_EMAIL = 'funky.email@gmail.com';
+const ANOTHER_VALID_EMAIL = 'valid.email@gmail.com';
 const VALID_PASSWORD = 'averyvalidpassword3';
 const VALID_USER_NAME = 'Yuva';
 const VALID_USER_LAST_NAME = 'Nagia';
@@ -49,6 +50,7 @@ const VALID_QUESTION_BODY = {
 const END = 'END';
 const QUESTION_OPEN = 'QUESTION_OPEN';
 const FINAL_RESULTS = 'FINAL_RESULTS';
+const LOBBY = 'LOBBY';
 
 // Test suite for the reqQuizGameInfo function
 describe('Tests for reqQuizGameInfo', () => {
@@ -129,7 +131,7 @@ describe('Tests for reqQuizGameInfo', () => {
     reqQuizGameStateUpdate(firstUserSession, firstQuiz1, secondActiveGame, 'END');
 
     res = reqAuthRegister(
-      VALID_EMAIL,
+      ANOTHER_VALID_EMAIL,
       VALID_PASSWORD,
       VALID_USER_NAME,
       VALID_USER_LAST_NAME
@@ -176,9 +178,9 @@ describe('Tests for reqQuizGameInfo', () => {
 
     // Check another quiz owned by the same user is returned properly.
     test('Check that the names of the players in the players field are correctly sorted', () => {
-      const res = reqQuizGameInfo(firstUserSession, firstQuiz2, firstActiveGame2);
+      const res = reqQuizGameInfo(firstUserSession, firstQuiz2, firstActiveGame);
       expect(res.body as GameStatusReturn).toStrictEqual({
-        state: FINAL_RESULTS,
+        state: LOBBY,
         atQuestion: 0,
         players: [PLAYER_NAME3, PLAYER_NAME4, PLAYER_NAME2],
         metadata: {
@@ -274,7 +276,7 @@ describe('Tests for reqQuizGameInfo', () => {
 
     // the quiz Id doesn't exist
     test('quizId does not exist', () => {
-      const res = reqQuizGameInfo(firstUserSession, NON_EXISTENT_QUIZ_ID, firstActiveGame2);
+      const res = reqQuizGameInfo(firstUserSession, NON_EXISTENT_QUIZ_ID, firstActiveGame);
       expect(res.statusCode).toBe(HTTP_STATUS.FORBIDDEN);
       expect(res.body).toStrictEqual({
         error: ERROR_TYPES.INVALID_QUIZ_ID,
