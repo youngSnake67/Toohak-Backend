@@ -60,6 +60,7 @@ describe('GET /v1/admin/quiz/:quizid', () => {
       timeLastEdited: expect.any(Number),
       numQuestions: 0,
       questions: [],
+      thumbnailUrl: '',
       timeLimit: 0,
     });
   });
@@ -83,6 +84,7 @@ describe('GET /v1/admin/quiz/:quizid', () => {
       timeLastEdited: expect.any(Number),
       numQuestions: 0,
       questions: [],
+      thumbnailUrl: '',
       timeLimit: 0,
     });
   });
@@ -112,6 +114,7 @@ describe('GET /v1/admin/quiz/:quizid', () => {
       timeLastEdited: expect.any(Number),
       numQuestions: 0,
       questions: [],
+      thumbnailUrl: '',
       timeLimit: 0,
     });
 
@@ -123,6 +126,7 @@ describe('GET /v1/admin/quiz/:quizid', () => {
       timeLastEdited: expect.any(Number),
       numQuestions: 0,
       questions: [],
+      thumbnailUrl: '',
       timeLimit: 0,
     });
   });
@@ -172,6 +176,7 @@ describe('GET /v1/admin/quiz/:quizid', () => {
       timeLastEdited: expect.any(Number),
       numQuestions: 2,
       timeLimit: 35, // 20 + 15
+      thumbnailUrl: '',
       questions: [
         {
           questionId: question1Id,
