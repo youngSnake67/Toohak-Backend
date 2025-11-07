@@ -155,6 +155,7 @@ function adminQuizCreate(userId: number, name: string, description: string): Qui
     description: description,
     timeCreated: createdTimestamp,
     timeLastEdited: createdTimestamp,
+    thumbnailUrl: '',
     questions: [],
   };
 

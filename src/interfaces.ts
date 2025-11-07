@@ -85,7 +85,7 @@ export interface StoredQuiz {
   description: string;
   timeCreated: number;
   timeLastEdited: number;
-  thumbnailUrl?: string; // Optional because it's added in Iteration 2
+  thumbnailUrl: string;
   questions: StoredQuestion[]; // Added for Iteration 2
 }
 
