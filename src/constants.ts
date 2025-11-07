@@ -29,11 +29,23 @@ export const ERROR_TYPES = {
   INVALID_TIMELIMIT: 'INVALID_TIMELIMIT',
   ROUTE_NOT_FOUND: 'ROUTE_NOT_FOUND',
 
-  // Game / quiz start errors
+  // Game errors
   QUIZ_IS_EMPTY: 'QUIZ_IS_EMPTY',
   INVALID_GAME: 'INVALID_GAME',
   MAX_ACTIVE_GAMES: 'MAX_ACTIVE_GAMES',
   ACTIVE_GAME_EXISTS: 'ACTIVE_GAME_EXISTS',
+  INVALID_GAME_ID: 'INVALID_GAME_ID',
+  INVALID_ACTION: 'INVALID_ACTION',
+  INCOMPATIBLE_GAME_STATE: 'INCOMPATIBLE_GAME_STATE',
+};
+
+// Game action types
+export const GAME_ACTIONS = {
+  NEXT_QUESTION: 'NEXT_QUESTION',
+  SKIP_COUNTDOWN: 'SKIP_COUNTDOWN',
+  GO_TO_ANSWER: 'GO_TO_ANSWER',
+  GO_TO_FINAL_RESULTS: 'GO_TO_FINAL_RESULTS',
+  END: 'END',
 };
 
 // Validation constants
@@ -88,7 +100,7 @@ export const ERROR_MESSAGES = {
   // Quiz errors
   QUESTION_ID_NOT_IN_QUIZ: 'The provided questionId does not exist in this quiz.',
   THUMBNAIL_INVALID_FORMAT: 'The thumbnailUrl must be a JPG, JPEG, or PNG file and must begin with http:// or https://.',
-  ACTIVE_GAME_EXISTS: 'Cannot remove question while a game is in progress.',
+  ACTIVE_GAME_EXISTS: 'Any game for this quiz is not in END state',
 
   // Email validation
   EMAIL_INVALID_FORMAT: 'The email format is not valid.',
@@ -113,10 +125,14 @@ export const ERROR_MESSAGES = {
   INVALID_TIMELIMIT_TOTAL: `Total quiz timeLimit cannot exceed the configured limit of ${VALIDATION.QUIZ.TOTAL_TIME_LIMIT_SECONDS} seconds.`,
   INVALID_THUMBNAIL_EMPTY: 'Thumbnail URL cannot be an empty string',
 
-  // Game start errors
+  // Game errors
+  GAME_ID_INVALID: 'Game ID does not refer to a valid game within this quiz.',
+  ACTION_INVALID: 'Action provided is not a valid action.',
+  INCOMPATIBLE_STATE_TRANSITION: 'Action cannot be applied in the current game state.',
   QUIZ_IS_EMPTY: 'Quiz must have at least one question to start a game.',
   INVALID_GAME: 'autoStartNum must not exceed 50.',
   MAX_ACTIVE_GAMES: 'Maximum of 10 active games reached for this quiz.',
+
 };
 
 // Default numerical values for new user registration
@@ -162,7 +178,8 @@ export const ROUTES = {
       },
       GAME: {
         START: '/v1/admin/quiz/:quizid/game/start',
-        LIST: '/v1/admin/quiz/:quizid/games'
+        LIST: '/v1/admin/quiz/:quizid/games',
+        BY_ID: '/v1/admin/quiz/:quizid/game/:gameid'
       }
     },
   },

@@ -25,11 +25,10 @@ import {
 import {
   ERROR_MESSAGES,
   ERROR_TYPES,
-  VALIDATION,
+  VALIDATION
 } from './constants';
 import { saveData } from './other';
 import { ToohakError } from './toohakError';
-
 
 /**
 * Returns a list of the active and inactive games
@@ -49,14 +48,14 @@ function adminQuizGameList(userId: number, quizId: number): QuizGameList {
 
   // This will throw an error if the quiz doesn't exist or isn't owned by the user.
   findAndVerifyQuizOwner(userId, quizId);
-  
+
   // obtain the list of games belonging to the quiz
   const games: StoredGame[] = data.games.filter(currGame => currGame.quizId === quizId);
-  let inactiveGamesList: number[] = [];
-  let activeGamesList: number[] = [];
+  const inactiveGamesList: number[] = [];
+  const activeGamesList: number[] = [];
 
-  // add the games to either the active games or the inactive games list. 
-  for (let game of games) {
+  // add the games to either the active games or the inactive games list.
+  for (const game of games) {
     if (game.state === 'END') {
       inactiveGamesList.push(game.gameId);
     } else {
@@ -68,10 +67,10 @@ function adminQuizGameList(userId: number, quizId: number): QuizGameList {
   inactiveGamesList.sort((a, b) => a - b);
   activeGamesList.sort((a, b) => a - b);
 
-  let newGameList: QuizGameList = {
+  const newGameList: QuizGameList = {
     activeGames: activeGamesList,
-    inactiveGames: inactiveGamesList 
-  }
+    inactiveGames: inactiveGamesList
+  };
 
   return newGameList;
 }
