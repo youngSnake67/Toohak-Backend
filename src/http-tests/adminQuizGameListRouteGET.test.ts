@@ -1,4 +1,4 @@
-import { reqQuizCreate, reqAuthRegister, reqQuizRemove, reqClear, reqQuizGameList, reqPlayerJoin, reqGameStart, reqQuizGameStateUpdate } from './wrappers';
+import { reqQuizCreate, reqAuthRegister, reqClear, reqQuizGameList, reqQuizQuestionCreate, reqPlayerJoin, reqGameStart, reqQuizGameStateUpdate } from './wrappers';
 import { AuthSuccess, GameIdReturn, QuizGameList, QuizIdReturn } from '../interfaces';
 import { HTTP_STATUS, ERROR_TYPES } from '../constants';
 
@@ -13,24 +13,35 @@ const VALID_USER_LAST_NAME = 'Nagia';
 // Quiz details for creating test quizzes
 const QUIZ_NAME = 'Yuva quiz';
 const QUIZ_NAME2 = 'Yuva quiz2';
+const QUIZ_NAME3 = 'No games quiz';
 const VALID_DESCRIPTION = 'a very nice description';
 
 // An arbitrary ID guaranteed not to exist for error testing
 const NON_EXISTENT_USER_ID = 'ajhsbdkashdkasdfsndjf';
 
 // game details to start the game
-const AUTOSTART_NUM = 3;
 const ONE_START = 1;
-const PLAYER_NAME = 'bob'
-const PLAYER_NAME2 = 'steve'
-const PLAYER_NAME3 = 'james'
+const PLAYER_NAME = 'bob';
+const PLAYER_NAME2 = 'steve';
+const PLAYER_NAME3 = 'james';
 const NON_EXISTENT_QUIZ_ID = 27381724817;
+const VALID_QUESTION_BODY = {
+  question: 'What is the capital of Australia?',
+  timeLimit: 10,
+  points: 5,
+  thumbnailUrl: 'http://valid.com/image.jpg',
+  answerOptions: [
+    { answer: 'Sydney', correct: false },
+    { answer: 'Melbourne', correct: false },
+    { answer: 'Canberra', correct: true },
+  ]
+};
 
 // Test suite for the reqQuizGameList function
 describe('Tests for reqQuizGameList', () => {
   // Define state variables to be used across tests
   let firstUserSession: string, firstQuiz1: number, firstQuiz2: number;
-  let firstActiveGame: number, firstActiveGame2: number, firstActiveGame3: number, firstInactiveGame: number
+  let firstActiveGame: number, firstActiveGame2: number, firstActiveGame3: number, firstInactiveGame: number;
   let firstInactiveGame2: number, firstInactiveGame3: number, emptyQuiz: number;
   let secondInactiveGame: number, secondInactiveGame2: number, secondActiveGame: number;
 
@@ -57,7 +68,11 @@ describe('Tests for reqQuizGameList', () => {
     );
     expect(res.statusCode).toBe(HTTP_STATUS.OK);
     firstQuiz1 = (res.body as QuizIdReturn).quizId;
+    res = reqQuizQuestionCreate(firstUserSession, firstQuiz1, VALID_QUESTION_BODY);
+    expect(res.statusCode).toBe(HTTP_STATUS.OK);
 
+    // Define states for first quiz
+    // update the states of each active game to various states
     res = reqGameStart(firstUserSession, firstQuiz1, { autoStartNum: ONE_START });
     expect(res.statusCode).toBe(HTTP_STATUS.OK);
     firstActiveGame = (res.body as GameIdReturn).gameId;
@@ -76,7 +91,7 @@ describe('Tests for reqQuizGameList', () => {
     firstActiveGame3 = (res.body as GameIdReturn).gameId;
     reqQuizGameStateUpdate(firstUserSession, firstQuiz1, firstActiveGame3, 'GO_TO_ANSWER');
 
-
+    // update the state of the game to END for each inactive game
     res = reqGameStart(firstUserSession, firstQuiz1, { autoStartNum: ONE_START });
     expect(res.statusCode).toBe(HTTP_STATUS.OK);
     firstInactiveGame = (res.body as GameIdReturn).gameId;
@@ -101,6 +116,9 @@ describe('Tests for reqQuizGameList', () => {
     expect(res.statusCode).toBe(HTTP_STATUS.OK);
     firstQuiz2 = (res.body as QuizIdReturn).quizId;
 
+    res = reqQuizQuestionCreate(firstUserSession, firstQuiz2, VALID_QUESTION_BODY);
+    expect(res.statusCode).toBe(HTTP_STATUS.OK);
+
     res = reqGameStart(firstUserSession, firstQuiz2, { autoStartNum: ONE_START });
     expect(res.statusCode).toBe(HTTP_STATUS.OK);
     secondActiveGame = (res.body as GameIdReturn).gameId;
@@ -108,17 +126,17 @@ describe('Tests for reqQuizGameList', () => {
     res = reqGameStart(firstUserSession, firstQuiz2, { autoStartNum: ONE_START });
     expect(res.statusCode).toBe(HTTP_STATUS.OK);
     secondInactiveGame = (res.body as GameIdReturn).gameId;
-    reqQuizGameStateUpdate(firstUserSession, firstQuiz1, secondInactiveGame, 'END');
+    reqQuizGameStateUpdate(firstUserSession, firstQuiz2, secondInactiveGame, 'END');
 
     res = reqGameStart(firstUserSession, firstQuiz2, { autoStartNum: ONE_START });
     expect(res.statusCode).toBe(HTTP_STATUS.OK);
     secondInactiveGame2 = (res.body as GameIdReturn).gameId;
-    reqQuizGameStateUpdate(firstUserSession, firstQuiz1, secondInactiveGame2, 'END');
+    reqQuizGameStateUpdate(firstUserSession, firstQuiz2, secondInactiveGame2, 'END');
 
-
+    // create a quiz with no games
     res = reqQuizCreate(
       firstUserSession,
-      QUIZ_NAME,
+      QUIZ_NAME3,
       VALID_DESCRIPTION
     );
     expect(res.statusCode).toBe(HTTP_STATUS.OK);
@@ -133,7 +151,7 @@ describe('Tests for reqQuizGameList', () => {
 
   // Grouping for successful list retrieval scenarios
   describe('Success tests', () => {
-    // Checks that the function returns an object with 2 empty lists if there are no games 
+    // Checks that the function returns an object with 2 empty lists if there are no games
     test('No games currently', () => {
       // User 'emptyUserId' has no games, so the list should be empty
       const res = reqQuizGameList(firstUserSession, emptyQuiz);
@@ -162,10 +180,8 @@ describe('Tests for reqQuizGameList', () => {
       );
     });
 
-    // Checks that the quizzes are properly listed after modification
+    // Check another quiz owned by the same user is returned properly.
     test('Second quiz has 2 inactive games and 1 active game', () => {
-      // Remove one quiz and check if the list updates accordingly
-      reqQuizRemove(firstUserSession, firstQuiz2);
       const res = reqQuizGameList(firstUserSession, firstQuiz2);
       expect(res.statusCode).toBe(HTTP_STATUS.OK);
       expect((res.body as QuizGameList).activeGames).toStrictEqual(
@@ -226,7 +242,7 @@ describe('Tests for reqQuizGameList', () => {
       const res = reqQuizGameList(firstUserSession, NON_EXISTENT_QUIZ_ID);
       expect(res.statusCode).toBe(HTTP_STATUS.FORBIDDEN);
       expect(res.body).toStrictEqual({
-        error: ERROR_TYPES.UNAUTHORISED,
+        error: ERROR_TYPES.INVALID_QUIZ_ID,
         message: expect.any(String)
       });
     });
