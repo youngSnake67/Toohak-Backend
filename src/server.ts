@@ -11,7 +11,7 @@ import { clear, saveData, loadData } from './other';
 import { ToohakError } from './toohakError';
 import { adminAuthLogin, adminAuthLogout, adminAuthRegister, adminUserDetails, adminUserDetailsUpdate, adminUserPasswordUpdate } from './auth';
 import { ERROR_TYPES, HTTP_STATUS, ROUTES, HEADERS } from './constants';
-import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizNameUpdate, adminQuizQuestionCreate, adminQuizThumbnailUpdate, adminQuizQuestionUpdate, adminQuizQuestionRemove, adminQuizGameStart } from './quiz';
+import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizNameUpdate, adminQuizQuestionCreate, adminQuizThumbnailUpdate, adminQuizQuestionUpdate, adminQuizQuestionRemove, adminQuizGameStart, adminQuizGameStateUpdate } from './quiz';
 import { validateSession } from './sessions';
 import { echo } from './newecho';
 
@@ -334,6 +334,24 @@ app.post(ROUTES.ADMIN.QUIZ.GAME.START, (req: Request, res: Response, next: NextF
     const quizId = parseInt(req.params.quizid);
     const { autoStartNum } = req.body;
     const result = adminQuizGameStart(userId, quizId, autoStartNum);
+    res.status(HTTP_STATUS.OK).json(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+/*
+ * Route: PUT /v1/admin/quiz/:quizid/game/:gameid
+ * Description: Updates the state of a game for a quiz owned by the logged-in user.
+ */
+app.put(ROUTES.ADMIN.QUIZ.GAME.BY_ID, (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const session = req.header(HEADERS.SESSION);
+    const quizId = parseInt(req.params.quizid);
+    const gameId = parseInt(req.params.gameid);
+    const { action } = req.body;
+    const userId = validateSession(session);
+    const result = adminQuizGameStateUpdate(userId, quizId, gameId, action);
     res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
     next(err);
