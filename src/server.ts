@@ -11,7 +11,7 @@ import { clear, saveData, loadData } from './other';
 import { ToohakError } from './toohakError';
 import { adminAuthLogin, adminAuthLogout, adminAuthRegister, adminUserDetails, adminUserDetailsUpdate, adminUserPasswordUpdate } from './auth';
 import { ERROR_TYPES, ERROR_MESSAGES, HTTP_STATUS, ROUTES, HEADERS } from './constants';
-import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizNameUpdate, adminQuizQuestionCreate, adminQuizThumbnailUpdate, adminQuizQuestionUpdate, adminQuizQuestionRemove, adminQuizGameStart } from './quiz';
+import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizNameUpdate, adminQuizQuestionCreate, adminQuizThumbnailUpdate, adminQuizQuestionUpdate, adminQuizQuestionRemove, adminQuizGameStart, adminQuizGameInfo } from './quiz';
 import { validateSession, getUserIdFromSession } from './sessions';
 import { echo } from './newecho';
 
@@ -46,6 +46,23 @@ const HOST: string = process.env.IP || '127.0.0.1';
 app.get(ROUTES.ECHO, (req: Request, res: Response, next: NextFunction) => {
   try {
     const result = echo(req.query.echo as string);
+    res.status(HTTP_STATUS.OK).json(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+/*
+ * Route: GET /v1/admin/quiz/:quizid/game/:gameid
+ * Description: Returns the information of a game
+ */
+app.get(ROUTES.ADMIN.QUIZ.GAME.INFO, (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const session = req.header(HEADERS.SESSION);
+    const quizId = parseInt(req.params.quizid);
+    const gameId = parseInt(req.params.gameid);
+    const userId = validateSession(session);
+    const result = adminQuizGameInfo(userId, quizId, gameId);
     res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
     next(err);
