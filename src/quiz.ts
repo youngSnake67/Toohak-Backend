@@ -10,7 +10,12 @@ import {
   StoredQuestion,
   QuestionBody,
   StoredGame,
-  GameIdReturn
+  GameIdReturn,
+  FinalResults,
+  UserRank,
+  QuestionResult,
+  PlayerAnswer,
+  Player,
 } from './interfaces';
 import {
   findUserById,
@@ -26,9 +31,11 @@ import {
   ERROR_TYPES,
   VALIDATION,
   GAME_ACTIONS,
+  GAME_STATES,
 } from './constants';
 import { saveData } from './other';
 import { ToohakError } from './toohakError';
+import { validateSession } from './sessions';
 
 /**
 * Removes a specified question from a given quiz.
@@ -444,6 +451,119 @@ function adminQuizGameStart(userId: number, quizId: number, autoStartNum: number
   saveData();
 
   return { gameId: newGame.gameId };
+}
+
+/**
+ * Calculates the final results for a completed quiz game. 
+ * Includes player scores and question specific stats and stuff.
+ *
+ * @param {string | undefined} session - The session token of the admin user.
+ * @param {number} quizId - The id of the quiz.
+ * @param {number} gameId - The id of the game session.
+ *
+ * @throws {ToohakError} UNAUTHORISED - If the session token is invalid.
+ * @throws {ToohakError} INVALID_QUIZ_ID - If the quiz ID is invalid or the user does not own the quiz.
+ * @throws {ToohakError} INVALID_GAME_ID - If the game ID does not refer to a valid game for this quiz.
+ * @throws {ToohakError} INCOMPATIBLE_GAME_STATE - If the game is not in the FINAL_RESULTS state.
+ *
+ * @returns {FinalResults} An object containing ranked player scores and detailed
+ * results for each question.
+ */
+export function adminQuizGameResults(session: string | undefined, quizId: number, gameId: number): FinalResults {
+  // Fetch data and validate session
+  const data = getData();
+  const userId = validateSession(session);
+
+  // Validate that the user owns the quiz
+  findAndVerifyQuizOwner(userId, quizId);
+
+  // Find the game and validate it
+  const game = data.games.find(game => game.gameId === gameId);
+  if (!game || game.quizId !== quizId) {
+    throw new ToohakError(ERROR_TYPES.INVALID_GAME_ID, ERROR_MESSAGES.GAME_ID_INVALID);
+  }
+
+  // Handling for if the game in the FINAL_RESULTS state or not
+  if (game.state !== GAME_STATES.FINAL_RESULTS) {
+    throw new ToohakError(ERROR_TYPES.INCOMPATIBLE_GAME_STATE, ERROR_MESSAGES.INCOMPATIBLE_GAME_STATE);
+  }
+
+  // Calculate Scores and Question Results
+  const playerScores: Map<string, number> = new Map(game.players.map(player => [player.name, 0]));
+  const questionResults: QuestionResult[] = [];
+
+  game.questions.forEach((question, index) => {
+    const questionPosition = index + 1;
+    const questionPoints = question.points;
+    const correctAnsIds = question.answerOptions.filter(a => a.correct).map(a => a.answerId).sort((a, b) => a - b);
+
+    // Find all player submissions for the current question
+    const submissions: { player: Player; answer: PlayerAnswer }[] = [];
+    game.players.forEach(player => {
+      const answer = player.answers.find(answer => answer.questionPosition === questionPosition);
+      if (answer) {
+        submissions.push({ player, answer });
+      }
+    });
+
+    // Determine who answered correctly and calculate scores
+    const correctSubmissions = submissions.filter(sub => {
+      const submittedAnsIds = [...sub.answer.answerIds].sort((a, b) => a - b);
+      return JSON.stringify(submittedAnsIds) === JSON.stringify(correctAnsIds);
+    });
+
+    // Sort correct submissions by time to determine rank for scoring
+    correctSubmissions.sort((a, b) => a.answer.submittedAt - b.answer.submittedAt);
+
+    correctSubmissions.forEach((sub, rankIndex) => {
+      const rank = rankIndex + 1;
+      const score = questionPoints * (1 / rank);
+      const currentScore = playerScores.get(sub.player.name) || 0;
+      playerScores.set(sub.player.name, currentScore + score);
+    });
+
+    // Calculate question-specific results for the final report
+    const playersCorrectList = correctSubmissions.map(sub => sub.player.name).sort();
+    let percentCorrect;
+    if (game.players.length > 0) {
+      percentCorrect = Math.round((playersCorrectList.length / game.players.length) * 100);
+    } else {
+      percentCorrect = 0;
+    }
+
+    // Calculate averageAnswerTime
+    let averageAnswerTime = 0;
+    if (submissions.length > 0 && game.questionOpenTime) {
+      const totalAnswerTime = submissions.reduce((sum, s) => sum + (s.answer.submittedAt - game.questionOpenTime), 0);
+      averageAnswerTime = Math.round(totalAnswerTime / submissions.length);
+    }
+
+    questionResults.push({
+      questionId: question.questionId,
+      playersCorrect: playersCorrectList,
+      averageAnswerTime: averageAnswerTime,
+      percentCorrect: percentCorrect,
+    });
+  });
+
+  // Format final player ranking - final scores are rounded 
+  const usersRankedByScore: UserRank[] = Array.from(playerScores.entries()).map(([playerName, score]) => ({
+    playerName,
+    score: Math.round(score) 
+  }));
+
+  // Sort by score then by name
+  usersRankedByScore.sort((a, b) => {
+    if (b.score !== a.score) {
+      return b.score - a.score;
+    }
+    return a.playerName.localeCompare(b.playerName);
+  });
+
+  return {
+    usersRankedByScore,
+    questionResults,
+  };
 }
 
 /**
