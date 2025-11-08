@@ -15,7 +15,7 @@ import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate, adminQuizRe
 import { validateSession } from './sessions';
 import { echo } from './newecho';
 
-import {  joinGame, playerGuestStatus ,adminPlayerSubmitAnswer, adminPlayerQuestionInfo } from './player';
+import { joinGame, playerGuestStatus, adminPlayerSubmitAnswer, adminPlayerQuestionInfo } from './player';
 
 // Set up web app
 const app = express();

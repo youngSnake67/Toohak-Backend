@@ -145,7 +145,6 @@ export function playerGuestStatus(playerid: number) {
   };
 }
 
-
 /**
  * Retrieves the current question for a player in a game.
  * Returns question information without revealing correct answer information.
