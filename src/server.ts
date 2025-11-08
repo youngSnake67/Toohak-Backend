@@ -62,7 +62,7 @@ app.get(ROUTES.ADMIN.QUIZ.GAME.INFO, (req: Request, res: Response, next: NextFun
     const quizId = parseInt(req.params.quizid);
     const gameId = parseInt(req.params.gameid);
     const userId = validateSession(session);
-    const result = adminQuizGameInfo(userId, quizId, gameId);
+    const result = adminQuizGameInfo(userId, gameId, quizId);
     res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
     next(err);
