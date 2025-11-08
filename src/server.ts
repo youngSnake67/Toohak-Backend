@@ -14,6 +14,7 @@ import { ERROR_TYPES, HTTP_STATUS, ROUTES, HEADERS } from './constants';
 import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizNameUpdate, adminQuizQuestionCreate, adminQuizThumbnailUpdate, adminQuizQuestionUpdate, adminQuizQuestionRemove, adminQuizGameStart, adminQuizGameStateUpdate } from './quiz';
 import { validateSession } from './sessions';
 import { echo } from './newecho';
+import { adminPlayerSubmitAnswer } from './player';
 
 // Set up web app
 const app = express();
@@ -342,7 +343,7 @@ app.post(ROUTES.ADMIN.QUIZ.GAME.START, (req: Request, res: Response, next: NextF
 
 /*
  * Route: PUT /v1/admin/quiz/:quizid/game/:gameid
- * Description: Updates the state of a game for a quiz owned by the logged-in user.
+ * Description: Update the state of a game session using specific actions.
  */
 app.put(ROUTES.ADMIN.QUIZ.GAME.BY_ID, (req: Request, res: Response, next: NextFunction) => {
   try {
@@ -352,6 +353,22 @@ app.put(ROUTES.ADMIN.QUIZ.GAME.BY_ID, (req: Request, res: Response, next: NextFu
     const { action } = req.body;
     const userId = validateSession(session);
     const result = adminQuizGameStateUpdate(userId, quizId, gameId, action);
+    res.status(HTTP_STATUS.OK).json(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+/*
+ * Route: PUT /v1/player/:playerid/question/:questionposition/answer
+ * Description: Allow a player to submit answer(s) to the currently active question.
+ */
+app.put(ROUTES.PLAYER.QUESTION_ANSWER, (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const playerId = parseInt(req.params.playerid);
+    const questionPosition = parseInt(req.params.questionposition);
+    const { answerIds } = req.body;
+    const result = adminPlayerSubmitAnswer(playerId, questionPosition, answerIds);
     res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
     next(err);
