@@ -50,19 +50,17 @@ export const ERROR_TYPES = {
   ROUTE_NOT_FOUND: 'ROUTE_NOT_FOUND',
 
   // Game errors
-  QUIZ_IS_EMPTY: 'QUIZ_IS_EMPTY',
+  INVALID_GAME_ID: 'INVALID_GAME_ID',
   INVALID_GAME: 'INVALID_GAME',
+  INVALID_ACTION: 'INVALID_ACTION',
+  INCOMPATIBLE_GAME_STATE: 'INCOMPATIBLE_GAME_STATE',
+  QUIZ_IS_EMPTY: 'QUIZ_IS_EMPTY',
   MAX_ACTIVE_GAMES: 'MAX_ACTIVE_GAMES',
   ACTIVE_GAME_EXISTS: 'ACTIVE_GAME_EXISTS',
 
-  // Player and related Game Errors
-  INVALID_PLAYER_NAME: 'INVALID_PLAYER_NAME',
-  INVALID_GAME_ID: 'INVALID_GAME_ID',
-  INVALID_ACTION: 'INVALID_ACTION',
-  INCOMPATIBLE_GAME_STATE: 'INCOMPATIBLE_GAME_STATE',
-
   // Player errors
   INVALID_PLAYER_ID: 'INVALID_PLAYER_ID',
+  INVALID_PLAYER_NAME: 'INVALID_PLAYER_NAME',
   INVALID_POSITION: 'INVALID_POSITION',
   INVALID_ANSWER_IDS: 'INVALID_ANSWER_IDS',
 };
@@ -102,6 +100,12 @@ export const VALIDATION = {
   PLAYER: {
     MIN_ANSWER_COUNT: 1,
     QUESTION_POSITION_MIN: 1,
+    NAME_LETTER_COUNT: 5,
+    NAME_DIGIT_COUNT: 3,
+    NAME_LETTER_MIN_INDEX: 0,
+    NAME_LETTER_MAX_INDEX: 25,
+    NAME_DIGIT_MIN: 0,
+    NAME_DIGIT_MAX: 9,
   }
 };
 
@@ -150,17 +154,24 @@ export const ERROR_MESSAGES = {
 
   // Game errors
   GAME_ID_INVALID: 'Game ID does not refer to a valid game within this quiz.',
+  INVALID_GAME: 'autoStartNum must not exceed 50.',
   ACTION_INVALID: 'Action provided is not a valid action.',
   INCOMPATIBLE_STATE_TRANSITION: 'Action cannot be applied in the current game state.',
+  INCOMPATIBLE_GAME_STATE: 'Game is not in LOBBY state.',
   QUIZ_IS_EMPTY: 'Quiz must have at least one question to start a game.',
-  INVALID_GAME: 'autoStartNum must not exceed 50.',
   MAX_ACTIVE_GAMES: 'Maximum of 10 active games reached for this quiz.',
 
   // Player errors
   PLAYER_ID_INVALID: 'Player ID does not exist.',
+  PLAYER_NAME_INVALID_CHARS: 'Name contains invalid characters.',
+  PLAYER_NAME_DUPLICATE: 'Name already exists in this game.',
+  PLAYER_NAME_EMPTY: 'Name cannot be empty or all spaces.',
+  GAME_ID_NOT_FOUND: 'Game ID does not exist.',
+  GAME_NOT_IN_LOBBY: 'Game is not in LOBBY state.',
   POSITION_INVALID: 'Question position is not valid for this game.',
   POSITION_NOT_CURRENT: 'Game is not currently on this question.',
   GAME_STATE_INVALID_FOR_ANSWER: 'Game is not in QUESTION_OPEN state.',
+  GAME_STATE_INVALID_FOR_QUESTION_INFO: 'Cannot retrieve question info in current game state.',
   ANSWER_IDS_EMPTY: 'At least one answer ID must be provided.',
   ANSWER_IDS_DUPLICATE: 'Answer IDs must not contain duplicates.',
   ANSWER_IDS_INVALID: 'One or more answer IDs are not valid for this question.',
@@ -206,7 +217,8 @@ export const ROUTES = {
       QUESTION: {
         CREATE: '/v1/admin/quiz/:quizid/question',
         BY_ID: '/v1/admin/quiz/:quizid/question/:questionid',
-        BY_ID2: '/v2/admin/quiz/:quizid/question/:questionid'
+        BY_ID2: '/v2/admin/quiz/:quizid/question/:questionid',
+        POSITION: '/v1/player/:playerid/question/:questionposition',
       },
       GAME: {
         START: '/v1/admin/quiz/:quizid/game/start',
@@ -217,6 +229,7 @@ export const ROUTES = {
   PLAYER: {
     JOIN: '/v1/player/join',
     QUESTION_ANSWER: '/v1/player/:playerid/question/:questionposition/answer',
+    CURRENT_QUESTION: '/v1/player/:playerid/question/:questionposition',
   },
   CLEAR: '/v1/clear',
   ECHO: '/echo',
