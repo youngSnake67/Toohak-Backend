@@ -101,7 +101,7 @@ describe('Tests for adminQuizNameUpdate', () => {
         numQuestions: 0,
         questions: [],
         timeLimit: 0,
-        thumbnailUrl: undefined
+        thumbnailUrl: ''
       });
       // Check that the timeLastEdited was updated
       expect(quizInfo.timeLastEdited).toBeGreaterThanOrEqual(BEFORE_UPDATE);
