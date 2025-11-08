@@ -1,7 +1,7 @@
 import { getData } from './dataStore';
 import { ToohakError } from './toohakError';
 import { ERROR_TYPES, VALIDATION } from './constants';
-import { Player } from './interfaces';
+import { Player, StoredGame } from './interfaces';
 import randomInteger from 'random-int';
 
 function generateRandomName(existingNames: string[]): string {
@@ -91,4 +91,31 @@ export function joinGame(gameId: number, playerName: string): { playerId: number
   game.players.push(newPlayer);
 
   return { playerId };
+}
+
+export function playerGuestStatus(playerid: number) {
+  // access datastore
+  const data = getData();
+
+  let playerGame: StoredGame | undefined;
+  let player: Player | undefined;
+
+  for (const game of data.games) {
+    player = game.players.find(p => p.playerId === playerid);
+
+    if (player) {
+      playerGame = game;
+      break;
+    }
+  }
+
+  if (!playerGame) {
+    throw new ToohakError(ERROR_TYPES.INVALID_PLAYER_ID, `Player with ID ${playerid} does not exist`);
+  }
+
+  return {
+    state: playerGame.state,
+    numQuestions: (playerGame.questions)?.length,
+    atQuestion: playerGame.atQuestion,
+  };
 }
