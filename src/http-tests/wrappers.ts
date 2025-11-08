@@ -366,7 +366,7 @@ export function reqQuizQuestionRemove(session: string, quizId: number, questionI
  *
  * @returns {RequestResult}
  */
-export function reqGameStart(session: string, quizId: number, body: { autoStartNum: number }): RequestResult {
+export function reqQuizGameStart(session: string, quizId: number, body: { autoStartNum: number }): RequestResult {
   const res = request('POST' as HttpVerb, `${SERVER_URL}${PATH_QUIZ}/${quizId}/game/start`, { headers: { session }, json: body });
 
   return {

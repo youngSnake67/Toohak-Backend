@@ -102,6 +102,7 @@ describe('Tests for reqQuizNameUpdate', () => {
         timeLastEdited: expect.any(Number),
         description: VALID_DESCRIPTION,
         numQuestions: 0,
+        thumbnailUrl: '',
         questions: [],
         timeLimit: 0,
       });

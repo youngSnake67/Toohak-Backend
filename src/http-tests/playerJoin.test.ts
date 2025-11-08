@@ -3,7 +3,7 @@ import {
   reqAuthRegister,
   reqQuizCreate,
   reqQuizQuestionCreate,
-  reqGameStart,
+  reqQuizGameStart,
   reqPlayerJoin,
   reqQuizGameStateUpdate
 } from './wrappers';
@@ -51,7 +51,7 @@ describe('POST /v1/player/join: reqPlayerJoin', () => {
 
     reqQuizQuestionCreate(session, quizId, VALID_QUESTION_BODY);
 
-    const gameRes = reqGameStart(session, quizId, { autoStartNum: 1 });
+    const gameRes = reqQuizGameStart(session, quizId, { autoStartNum: 1 });
     gameId = (gameRes.body as GameIdReturn).gameId;
   });
 
@@ -113,7 +113,7 @@ describe('POST /v1/player/join: reqPlayerJoin', () => {
     });
 
     test('Returns 400 INCOMPATIBLE_GAME_STATE when game is not in LOBBY', async () => {
-  const startRes = await reqGameStart(session, quizId, { autoStartNum: 1 });
+  const startRes = await reqQuizGameStart(session, quizId, { autoStartNum: 1 });
   const gameId = (startRes.body as GameIdReturn).gameId;
 
   await reqQuizGameStateUpdate(session, quizId, gameId, 'NEXT_QUESTION');
