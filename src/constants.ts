@@ -228,6 +228,7 @@ export const ROUTES = {
   },
   PLAYER: {
     JOIN: '/v1/player/join',
+    GUEST_STATUS: '/v1/player/:playerid',
     QUESTION_ANSWER: '/v1/player/:playerid/question/:questionposition/answer',
     CURRENT_QUESTION: '/v1/player/:playerid/question/:questionposition',
   },
