@@ -50,24 +50,24 @@ const INVALID_GAME_ID = -1;
 
 /**
  * Helper function to advance game to FINAL_RESULTS state
- * 
+ *
  * @param session - Admin's session id
  * @param quizId - Quiz id
  * @param gameId - Game id
  * @param numQuestions - Number of questions in the quiz
- * 
+ *
  * @returns - nothing, is a void function
  */
 const advanceGameToFinalResults = (session: string, quizId: number, gameId: number, numQuestions: number) => {
   reqQuizGameStateUpdate(session, quizId, gameId, GAME_ACTIONS.GO_TO_ANSWER);
-  
+
   // For remaining questions cycle through them
   for (let i = 1; i < numQuestions; i++) {
     reqQuizGameStateUpdate(session, quizId, gameId, GAME_ACTIONS.NEXT_QUESTION);
     reqQuizGameStateUpdate(session, quizId, gameId, GAME_ACTIONS.SKIP_COUNTDOWN);
     reqQuizGameStateUpdate(session, quizId, gameId, GAME_ACTIONS.GO_TO_ANSWER);
   }
- 
+
   reqQuizGameStateUpdate(session, quizId, gameId, GAME_ACTIONS.GO_TO_FINAL_RESULTS);
 };
 
@@ -178,7 +178,7 @@ describe('Success test cases', () => {
     reqPlayerSubmitAnswer(player1Id, 1, [correctAnswerId]);
 
     // Player 2 answers incorrectly - assume first answer is incorrect
-    const quizInfo = (reqQuizInfo(session, quizId).body as QuizInfo);
+    const quizInfo = reqQuizInfo(session, quizId).body as QuizInfo;
     const incorrectAnswerId = (quizInfo.questions[0].answerOptions.find(answer => !answer.correct)!).answerId;
     reqPlayerSubmitAnswer((player2Res.body as PlayerIdReturn).playerId, 1, [incorrectAnswerId]);
 
@@ -207,14 +207,14 @@ describe('Success test cases', () => {
     const player1Res = reqPlayerJoin(gameId, NAME_FIRST);
     const player1Id = (player1Res.body as PlayerIdReturn).playerId;
 
-    // Player 2 joins 
+    // Player 2 joins
     reqPlayerJoin(gameId, NAME_FIRST_2);
 
     // Game starts
     reqQuizGameStateUpdate(session, quizId, gameId, GAME_ACTIONS.SKIP_COUNTDOWN);
 
     // Player 1 answers incorrectly and player 2 doesn't answer
-    const quizInfo = (reqQuizInfo(session, quizId).body as QuizInfo);
+    const quizInfo = reqQuizInfo(session, quizId).body as QuizInfo;
     const incorrectAnswerId = (quizInfo.questions[0].answerOptions.find(answer => !answer.correct)!).answerId;
     reqPlayerSubmitAnswer(player1Id, 1, [incorrectAnswerId]);
 

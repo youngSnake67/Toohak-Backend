@@ -454,7 +454,7 @@ function adminQuizGameStart(userId: number, quizId: number, autoStartNum: number
 }
 
 /**
- * Calculates the final results for a completed quiz game. 
+ * Calculates the final results for a completed quiz game.
  * Includes player scores and question specific stats and stuff.
  *
  * @param {string | undefined} session - The session token of the admin user.
@@ -499,7 +499,7 @@ export function adminQuizGameResults(session: string | undefined, quizId: number
 
     // Find all player submissions for the current question
     const submissions: { player: Player; answer: PlayerAnswer }[] = [];
-    game.players.forEach(player => {
+    game.players.forEach((player) => {
       const answer = player.answers.find(answer => answer.questionPosition === questionPosition);
       if (answer) {
         submissions.push({ player, answer });
@@ -507,7 +507,7 @@ export function adminQuizGameResults(session: string | undefined, quizId: number
     });
 
     // Determine who answered correctly and calculate scores
-    const correctSubmissions = submissions.filter(sub => {
+    const correctSubmissions = submissions.filter((sub) => {
       const submittedAnsIds = [...sub.answer.answerIds].sort((a, b) => a - b);
       return JSON.stringify(submittedAnsIds) === JSON.stringify(correctAnsIds);
     });
@@ -546,10 +546,10 @@ export function adminQuizGameResults(session: string | undefined, quizId: number
     });
   });
 
-  // Format final player ranking - final scores are rounded 
+  // Format final player ranking - final scores are rounded
   const usersRankedByScore: UserRank[] = Array.from(playerScores.entries()).map(([playerName, score]) => ({
     playerName,
-    score: Math.round(score) 
+    score: Math.round(score)
   }));
 
   // Sort by score then by name
