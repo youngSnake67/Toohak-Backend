@@ -14,6 +14,7 @@ import { ERROR_TYPES, HTTP_STATUS, ROUTES, HEADERS } from './constants';
 import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizNameUpdate, adminQuizQuestionCreate, adminQuizThumbnailUpdate, adminQuizQuestionUpdate, adminQuizQuestionRemove, adminQuizGameStart, adminQuizGameStateUpdate } from './quiz';
 import { validateSession } from './sessions';
 import { echo } from './newecho';
+import { joinGame } from './player';
 
 // Set up web app
 const app = express();
@@ -46,6 +47,20 @@ const HOST: string = process.env.IP || '127.0.0.1';
 app.get(ROUTES.ECHO, (req: Request, res: Response, next: NextFunction) => {
   try {
     const result = echo(req.query.echo as string);
+    res.status(HTTP_STATUS.OK).json(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+app.post(ROUTES.PLAYER.JOIN, (req: Request, res: Response, next: NextFunction) => {
+  try {
+    // Get fields from body
+    const { gameId, playerName } = req.body;
+
+    const result = joinGame(gameId, playerName);
+
+    // Success
     res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
     next(err);
