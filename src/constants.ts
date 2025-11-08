@@ -49,7 +49,7 @@ export const ERROR_TYPES = {
   INVALID_GAME_ID: 'INVALID_GAME_ID',
   INCOMPATIBLE_GAME_STATE: 'INCOMPATIBLE_GAME_STATE',
   INVALID_ACTION: 'INVALID_ACTION',
-
+  INVALID_PLAYER_ID: 'INVALID_PLAYER_ID',
 };
 
 // Validation constants
@@ -188,6 +188,7 @@ export const ROUTES = {
   },
   PLAYER: {
     JOIN: '/v1/player/join',
+    GUEST_STATUS: '/v1/player/:playerid',
   },
   CLEAR: '/v1/clear',
   ECHO: '/echo',
