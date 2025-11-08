@@ -9,6 +9,8 @@ import {
 import {
   ERROR_TYPES,
   ERROR_MESSAGES,
+  GAME_STATES,
+  VALIDATION,
 } from './constants';
 import { saveData } from './other';
 import { ToohakError } from './toohakError';
@@ -48,43 +50,43 @@ export function adminPlayerSubmitAnswer(
 
   // Validation 1: Check if player ID exists
   if (!targetPlayer || !targetGame) {
-    throw new ToohakError(ERROR_TYPES.INVALID_PLAYER_ID, 'Player ID does not exist.');
+    throw new ToohakError(ERROR_TYPES.INVALID_PLAYER_ID, ERROR_MESSAGES.PLAYER_ID_INVALID);
   }
 
-  // Validation 2: Check if question position is valid for the game
-  if (questionPosition < 1 || questionPosition > targetGame.questions.length) {
-    throw new ToohakError(ERROR_TYPES.INVALID_POSITION, 'Question position is not valid for this game.');
+  // Validation 2: Check if game is in QUESTION_OPEN state (check state before position)
+  if (targetGame.state !== GAME_STATES.QUESTION_OPEN) {
+    throw new ToohakError(ERROR_TYPES.INCOMPATIBLE_GAME_STATE, ERROR_MESSAGES.GAME_STATE_INVALID_FOR_ANSWER);
   }
 
-  // Validation 3: Check if game is currently on this question
+  // Validation 3: Check if question position is valid for the game
+  if (questionPosition < VALIDATION.PLAYER.QUESTION_POSITION_MIN || questionPosition > targetGame.questions.length) {
+    throw new ToohakError(ERROR_TYPES.INVALID_POSITION, ERROR_MESSAGES.POSITION_INVALID);
+  }
+
+  // Validation 4: Check if game is currently on this question
   if (targetGame.atQuestion !== questionPosition) {
-    throw new ToohakError(ERROR_TYPES.INVALID_POSITION, 'Game is not currently on this question.');
-  }
-
-  // Validation 4: Check if game is in QUESTION_OPEN state
-  if (targetGame.state !== 'QUESTION_OPEN') {
-    throw new ToohakError(ERROR_TYPES.INCOMPATIBLE_GAME_STATE, 'Game is not in QUESTION_OPEN state.');
+    throw new ToohakError(ERROR_TYPES.INVALID_POSITION, ERROR_MESSAGES.POSITION_NOT_CURRENT);
   }
 
   // Get the current question based on position (convert 1-indexed to 0-indexed)
-  const currentQuestion = targetGame.questions[questionPosition - 1];
+  const currentQuestion = targetGame.questions[questionPosition - VALIDATION.PLAYER.QUESTION_POSITION_MIN];
 
   // Validation 5: Check if at least one answer ID is provided
-  if (answerIds.length === 0) {
-    throw new ToohakError(ERROR_TYPES.INVALID_ANSWER_IDS, 'At least one answer ID must be provided.');
+  if (answerIds.length < VALIDATION.PLAYER.MIN_ANSWER_COUNT) {
+    throw new ToohakError(ERROR_TYPES.INVALID_ANSWER_IDS, ERROR_MESSAGES.ANSWER_IDS_EMPTY);
   }
 
   // Validation 6: Check if there are duplicate answer IDs
   const uniqueAnswerIds = new Set(answerIds);
   if (uniqueAnswerIds.size !== answerIds.length) {
-    throw new ToohakError(ERROR_TYPES.INVALID_ANSWER_IDS, 'Answer IDs must not contain duplicates.');
+    throw new ToohakError(ERROR_TYPES.INVALID_ANSWER_IDS, ERROR_MESSAGES.ANSWER_IDS_DUPLICATE);
   }
 
   // Validation 7: Check if all answer IDs are valid for this question
   const validAnswerIds = currentQuestion.answerOptions.map(answer => answer.answerId);
   for (const answerId of answerIds) {
     if (!validAnswerIds.includes(answerId)) {
-      throw new ToohakError(ERROR_TYPES.INVALID_ANSWER_IDS, 'One or more answer IDs are not valid for this question.');
+      throw new ToohakError(ERROR_TYPES.INVALID_ANSWER_IDS, ERROR_MESSAGES.ANSWER_IDS_INVALID);
     }
   }
 
