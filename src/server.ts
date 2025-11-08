@@ -57,9 +57,9 @@ app.get(ROUTES.ECHO, (req: Request, res: Response, next: NextFunction) => {
 app.get(ROUTES.PLAYER.GUEST_STATUS, (req: Request, res: Response, next: NextFunction) => {
   try {
     // get player id
-    const playerid = Number(req.params.playerid);
+    const playerId = Number(req.params.playerid);
 
-    const result = playerGuestStatus(playerid);
+    const result = playerGuestStatus(playerId);
 
     // Success
     res.status(HTTP_STATUS.OK).json(result);
