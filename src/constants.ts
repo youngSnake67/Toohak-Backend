@@ -187,6 +187,9 @@ export const ROUTES = {
       }
     },
   },
+  PLAYER: {
+    QUESTION_ANSWER: '/v1/player/:playerid/question/:questionposition/answer',
+  },
   CLEAR: '/v1/clear',
   ECHO: '/echo',
 };
