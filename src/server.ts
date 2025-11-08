@@ -14,7 +14,7 @@ import { ERROR_TYPES, HTTP_STATUS, ROUTES, HEADERS } from './constants';
 import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizNameUpdate, adminQuizQuestionCreate, adminQuizThumbnailUpdate, adminQuizQuestionUpdate, adminQuizQuestionRemove, adminQuizGameStart, adminQuizGameStateUpdate } from './quiz';
 import { validateSession } from './sessions';
 import { echo } from './newecho';
-import { adminPlayerSubmitAnswer } from './player';
+import { adminPlayerSubmitAnswer, adminPlayerJoin } from './player';
 
 // Set up web app
 const app = express();
@@ -47,6 +47,21 @@ const HOST: string = process.env.IP || '127.0.0.1';
 app.get(ROUTES.ECHO, (req: Request, res: Response, next: NextFunction) => {
   try {
     const result = echo(req.query.echo as string);
+    res.status(HTTP_STATUS.OK).json(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+/*
+ * Route: POST /v1/player/join
+ * Description: Allow a guest player to join a game session in LOBBY state.
+ * If playerName is empty, a random name is generated.
+ */
+app.post(ROUTES.PLAYER.JOIN, (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { gameId, playerName } = req.body;
+    const result = adminPlayerJoin(gameId, playerName);
     res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
     next(err);

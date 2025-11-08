@@ -54,6 +54,9 @@ export const ERROR_TYPES = {
   INVALID_GAME: 'INVALID_GAME',
   MAX_ACTIVE_GAMES: 'MAX_ACTIVE_GAMES',
   ACTIVE_GAME_EXISTS: 'ACTIVE_GAME_EXISTS',
+
+  // Player and related Game Errors
+  INVALID_PLAYER_NAME: 'INVALID_PLAYER_NAME',
   INVALID_GAME_ID: 'INVALID_GAME_ID',
   INVALID_ACTION: 'INVALID_ACTION',
   INCOMPATIBLE_GAME_STATE: 'INCOMPATIBLE_GAME_STATE',
@@ -212,10 +215,12 @@ export const ROUTES = {
     },
   },
   PLAYER: {
+    JOIN: '/v1/player/join',
     QUESTION_ANSWER: '/v1/player/:playerid/question/:questionposition/answer',
   },
   CLEAR: '/v1/clear',
   ECHO: '/echo',
+
 };
 
 // Headers
