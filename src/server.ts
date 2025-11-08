@@ -11,7 +11,7 @@ import { clear, saveData, loadData } from './other';
 import { ToohakError } from './toohakError';
 import { adminAuthLogin, adminAuthLogout, adminAuthRegister, adminUserDetails, adminUserDetailsUpdate, adminUserPasswordUpdate } from './auth';
 import { ERROR_TYPES, HTTP_STATUS, ROUTES, HEADERS } from './constants';
-import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizNameUpdate, adminQuizQuestionCreate, adminQuizThumbnailUpdate, adminQuizQuestionUpdate, adminQuizQuestionRemove, adminQuizGameStart, adminQuizGameStateUpdate } from './quiz';
+import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizNameUpdate, adminQuizQuestionCreate, adminQuizThumbnailUpdate, adminQuizQuestionUpdate, adminQuizQuestionRemove, adminQuizGameStart, adminQuizGameStateUpdate, adminQuizGameResults } from './quiz';
 import { validateSession } from './sessions';
 import { echo } from './newecho';
 import { adminPlayerSubmitAnswer, adminPlayerJoin, adminPlayerQuestionInfo } from './player';
@@ -401,6 +401,27 @@ app.put(ROUTES.PLAYER.QUESTION_ANSWER, (req: Request, res: Response, next: NextF
     const result = adminPlayerSubmitAnswer(playerId, questionPosition, answerIds);
     res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
+    next(err);
+  }
+});
+
+/*
+ * Route: GET /v1/admin/quiz/:quizid/game/:gameid/results
+ * Description: Retrieves the final results for a completed quiz game.
+ */
+app.get('/v1/admin/quiz/:quizid/game/:gameid/results', (req: Request, res: Response, next: NextFunction) => {
+  try {
+    // Fetch parameters from  request
+    const session = req.header(HEADERS.SESSION);
+    const quizId = parseInt(req.params.quizid);
+    const gameId = parseInt(req.params.gameid);
+
+    // Main function call
+    const result = adminQuizGameResults(session, quizId, gameId);
+
+    res.status(HTTP_STATUS.OK).json(result);
+  } catch (err) {
+    // Pass errors to central error handler
     next(err);
   }
 });
