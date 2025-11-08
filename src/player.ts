@@ -69,7 +69,7 @@ function generateRandomName(existingNames: string[]): string {
  * @throws {ToohakError} If game ID is invalid, game is not in LOBBY state, or player name is invalid.
  * @returns {{ playerId: number }} - Object containing the newly assigned player ID.
  */
-function adminPlayerJoin(gameId: number, playerName: string): { playerId: number } {
+function joinGame(gameId: number, playerName: string): { playerId: number } {
   const data = getData();
 
   // Find game given the code
@@ -116,6 +116,33 @@ function adminPlayerJoin(gameId: number, playerName: string): { playerId: number
   game.players.push(newPlayer);
 
   return { playerId };
+}
+
+export function playerGuestStatus(playerid: number) {
+  // access datastore
+  const data = getData();
+
+  let playerGame: StoredGame | undefined;
+  let player: Player | undefined;
+
+  for (const game of data.games) {
+    player = game.players.find(p => p.playerId === playerid);
+
+    if (player) {
+      playerGame = game;
+      break;
+    }
+  }
+
+  if (!playerGame) {
+    throw new ToohakError(ERROR_TYPES.INVALID_PLAYER_ID, `Player with ID ${playerid} does not exist`);
+  }
+
+  return {
+    state: playerGame.state,
+    numQuestions: (playerGame.questions)?.length,
+    atQuestion: playerGame.atQuestion,
+  };
 }
 
 /**
@@ -289,7 +316,7 @@ function adminPlayerSubmitAnswer(
 }
 
 export {
-  adminPlayerJoin,
+  joinGame,
   adminPlayerQuestionInfo,
   adminPlayerSubmitAnswer,
 };
