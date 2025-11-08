@@ -201,6 +201,13 @@ export interface QuestionIdReturn {
 }
 
 /**
+ * Return object when a player joins a game.
+ */
+export interface PlayerIdReturn {
+  playerId: number;
+}
+
+/**
  * Return object for starting a new game (Iteration 3)
  */
 export interface GameIdReturn {
