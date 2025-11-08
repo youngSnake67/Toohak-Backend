@@ -16,16 +16,15 @@ const VALID_PASSWORD = 'Password123badpassword!';
 const VALID_NAME_FIRST = 'Tony';
 const VALID_NAME_LAST = 'Stark';
 
-//Valid player names
+// Valid player names
 const PLAYER_ONE_NAME = 'Peter';
 const PLAYER_TWO_NAME = 'Gwen';
 
-//Not valid player names
-const PLAYER_BAD_NAME = "B@tm@n"
+// Not valid player names
+const PLAYER_BAD_NAME = 'B@tm@n';
 
-//bad ID
+// bad ID
 const BAD_GAME_ID = -6767;
-
 
 const QUIZ = {
   name: 'Marvel IronMan Quiz',
@@ -49,86 +48,82 @@ describe('POST /v1/player/join: reqPlayerJoin', () => {
   let gameId: number;
 
   beforeEach(() => {
-    
     reqClear();
-    //Register user
+    // Register user
     const result = reqAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
     session = (result.body as AuthSuccess).session;
 
-    //make quiz questions
+    // make quiz questions
     const quizRes = reqQuizCreate(session, QUIZ.name, QUIZ.description);
     quizId = (quizRes.body as QuizIdReturn).quizId;
 
     reqQuizQuestionCreate(session, quizId, VALID_QUESTION_BODY);
 
-    //Start quiz
+    // Start quiz
     const gameRes = reqQuizGameStart(session, quizId, { autoStartNum: 1 });
     gameId = (gameRes.body as GameIdReturn).gameId;
   });
 
-  //SUCCESS CASES
+  // SUCCESS CASES
   describe('Success Case Tests', () => {
-
     test('Player joins with a valid custom name', () => {
-      
-      //join game with valid name
+      // join game with valid name
       const res = reqPlayerJoin(gameId, PLAYER_ONE_NAME);
 
-      //success
+      // success
       expect(res.statusCode).toBe(HTTP_STATUS.OK);
       expect(res.body).toStrictEqual({ playerId: expect.any(Number) });
-
     });
 
     test('Player joins with empty name, check generated name is correct', () => {
       const res = reqPlayerJoin(gameId, '');
       expect(res.statusCode).toBe(HTTP_STATUS.OK);
 
-      const playerName = (res.body as any).playerName; 
-      expect(res.body).toHaveProperty('playerId', expect.any(Number));
+      const resBody = res.body as { playerId: number; playerName?: string };
+      const playerName = resBody.playerName;
+
+      expect(resBody).toStrictEqual({
+        playerId: expect.any(Number),
+      });
 
       if (playerName) {
         expect(playerName).toMatch(/^[a-zA-Z]{5}[0-9]{3}$/);
 
         // Check uniqueness of letters and numbers within the same name
 
-        //get first 5 letters and ensure no duplicates
+        // get first 5 letters and ensure no duplicates
         const letters = playerName.slice(0, 5).split('');
         expect(new Set(letters).size).toBe(5);
 
-        //last 3 numbers
+        // last 3 numbers
         const numbers = playerName.slice(5).split('');
         expect(new Set(numbers).size).toBe(3);
       }
     });
   });
 
-  //ERROR CASES
+  // ERROR CASES
   describe('Error Case Tests', () => {
-
     test('INVALID_PLAYER_NAME due to invalid characters', () => {
-
-      //join with bad name
+      // join with bad name
       const res = reqPlayerJoin(gameId, PLAYER_BAD_NAME);
 
-      //expect error
+      // expect error
       expect(res.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
       expect(res.body).toStrictEqual({
         error: ERROR_TYPES.INVALID_PLAYER_NAME,
         message: expect.any(String),
       });
-
     });
 
     test('Returns 400 INVALID_PLAYER_NAME for duplicate name', () => {
-
-      //join with valid name
+      // join with valid name
       reqPlayerJoin(gameId, PLAYER_TWO_NAME);
 
-      //join with the same name
+      // join with the same name
       const res = reqPlayerJoin(gameId, PLAYER_TWO_NAME);
 
-      //expect error due to duplicates
+      // expect error due to duplicates
       expect(res.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
       expect(res.body).toStrictEqual({
         error: ERROR_TYPES.INVALID_PLAYER_NAME,
@@ -137,11 +132,10 @@ describe('POST /v1/player/join: reqPlayerJoin', () => {
     });
 
     test('Game does not exist', () => {
-
-      //Join a game that doesnt exist
+      // Join a game that doesnt exist
       const res = reqPlayerJoin(BAD_GAME_ID, PLAYER_TWO_NAME);
 
-      //fail case expect error
+      // fail case expect error
       expect(res.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
       expect(res.body).toStrictEqual({
         error: ERROR_TYPES.INVALID_GAME_ID,
@@ -150,7 +144,6 @@ describe('POST /v1/player/join: reqPlayerJoin', () => {
     });
 
     test('INCOMPATIBLE_GAME_STATE when game is not in LOBBY', () => {
-
       const startRes = reqQuizGameStart(session, quizId, { autoStartNum: 1 });
       const gameId = (startRes.body as GameIdReturn).gameId;
 
@@ -158,7 +151,7 @@ describe('POST /v1/player/join: reqPlayerJoin', () => {
 
       const res = reqPlayerJoin(gameId, PLAYER_TWO_NAME);
 
-      //fail case expect error
+      // fail case expect error
       expect(res.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
       expect(res.body).toStrictEqual({
         error: ERROR_TYPES.INCOMPATIBLE_GAME_STATE,
@@ -167,4 +160,3 @@ describe('POST /v1/player/join: reqPlayerJoin', () => {
     });
   });
 });
-

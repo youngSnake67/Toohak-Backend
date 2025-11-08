@@ -1,15 +1,16 @@
 import { getData } from './dataStore';
 import { ToohakError } from './toohakError';
 import { ERROR_TYPES, VALIDATION } from './constants';
-import { StoredGame, Player } from './interfaces';
+import { Player } from './interfaces';
 import randomInteger from 'random-int';
 
 function generateRandomName(existingNames: string[]): string {
   const letters = 'abcdefghijklmnopqrstuvwxyz';
 
-  let notFound = true;
+  let uniqueName = '';
+  let found = false;
 
-  while (notFound) {
+  while (!found) {
     // Pick 5 unique letters
     const letterArr: string[] = [];
 
@@ -35,14 +36,12 @@ function generateRandomName(existingNames: string[]): string {
 
     const name = letterArr.join('') + numArr.join('');
     if (!existingNames.includes(name)) {
-      notFound = false;
-      return name;
-    } else {
-      notFound = true;
+      uniqueName = name;
+      found = true;
     }
   }
 
-  throw new ToohakError(ERROR_TYPES.INVALID_PLAYER_NAME, 'Failed to generate unique player name.');
+  return uniqueName;
 }
 
 export function joinGame(gameId: number, playerName: string): { playerId: number } {

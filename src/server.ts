@@ -62,9 +62,8 @@ app.post(ROUTES.PLAYER.JOIN, (req: Request, res: Response, next: NextFunction) =
 
     // Success
     res.status(HTTP_STATUS.OK).json(result);
-
   } catch (err) {
-    next(err); 
+    next(err);
   }
 });
 
