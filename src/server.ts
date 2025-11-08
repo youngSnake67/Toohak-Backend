@@ -14,7 +14,7 @@ import { ERROR_TYPES, HTTP_STATUS, ROUTES, HEADERS } from './constants';
 import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizNameUpdate, adminQuizQuestionCreate, adminQuizThumbnailUpdate, adminQuizQuestionUpdate, adminQuizQuestionRemove, adminQuizGameStart, adminQuizGameStateUpdate } from './quiz';
 import { validateSession } from './sessions';
 import { echo } from './newecho';
-import { joinGame } from './player';
+import { joinGame, adminPlayerQuestionInfo } from './player';
 
 // Set up web app
 const app = express();
@@ -367,6 +367,21 @@ app.put(ROUTES.ADMIN.QUIZ.GAME.BY_ID, (req: Request, res: Response, next: NextFu
     const { action } = req.body;
     const userId = validateSession(session);
     const result = adminQuizGameStateUpdate(userId, quizId, gameId, action);
+    res.status(HTTP_STATUS.OK).json(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+/*
+* Route: GET /v1/player/:playerid/question/:questionposition
+* Description: Get the current question information for a player.
+*/
+app.get(ROUTES.ADMIN.QUIZ.QUESTION.POSITION, (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const playerId = parseInt(req.params.playerid);
+    const questionPosition = parseInt(req.params.questionposition);
+    const result = adminPlayerQuestionInfo(playerId, questionPosition);
     res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
     next(err);

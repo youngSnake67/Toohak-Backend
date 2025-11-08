@@ -46,10 +46,13 @@ export const ERROR_TYPES = {
 
   // Player and related Game Errors
   INVALID_PLAYER_NAME: 'INVALID_PLAYER_NAME',
+  INVALID_PLAYER_ID: 'INVALID_PLAYER_ID',
   INVALID_GAME_ID: 'INVALID_GAME_ID',
   INCOMPATIBLE_GAME_STATE: 'INCOMPATIBLE_GAME_STATE',
   INVALID_ACTION: 'INVALID_ACTION',
 
+  // Position Error
+  INVALID_POSITION: 'INVALID_POSITION',
 };
 
 // Validation constants
@@ -136,6 +139,11 @@ export const ERROR_MESSAGES = {
   QUIZ_IS_EMPTY: 'Quiz must have at least one question to start a game.',
   INVALID_GAME: 'autoStartNum must not exceed 50.',
   MAX_ACTIVE_GAMES: 'Maximum of 10 active games reached for this quiz.',
+  INCOMPATIBLE_GAME_STATE: 'Game is not in LOBBY state',
+
+  // Position errors
+  INVALID_POSITION: 'The requested question position is invalid or not the current question.',
+  INVALID_PLAYER_ID: 'The provided playerId does not refer to a valid player.',
 };
 
 // Default numerical values for new user registration
@@ -178,7 +186,8 @@ export const ROUTES = {
       QUESTION: {
         CREATE: '/v1/admin/quiz/:quizid/question',
         BY_ID: '/v1/admin/quiz/:quizid/question/:questionid',
-        BY_ID2: '/v2/admin/quiz/:quizid/question/:questionid'
+        BY_ID2: '/v2/admin/quiz/:quizid/question/:questionid',
+        POSITION: '/v1/player/:playerid/question/:questionposition',
       },
       GAME: {
         START: '/v1/admin/quiz/:quizid/game/start',
@@ -188,6 +197,7 @@ export const ROUTES = {
   },
   PLAYER: {
     JOIN: '/v1/player/join',
+    CURRENT_QUESTION: '/v1/player/:playerid/question/:questionposition',
   },
   CLEAR: '/v1/clear',
   ECHO: '/echo',

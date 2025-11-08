@@ -1,7 +1,7 @@
 import { getData } from './dataStore';
 import { ToohakError } from './toohakError';
-import { ERROR_TYPES, VALIDATION } from './constants';
-import { Player } from './interfaces';
+import { ERROR_TYPES, VALIDATION, ERROR_MESSAGES } from './constants';
+import { Player, DataStore, PlayerQuestionInfo, StoredGame, StoredQuestion, PublicAnswerOption } from './interfaces';
 import randomInteger from 'random-int';
 
 function generateRandomName(existingNames: string[]): string {
@@ -44,7 +44,7 @@ function generateRandomName(existingNames: string[]): string {
   return uniqueName;
 }
 
-export function joinGame(gameId: number, playerName: string): { playerId: number } {
+function joinGame(gameId: number, playerName: string): { playerId: number } {
   const data = getData();
 
   // Find game given the code
@@ -92,3 +92,73 @@ export function joinGame(gameId: number, playerName: string): { playerId: number
 
   return { playerId };
 }
+
+/**
+* Retrieves the current question for a player in a game.
+*
+* @param {number} playerId - The ID of the player
+* @param {number} questionPosition - The 1-based position of the question
+*
+* @throws {ToohakError} INVALID_PLAYER_ID - If player does not exist
+* @throws {ToohakError} INCOMPATIBLE_GAME_STATE - If game is in LOBBY, QUESTION_COUNTDOWN, FINAL_RESULTS, or END
+* @throws {ToohakError} INVALID_POSITION - If questionPosition is invalid or not the current question
+*
+* @returns {StoredQuestion} - The question object with answer options (without correctness)
+*/
+
+function adminPlayerQuestionInfo(playerId: number, questionPosition: number): PlayerQuestionInfo {
+  const data: DataStore = getData();
+
+  // Find the player and their game
+  let playerGame: StoredGame | undefined;
+  let playerObj: Player | undefined;
+
+  for (const game of data.games) {
+    playerObj = game.players.find(p => p.playerId === playerId);
+    if (playerObj) {
+      playerGame = game;
+      break;
+    }
+  }
+
+  if (!playerObj || !playerGame) {
+    throw new ToohakError(ERROR_TYPES.INVALID_PLAYER_ID, ERROR_MESSAGES.INVALID_PLAYER_ID);
+  }
+
+  // Check game state
+  const invalidStates: StoredGame['state'][] = ['LOBBY', 'QUESTION_COUNTDOWN', 'FINAL_RESULTS', 'END'];
+  if (invalidStates.includes(playerGame.state)) {
+    throw new ToohakError(ERROR_TYPES.INCOMPATIBLE_GAME_STATE, ERROR_MESSAGES.INCOMPATIBLE_GAME_STATE);
+  }
+
+  // Validate question position
+  if (questionPosition < 1 || questionPosition > playerGame.questions.length || questionPosition !== playerGame.atQuestion) {
+    throw new ToohakError(ERROR_TYPES.INVALID_POSITION, ERROR_MESSAGES.INVALID_POSITION);
+  }
+
+  // Get the current question
+  const question: StoredQuestion = playerGame.questions[questionPosition - 1];
+
+  // Return without correct answers
+  const answerOptions: PublicAnswerOption[] = question.answerOptions.map(a => ({
+    answerId: a.answerId,
+    answer: a.answer,
+    colour: a.colour
+  }));
+
+  const result: PlayerQuestionInfo = {
+    questionId: question.questionId,
+    question: question.question,
+    timeLimit: question.timeLimit,
+    thumbnailUrl: question.thumbnailUrl,
+    points: question.points,
+    answerOptions
+  };
+
+  return result;
+}
+
+export {
+  joinGame,
+  adminPlayerQuestionInfo,
+};
