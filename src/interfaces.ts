@@ -320,3 +320,11 @@ export interface FinalResults {
   usersRankedByScore: UserRank[]; // Players ranked in descending order by score
   questionResults: QuestionResult[];
 }
+
+/**
+* Return object for routes that create or join a player in a game.
+* Contains the unique playerId assigned to the player.
+*/
+export interface PlayerIdReturn {
+  playerId: number;
+}
