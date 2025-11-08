@@ -1,5 +1,6 @@
 import { reqClear, reqAuthRegister, reqQuizCreate, reqQuizQuestionCreate, reqQuizGameStart, reqQuizGameStateUpdate, reqPlayerJoin, reqPlayerSubmitAnswer, reqQuizInfo } from './wrappers';
 import { HTTP_STATUS, ERROR_TYPES } from '../constants';
+import { QuizInfo } from '../interfaces';
 
 // Test data variables
 const USER_ONE = {
@@ -86,11 +87,11 @@ describe('PUT /v1/player/{playerid}/question/{questionposition}/answer - playerS
 
       // Get quiz info to retrieve actual answer IDs
       const quizInfo = reqQuizInfo(sessionOne, quizIdOne);
-      const questions = (quizInfo.body as any).questions;
+      const questions = (quizInfo.body as QuizInfo).questions;
       // Sort answer IDs lexicographically by answer text for deterministic testing
       question1AnswerIds = questions[0].answerOptions
-        .sort((a: any, b: any) => a.answer.localeCompare(b.answer))
-        .map((a: any) => a.answerId);
+        .sort((a, b) => a.answer.localeCompare(b.answer))
+        .map(a => a.answerId);
 
       // Start a game
       const gameResult = reqQuizGameStart(sessionOne, quizIdOne, { autoStartNum: 0 });
@@ -186,10 +187,10 @@ describe('PUT /v1/player/{playerid}/question/{questionposition}/answer - playerS
 
       // Get quiz info to retrieve actual answer IDs
       const quizInfo = reqQuizInfo(sessionOne, quizIdOne);
-      const questions = (quizInfo.body as any).questions;
+      const questions = (quizInfo.body as QuizInfo).questions;
       question1AnswerIds = questions[0].answerOptions
-        .sort((a: any, b: any) => a.answer.localeCompare(b.answer))
-        .map((a: any) => a.answerId);
+        .sort((a, b) => a.answer.localeCompare(b.answer))
+        .map(a => a.answerId);
 
       // Start a game
       const gameResult = reqQuizGameStart(sessionOne, quizIdOne, { autoStartNum: 0 });
@@ -279,14 +280,14 @@ describe('PUT /v1/player/{playerid}/question/{questionposition}/answer - playerS
 
       // Get quiz info to retrieve actual answer IDs
       const quizInfo = reqQuizInfo(sessionOne, quizIdOne);
-      const questions = (quizInfo.body as any).questions;
+      const questions = (quizInfo.body as QuizInfo).questions;
       // Sort answer IDs lexicographically by answer text for deterministic testing
       question1AnswerIds = questions[0].answerOptions
-        .sort((a: any, b: any) => a.answer.localeCompare(b.answer))
-        .map((a: any) => a.answerId);
+        .sort((a, b) => a.answer.localeCompare(b.answer))
+        .map(a => a.answerId);
       question2AnswerIds = questions[1].answerOptions
-        .sort((a: any, b: any) => a.answer.localeCompare(b.answer))
-        .map((a: any) => a.answerId);
+        .sort((a, b) => a.answer.localeCompare(b.answer))
+        .map(a => a.answerId);
 
       // Start a game
       const gameResult = reqQuizGameStart(sessionOne, quizIdOne, { autoStartNum: 0 });
