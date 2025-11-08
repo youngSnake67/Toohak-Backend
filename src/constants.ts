@@ -13,6 +13,17 @@ export const GAME_ACTIONS = {
   END: 'END',
 };
 
+// Game state types
+export const GAME_STATES = {
+  LOBBY: 'LOBBY',
+  QUESTION_COUNTDOWN: 'QUESTION_COUNTDOWN',
+  QUESTION_OPEN: 'QUESTION_OPEN',
+  QUESTION_CLOSE: 'QUESTION_CLOSE',
+  ANSWER_SHOW: 'ANSWER_SHOW',
+  FINAL_RESULTS: 'FINAL_RESULTS',
+  END: 'END',
+};
+
 // API error type strings
 export const ERROR_TYPES = {
   // Auth & user errors
@@ -84,6 +95,10 @@ export const VALIDATION = {
     VALID_EXTENSIONS: ['.jpg', '.jpeg', '.png'],
     URL_REGEX: /\.(jpg|jpeg|png)$/i,
     VALID_PROTOCOLS: ['http://', 'https://'],
+  },
+  PLAYER: {
+    MIN_ANSWER_COUNT: 1,
+    QUESTION_POSITION_MIN: 1,
   }
 };
 
@@ -137,6 +152,15 @@ export const ERROR_MESSAGES = {
   QUIZ_IS_EMPTY: 'Quiz must have at least one question to start a game.',
   INVALID_GAME: 'autoStartNum must not exceed 50.',
   MAX_ACTIVE_GAMES: 'Maximum of 10 active games reached for this quiz.',
+
+  // Player errors
+  PLAYER_ID_INVALID: 'Player ID does not exist.',
+  POSITION_INVALID: 'Question position is not valid for this game.',
+  POSITION_NOT_CURRENT: 'Game is not currently on this question.',
+  GAME_STATE_INVALID_FOR_ANSWER: 'Game is not in QUESTION_OPEN state.',
+  ANSWER_IDS_EMPTY: 'At least one answer ID must be provided.',
+  ANSWER_IDS_DUPLICATE: 'Answer IDs must not contain duplicates.',
+  ANSWER_IDS_INVALID: 'One or more answer IDs are not valid for this question.',
 };
 
 // Default numerical values for new user registration
