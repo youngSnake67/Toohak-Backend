@@ -11,7 +11,7 @@ import { clear, saveData, loadData } from './other';
 import { ToohakError } from './toohakError';
 import { adminAuthLogin, adminAuthLogout, adminAuthRegister, adminUserDetails, adminUserDetailsUpdate, adminUserPasswordUpdate } from './auth';
 import { ERROR_TYPES, HTTP_STATUS, ROUTES, HEADERS } from './constants';
-import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizNameUpdate, adminQuizQuestionCreate, adminQuizThumbnailUpdate, adminQuizQuestionUpdate, adminQuizQuestionRemove, adminQuizGameStart, adminQuizGameStateUpdate, adminQuizGameResults } from './quiz';
+import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizNameUpdate, adminQuizQuestionCreate, adminQuizThumbnailUpdate, adminQuizQuestionUpdate, adminQuizQuestionRemove, adminQuizGameStart, adminQuizGameStateUpdate, adminQuizGameResults, adminQuizGameInfo, adminQuizGameList } from './quiz';
 import { validateSession } from './sessions';
 import { echo } from './newecho';
 import { joinGame, playerGuestStatus, adminPlayerSubmitAnswer, adminPlayerQuestionInfo, playerResults } from './player';
@@ -76,6 +76,39 @@ app.post(ROUTES.PLAYER.JOIN, (req: Request, res: Response, next: NextFunction) =
   try {
     const { gameId, playerName } = req.body;
     const result = joinGame(gameId, playerName);
+    res.status(HTTP_STATUS.OK).json(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+/*
+ * Route: GET /v1/admin/quiz/:quizid/game/:gameid
+ * Description: Returns the information of a game
+ */
+app.get(ROUTES.ADMIN.QUIZ.GAME.BY_ID, (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const session = req.header(HEADERS.SESSION);
+    const quizId = parseInt(req.params.quizid);
+    const gameId = parseInt(req.params.gameid);
+    const userId = validateSession(session);
+    const result = adminQuizGameInfo(userId, gameId, quizId);
+    res.status(HTTP_STATUS.OK).json(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+/*
+ * Route: GET /v1/admin/quiz/:quizid/games
+ * Description: Creates a list of active and inactive game Ids of a quiz
+ */
+app.get(ROUTES.ADMIN.QUIZ.GAME.LIST, (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const session = req.header(HEADERS.SESSION);
+    const userId = validateSession(session);
+    const quizId = parseInt(req.params.quizid);
+    const result = adminQuizGameList(userId, quizId);
     res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
     next(err);

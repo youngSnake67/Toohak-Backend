@@ -11,6 +11,8 @@ import {
   QuestionBody,
   StoredGame,
   GameIdReturn,
+  QuizGameList,
+  GameStatusReturn,
   FinalResults,
   UserRank,
   QuestionResult,
@@ -36,6 +38,116 @@ import {
 import { saveData } from './other';
 import { ToohakError } from './toohakError';
 import { validateSession } from './sessions';
+
+/**
+* Returns a list of the active and inactive games
+*
+* @param {number} userId - The ID of the authenticated user.
+* @param {number} quizId - The identifier of the quiz to remove.
+*
+* @throws {ToohakError} If user/quiz not found or user is not authorised.
+* @returns {QuizGameList} - A list of active and inactive Game ids in ascending order.
+*/
+function adminQuizGameList(userId: number, quizId: number): QuizGameList {
+  const data: DataStore = getData();
+
+  if (!findUserById(userId)) {
+    throw new ToohakError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
+  }
+
+  // This will throw an error if the quiz doesn't exist or isn't owned by the user.
+  findAndVerifyQuizOwner(userId, quizId);
+
+  // obtain the list of games belonging to the quiz
+  const games: StoredGame[] = data.games.filter(currGame => currGame.quizId === quizId);
+  const inactiveGamesList: number[] = [];
+  const activeGamesList: number[] = [];
+
+  // add the games to either the active games or the inactive games list.
+  for (const game of games) {
+    if (game.state === 'END') {
+      inactiveGamesList.push(game.gameId);
+    } else {
+      activeGamesList.push(game.gameId);
+    }
+  }
+
+  // sort the games in ascending order for both lists.
+  inactiveGamesList.sort((a, b) => a - b);
+  activeGamesList.sort((a, b) => a - b);
+
+  const newGameList: QuizGameList = {
+    activeGames: activeGamesList,
+    inactiveGames: inactiveGamesList
+  };
+
+  return newGameList;
+}
+
+/*
+ * Returns information about a given game
+ *
+ * @param {number} userId - The ID of the authenticated user.
+ * @param {number} gameId - The ID of the game
+ * @param {number} quizId - The numeric identifier of the quiz.
+ * @throws {ToohakError} If quiz/question is not found or user is not authorised.
+ * @returns {GameStatusReturn} - An object containing all the game info.
+*/
+function adminQuizGameInfo(userId: number, gameId: number, quizId: number): GameStatusReturn {
+  const data: DataStore = getData();
+
+  // throws an error if the quizId doesn't match the userId
+  const { quiz } = findAndVerifyQuizOwner(userId, quizId);
+  const totalTimeLimit = quiz.questions.reduce((sum, question) => sum + question.timeLimit, 0);
+
+  // find the game
+  const theGame = data.games.find(game => gameId === game.gameId) as StoredGame;
+  if (!theGame || theGame.quizId !== quizId) {
+    throw new ToohakError(ERROR_TYPES.INVALID_GAME_ID, ERROR_MESSAGES.INVALID_GAME_ID);
+  }
+
+  // construct the list of the player's names
+  const nameList: string[] = [];
+  for (const player of theGame.players) {
+    nameList.push(player.name);
+  }
+
+  nameList.sort((a, b) => a.localeCompare(b));
+
+  // create the questions list in alphabetical order
+  const questionsList = quiz.questions.map(q => ({
+    questionId: q.questionId,
+    question: q.question,
+    timeLimit: q.timeLimit,
+    thumbnailUrl: q.thumbnailUrl,
+    points: q.points,
+    answerOptions: q.answerOptions.map(a => ({
+      answerId: a.answerId,
+      answer: a.answer,
+      colour: a.colour,
+      correct: a.correct
+    }))
+  }));
+  questionsList.sort((a, b) => a.question.localeCompare(b.question));
+
+  const info: GameStatusReturn = {
+    state: theGame.state,
+    atQuestion: theGame.atQuestion,
+    players: nameList,
+    metadata: {
+      quizId: quiz.quizId,
+      name: quiz.name,
+      timeCreated: quiz.timeCreated,
+      timeLastEdited: quiz.timeLastEdited,
+      description: quiz.description,
+      numQuestions: quiz.questions.length,
+      questions: questionsList,
+      timeLimit: totalTimeLimit,
+      thumbnailUrl: quiz.thumbnailUrl
+    }
+  };
+  return info;
+}
 
 /**
 * Removes a specified question from a given quiz.
@@ -725,5 +837,7 @@ export {
   adminQuizThumbnailUpdate,
   adminQuizQuestionUpdate,
   adminQuizGameStart,
+  adminQuizGameList,
+  adminQuizGameInfo,
   adminQuizGameStateUpdate
 };
