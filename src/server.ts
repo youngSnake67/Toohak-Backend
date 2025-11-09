@@ -423,7 +423,7 @@ app.put(ROUTES.PLAYER.QUESTION_ANSWER, (req: Request, res: Response, next: NextF
  * Route: GET /v1/admin/quiz/:quizid/game/:gameid/results
  * Description: Retrieves the final results for a completed quiz game.
  */
-app.get('/v1/admin/quiz/:quizid/game/:gameid/results', (req: Request, res: Response, next: NextFunction) => {
+app.get(ROUTES.ADMIN.QUIZ.GAME.RESULTS, (req: Request, res: Response, next: NextFunction) => {
   try {
     // Fetch parameters from  request
     const session = req.header(HEADERS.SESSION);
@@ -444,7 +444,7 @@ app.get('/v1/admin/quiz/:quizid/game/:gameid/results', (req: Request, res: Respo
  * Route: GET /v1/player/:playerid/results
  * Description: Get the final results for a completed game that the player participated in.
  */
-app.get('/v1/player/:playerid/results', (req: Request, res: Response, next: NextFunction) => {
+app.get(ROUTES.PLAYER.RESULTS, (req: Request, res: Response, next: NextFunction) => {
   try {
     const playerId = parseInt(req.params.playerid);
 
