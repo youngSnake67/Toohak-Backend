@@ -1,4 +1,5 @@
 import { reqClear, reqAuthRegister, reqQuizCreate, reqQuizQuestionCreate, reqQuizGameStart, reqQuizGameStateUpdate, reqQuizGameInfo } from './wrappers';
+import slync from 'slync';
 
 // Test data variables
 const USER_ONE = {
@@ -61,13 +62,13 @@ const INVALID_SESSION = 'invalid-session-token';
 const INVALID_GAME_ID = 999999;
 
 // Test cases for adminGameUpdate function
-describe.skip('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
+describe('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
   beforeEach(() => {
     reqClear();
   });
 
-  // Authentication/Authorization Tests
-  describe('Authentication/Authorization Tests', () => {
+  // Authentication/Authorisation Tests
+  describe('Authentication/Authorisation Tests', () => {
     let sessionOne: string;
     let quizIdOne: number;
     let gameIdOne: number;
@@ -436,5 +437,308 @@ describe.skip('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () 
       const gameData = gameInfo.body as { state: string };
       expect(gameData.state).toStrictEqual('END');
     });
+  });
+
+  // Automatic Timer Transition Tests
+  describe('Automatic Timer Transition Tests', () => {
+    let sessionOne: string;
+    let quizIdOne: number;
+    let gameIdOne: number;
+
+    beforeEach(() => {
+      reqClear();
+      // Register user and create quiz with questions
+      const registrationResult = reqAuthRegister(
+        USER_ONE.email,
+        USER_ONE.password,
+        USER_ONE.nameFirst,
+        USER_ONE.nameLast
+      );
+      sessionOne = (registrationResult.body as { session: string }).session;
+
+      const quizResult = reqQuizCreate(sessionOne, QUIZ_ONE.name, QUIZ_ONE.description);
+      quizIdOne = (quizResult.body as { quizId: number }).quizId;
+
+      // Add questions with specific durations
+      reqQuizQuestionCreate(sessionOne, quizIdOne, QUESTION_ONE); // 5 seconds
+      reqQuizQuestionCreate(sessionOne, quizIdOne, QUESTION_TWO); // 10 seconds
+
+      // Start a game
+      const gameResult = reqQuizGameStart(sessionOne, quizIdOne, { autoStartNum: 0 });
+      gameIdOne = (gameResult.body as { gameId: number }).gameId;
+    });
+
+    afterEach(() => {
+      reqClear();
+    });
+
+    // Automatic transition: QUESTION_COUNTDOWN -> QUESTION_OPEN after 3 seconds
+    test('Automatically transitions from QUESTION_COUNTDOWN to QUESTION_OPEN after 3 seconds', () => {
+      // Move to QUESTION_COUNTDOWN
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION);
+
+      // Verify we're in QUESTION_COUNTDOWN
+      let gameInfo = reqQuizGameInfo(sessionOne, quizIdOne, gameIdOne);
+      let gameData = gameInfo.body as { state: string; atQuestion: number };
+      expect(gameData.state).toStrictEqual('QUESTION_COUNTDOWN');
+      expect(gameData.atQuestion).toStrictEqual(1);
+
+      // Wait for 3 seconds for automatic transition (add buffer for timing)
+      slync(3100);
+
+      // Verify the state automatically changed to QUESTION_OPEN
+      gameInfo = reqQuizGameInfo(sessionOne, quizIdOne, gameIdOne);
+      gameData = gameInfo.body as { state: string; atQuestion: number };
+      expect(gameData.state).toStrictEqual('QUESTION_OPEN');
+      expect(gameData.atQuestion).toStrictEqual(1);
+    }, 15000);
+
+    // Automatic transition: QUESTION_OPEN -> QUESTION_CLOSE after question duration
+    test('Automatically transitions from QUESTION_OPEN to QUESTION_CLOSE after question duration', () => {
+      // Move to QUESTION_COUNTDOWN
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION);
+      // Skip countdown to immediately enter QUESTION_OPEN
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_SKIP_COUNTDOWN);
+
+      // Verify we're in QUESTION_OPEN
+      let gameInfo = reqQuizGameInfo(sessionOne, quizIdOne, gameIdOne);
+      let gameData = gameInfo.body as { state: string; atQuestion: number };
+      expect(gameData.state).toStrictEqual('QUESTION_OPEN');
+      expect(gameData.atQuestion).toStrictEqual(1);
+
+      // Wait for question duration (10 seconds for QUESTION_ONE) (add buffer for timing)
+      slync(10100);
+
+      // Verify the state automatically changed to QUESTION_CLOSE
+      gameInfo = reqQuizGameInfo(sessionOne, quizIdOne, gameIdOne);
+      gameData = gameInfo.body as { state: string; atQuestion: number };
+      expect(gameData.state).toStrictEqual('QUESTION_CLOSE');
+      expect(gameData.atQuestion).toStrictEqual(1);
+    }, 20000);
+
+    // Test that SKIP_COUNTDOWN cancels the countdown timer and sets up question timer
+    test('SKIP_COUNTDOWN cancels countdown timer and immediately sets up question timer', () => {
+      // Move to QUESTION_COUNTDOWN
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION);
+
+      // Verify we're in QUESTION_COUNTDOWN
+      let gameInfo = reqQuizGameInfo(sessionOne, quizIdOne, gameIdOne);
+      let gameData = gameInfo.body as { state: string };
+      expect(gameData.state).toStrictEqual('QUESTION_COUNTDOWN');
+
+      // Wait 1 second (less than 3 seconds)
+      slync(1000);
+
+      // Skip countdown
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_SKIP_COUNTDOWN);
+
+      // Verify we're in QUESTION_OPEN
+      gameInfo = reqQuizGameInfo(sessionOne, quizIdOne, gameIdOne);
+      gameData = gameInfo.body as { state: string };
+      expect(gameData.state).toStrictEqual('QUESTION_OPEN');
+
+      // Wait for the question duration (10 seconds) (add buffer for timing)
+      slync(10100);
+
+      // Verify the state automatically changed to QUESTION_CLOSE
+      gameInfo = reqQuizGameInfo(sessionOne, quizIdOne, gameIdOne);
+      gameData = gameInfo.body as { state: string };
+      expect(gameData.state).toStrictEqual('QUESTION_CLOSE');
+    }, 20000);
+
+    // Test that automatic countdown transition also sets up question timer
+    test('Automatic countdown transition sets up question timer correctly', () => {
+      // Move to QUESTION_COUNTDOWN
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION);
+
+      // Wait for automatic transition to QUESTION_OPEN (3 seconds) (add buffer for timing)
+      slync(3100);
+
+      // Verify we're in QUESTION_OPEN
+      let gameInfo = reqQuizGameInfo(sessionOne, quizIdOne, gameIdOne);
+      let gameData = gameInfo.body as { state: string };
+      expect(gameData.state).toStrictEqual('QUESTION_OPEN');
+
+      // Wait for question duration (10 seconds) (add buffer for timing)
+      slync(10100);
+
+      // Verify the state automatically changed to QUESTION_CLOSE
+      gameInfo = reqQuizGameInfo(sessionOne, quizIdOne, gameIdOne);
+      gameData = gameInfo.body as { state: string };
+      expect(gameData.state).toStrictEqual('QUESTION_CLOSE');
+    }, 20000);
+  });
+
+  // QUESTION_CLOSE State Tests
+  describe('QUESTION_CLOSE State Tests', () => {
+    let sessionOne: string;
+    let quizIdOne: number;
+    let gameIdOne: number;
+
+    beforeEach(() => {
+      reqClear();
+      // Register user and create quiz with questions
+      const registrationResult = reqAuthRegister(
+        USER_ONE.email,
+        USER_ONE.password,
+        USER_ONE.nameFirst,
+        USER_ONE.nameLast
+      );
+      sessionOne = (registrationResult.body as { session: string }).session;
+
+      const quizResult = reqQuizCreate(sessionOne, QUIZ_ONE.name, QUIZ_ONE.description);
+      quizIdOne = (quizResult.body as { quizId: number }).quizId;
+
+      // Add questions with specific durations
+      reqQuizQuestionCreate(sessionOne, quizIdOne, QUESTION_ONE); // 5 seconds
+      reqQuizQuestionCreate(sessionOne, quizIdOne, QUESTION_TWO); // 10 seconds
+
+      // Start a game
+      const gameResult = reqQuizGameStart(sessionOne, quizIdOne, { autoStartNum: 0 });
+      gameIdOne = (gameResult.body as { gameId: number }).gameId;
+    });
+
+    afterEach(() => {
+      reqClear();
+    });
+
+    // QUESTION_CLOSE is a hard stop - can only transition with GO_TO_ANSWER
+    test('QUESTION_CLOSE requires GO_TO_ANSWER to transition to ANSWER_SHOW', () => {
+      // Move to QUESTION_COUNTDOWN
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION);
+      // Skip countdown
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_SKIP_COUNTDOWN);
+
+      // Wait for question to close automatically (10 seconds) (add buffer for timing)
+      slync(10100);
+
+      // Verify we're in QUESTION_CLOSE
+      let gameInfo = reqQuizGameInfo(sessionOne, quizIdOne, gameIdOne);
+      let gameData = gameInfo.body as { state: string };
+      expect(gameData.state).toStrictEqual('QUESTION_CLOSE');
+
+      // Transition to ANSWER_SHOW
+      const result = reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_GO_TO_ANSWER);
+      expect(result.statusCode).toBe(200);
+
+      // Verify we're in ANSWER_SHOW
+      gameInfo = reqQuizGameInfo(sessionOne, quizIdOne, gameIdOne);
+      gameData = gameInfo.body as { state: string };
+      expect(gameData.state).toStrictEqual('ANSWER_SHOW');
+    }, 20000);
+
+    // Test that invalid actions fail from QUESTION_CLOSE
+    test('Returns 400 for NEXT_QUESTION from QUESTION_CLOSE state', () => {
+      // Move to QUESTION_COUNTDOWN
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION);
+      // Skip countdown
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_SKIP_COUNTDOWN);
+
+      // Wait for question to close automatically (10 seconds) (add buffer for timing)
+      slync(10100);
+
+      // Verify we're in QUESTION_CLOSE
+      let gameInfo = reqQuizGameInfo(sessionOne, quizIdOne, gameIdOne);
+      let gameData = gameInfo.body as { state: string };
+      expect(gameData.state).toStrictEqual('QUESTION_CLOSE');
+
+      // Try invalid NEXT_QUESTION action
+      const result = reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION);
+      expect(result.statusCode).toBe(400);
+      expect(result.body).toHaveProperty('error');
+    }, 20000);
+
+    test('Returns 400 for SKIP_COUNTDOWN from QUESTION_CLOSE state', () => {
+      // Move to QUESTION_COUNTDOWN
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION);
+      // Skip countdown
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_SKIP_COUNTDOWN);
+
+      // Wait for question to close automatically (10 seconds) (add buffer for timing)
+      slync(10100);
+
+      // Verify we're in QUESTION_CLOSE
+      let gameInfo = reqQuizGameInfo(sessionOne, quizIdOne, gameIdOne);
+      let gameData = gameInfo.body as { state: string };
+      expect(gameData.state).toStrictEqual('QUESTION_CLOSE');
+
+      // Try invalid SKIP_COUNTDOWN action
+      const result = reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_SKIP_COUNTDOWN);
+      expect(result.statusCode).toBe(400);
+      expect(result.body).toHaveProperty('error');
+    }, 20000);
+
+    // Test that GO_TO_ANSWER cancels the question timer when called before automatic close
+    test('GO_TO_ANSWER cancels question timer before automatic close', () => {
+      // Move to QUESTION_COUNTDOWN
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION);
+      // Skip countdown
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_SKIP_COUNTDOWN);
+
+      // Wait 2 seconds (less than 10 second question duration)
+      slync(2000);
+
+      // Manually go to answer
+      const result = reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_GO_TO_ANSWER);
+      expect(result.statusCode).toBe(200);
+
+      // Verify we're in ANSWER_SHOW
+      let gameInfo = reqQuizGameInfo(sessionOne, quizIdOne, gameIdOne);
+      let gameData = gameInfo.body as { state: string };
+      expect(gameData.state).toStrictEqual('ANSWER_SHOW');
+
+      // Wait past when the timer would have fired (additional 9 seconds = total 11 seconds > 10)
+      slync(9000);
+
+      // Verify we're still in ANSWER_SHOW (timer was cancelled)
+      gameInfo = reqQuizGameInfo(sessionOne, quizIdOne, gameIdOne);
+      gameData = gameInfo.body as { state: string };
+      expect(gameData.state).toStrictEqual('ANSWER_SHOW');
+    }, 20000);
+
+    // Test that END action cancels all timers
+    test('END action cancels all timers from QUESTION_COUNTDOWN', () => {
+      // Move to QUESTION_COUNTDOWN
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION);
+
+      // Immediately end the game
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_END);
+
+      // Verify we're in END state
+      let gameInfo = reqQuizGameInfo(sessionOne, quizIdOne, gameIdOne);
+      let gameData = gameInfo.body as { state: string };
+      expect(gameData.state).toStrictEqual('END');
+
+      // Wait past when countdown timer would have fired (4 seconds > 3)
+      slync(4000);
+
+      // Verify we're still in END state (timer was cancelled)
+      gameInfo = reqQuizGameInfo(sessionOne, quizIdOne, gameIdOne);
+      gameData = gameInfo.body as { state: string };
+      expect(gameData.state).toStrictEqual('END');
+    }, 15000);
+
+    test('END action cancels all timers from QUESTION_OPEN', () => {
+      // Move to QUESTION_COUNTDOWN
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION);
+      // Skip countdown
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_SKIP_COUNTDOWN);
+
+      // Immediately end the game
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_END);
+
+      // Verify we're in END state
+      let gameInfo = reqQuizGameInfo(sessionOne, quizIdOne, gameIdOne);
+      let gameData = gameInfo.body as { state: string };
+      expect(gameData.state).toStrictEqual('END');
+
+      // Wait past when question timer would have fired (11 seconds > 10)
+      slync(11000);
+
+      // Verify we're still in END state (timer was cancelled)
+      gameInfo = reqQuizGameInfo(sessionOne, quizIdOne, gameIdOne);
+      gameData = gameInfo.body as { state: string };
+      expect(gameData.state).toStrictEqual('END');
+    }, 20000);
   });
 });
