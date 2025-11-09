@@ -56,7 +56,7 @@ const INVALID_POSITION = -1;
  * @returns - nothing, is a void function
  */
 const advanceGameToAnswerShow = (session: string, quizId: number, gameId: number) => {
-  reqQuizGameStateUpdate(session, quizId, gameId, GAME_ACTIONS.SKIP_COUNTDOWN); 
+  reqQuizGameStateUpdate(session, quizId, gameId, GAME_ACTIONS.SKIP_COUNTDOWN);
   reqQuizGameStateUpdate(session, quizId, gameId, GAME_ACTIONS.GO_TO_ANSWER);
 };
 
@@ -110,6 +110,7 @@ describe('Success test cases', () => {
     const playerId2 = (player2Res.body as PlayerIdReturn).playerId;
 
     // Advance to QUESTION_OPEN state
+    reqQuizGameStateUpdate(session, quizId, gameId, GAME_ACTIONS.NEXT_QUESTION);
     reqQuizGameStateUpdate(session, quizId, gameId, GAME_ACTIONS.SKIP_COUNTDOWN);
 
     // Player 1 answers correctly, Player 2 answers incorrectly
@@ -139,6 +140,7 @@ describe('Success test cases', () => {
     const playerId2 = (player2Res.body as PlayerIdReturn).playerId;
 
     // Move state forward
+    reqQuizGameStateUpdate(session, quizId, gameId, GAME_ACTIONS.NEXT_QUESTION);
     reqQuizGameStateUpdate(session, quizId, gameId, GAME_ACTIONS.SKIP_COUNTDOWN);
 
     // Both players answer correctly
@@ -165,6 +167,7 @@ describe('Success test cases', () => {
 
   test('Successfully returns results when no players are correct', () => {
     // Move game forward
+    reqQuizGameStateUpdate(session, quizId, gameId, GAME_ACTIONS.NEXT_QUESTION);
     reqQuizGameStateUpdate(session, quizId, gameId, GAME_ACTIONS.SKIP_COUNTDOWN);
 
     // Player 1 submits incorrect answer
@@ -188,6 +191,7 @@ describe('Success test cases', () => {
 
   test('Successfully returns 0 for averageAnswerTime if no one answers', () => {
     // Game starts but no one answers
+    reqQuizGameStateUpdate(session, quizId, gameId, GAME_ACTIONS.NEXT_QUESTION);
     reqQuizGameStateUpdate(session, quizId, gameId, GAME_ACTIONS.SKIP_COUNTDOWN);
     reqQuizGameStateUpdate(session, quizId, gameId, GAME_ACTIONS.GO_TO_ANSWER);
 
@@ -278,7 +282,7 @@ describe('Error test cases', () => {
   });
 
   test('Fails because game is in QUESTION_OPEN state', () => {
-    reqQuizGameStateUpdate(session, quizId, gameId, GAME_ACTIONS.SKIP_COUNTDOWN); 
+    reqQuizGameStateUpdate(session, quizId, gameId, GAME_ACTIONS.SKIP_COUNTDOWN);
 
     const res = reqPlayerQuestionResults(playerId1, 1);
 
@@ -292,10 +296,10 @@ describe('Error test cases', () => {
   test('Fails because game is in FINAL_RESULTS state', () => {
     advanceGameToAnswerShow(session, quizId, gameId);
 
-    reqQuizGameStateUpdate(session, quizId, gameId, GAME_ACTIONS.GO_TO_FINAL_RESULTS); 
-    
+    reqQuizGameStateUpdate(session, quizId, gameId, GAME_ACTIONS.GO_TO_FINAL_RESULTS);
+
     const res = reqPlayerQuestionResults(playerId1, 1);
-    
+
     expect(res.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
     expect(res.body as ErrorObject).toStrictEqual({
       error: ERROR_TYPES.INCOMPATIBLE_GAME_STATE,

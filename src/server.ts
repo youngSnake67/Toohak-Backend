@@ -428,7 +428,7 @@ app.get(ROUTES.PLAYER.QUESTION_RESULTS, (req: Request, res: Response, next: Next
   try {
     const playerId = parseInt(req.params.playerid);
     const questionPosition = parseInt(req.params.questionposition);
-    
+
     const result = playerQuestionResults(playerId, questionPosition);
 
     res.status(HTTP_STATUS.OK).json(result);

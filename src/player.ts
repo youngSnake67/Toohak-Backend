@@ -412,7 +412,7 @@ function playerQuestionResults(playerId: number, questionPosition: number): Ques
     averageAnswerTime = 0;
   }
 
-  // Success case 
+  // Success case
   // names are sorted lexicographically
   return {
     questionId: currentQuestion.questionId,
