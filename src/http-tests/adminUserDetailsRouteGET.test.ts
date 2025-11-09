@@ -211,7 +211,7 @@ describe('GET /v1/admin/user/details: reqUserDetails', () => {
       // Get details for this invalid session by sending an HTTP request
       const details = reqUserDetails(invalidSession);
 
-      // Check that the server responded with a 401 Unauthorized status code
+      // Check that the server responded with a 401 Unauthorised status code
       expect(details.statusCode).toBe(HTTP_STATUS.UNAUTHORISED);
       // Check that the response body contains the correct error message
       expect(details.body).toStrictEqual({
@@ -237,7 +237,7 @@ describe('GET /v1/admin/user/details: reqUserDetails', () => {
       // Try to use a session that was once valid by sending another HTTP request
       const details = reqUserDetails(session);
 
-      // Check that the server responded with a 401 Unauthorized status code
+      // Check that the server responded with a 401 Unauthorised status code
       expect(details.statusCode).toBe(HTTP_STATUS.UNAUTHORISED);
       // Check that the response body contains the correct error message
       expect(details.body).toStrictEqual({
