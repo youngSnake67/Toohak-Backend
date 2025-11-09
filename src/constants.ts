@@ -231,6 +231,7 @@ export const ROUTES = {
     GUEST_STATUS: '/v1/player/:playerid',
     QUESTION_ANSWER: '/v1/player/:playerid/question/:questionposition/answer',
     CURRENT_QUESTION: '/v1/player/:playerid/question/:questionposition',
+    QUESTION_RESULTS: '/v1/player/:playerid/question/:questionposition/results',
   },
   CLEAR: '/v1/clear',
   ECHO: '/echo',
