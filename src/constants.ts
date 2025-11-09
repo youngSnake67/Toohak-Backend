@@ -48,9 +48,9 @@ export const ERROR_TYPES = {
   INVALID_ANSWERS: 'INVALID_ANSWERS',
   INVALID_TIMELIMIT: 'INVALID_TIMELIMIT',
   ROUTE_NOT_FOUND: 'ROUTE_NOT_FOUND',
+  INVALID_GAME_ID: 'INVALID_GAME_ID',
 
   // Game errors
-  INVALID_GAME_ID: 'INVALID_GAME_ID',
   INVALID_GAME: 'INVALID_GAME',
   INVALID_ACTION: 'INVALID_ACTION',
   INCOMPATIBLE_GAME_STATE: 'INCOMPATIBLE_GAME_STATE',
@@ -151,6 +151,7 @@ export const ERROR_MESSAGES = {
   INVALID_TIMELIMIT_POSITIVE: 'Question timeLimit must be a positive number.',
   INVALID_TIMELIMIT_TOTAL: `Total quiz timeLimit cannot exceed the configured limit of ${VALIDATION.QUIZ.TOTAL_TIME_LIMIT_SECONDS} seconds.`,
   INVALID_THUMBNAIL_EMPTY: 'Thumbnail URL cannot be an empty string',
+  INVALID_GAME_ID: 'The game does not exist',
 
   // Game errors
   GAME_ID_INVALID: 'Game ID does not refer to a valid game within this quiz.',
@@ -223,6 +224,8 @@ export const ROUTES = {
       GAME: {
         START: '/v1/admin/quiz/:quizid/game/start',
         BY_ID: '/v1/admin/quiz/:quizid/game/:gameid',
+        RESULTS: '/v1/admin/quiz/:quizid/game/:gameid/results',
+        LIST: '/v1/admin/quiz/:quizid/games',
       }
     },
   },
@@ -232,6 +235,7 @@ export const ROUTES = {
     QUESTION_ANSWER: '/v1/player/:playerid/question/:questionposition/answer',
     CURRENT_QUESTION: '/v1/player/:playerid/question/:questionposition',
     QUESTION_RESULTS: '/v1/player/:playerid/question/:questionposition/results',
+    RESULTS: '/v1/player/:playerid/results',
   },
   CLEAR: '/v1/clear',
   ECHO: '/echo',
