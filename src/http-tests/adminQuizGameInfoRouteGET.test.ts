@@ -49,13 +49,12 @@ const QUIZ_THUMBNAIL = 'http://example.com/mars.jpg';
 
 // states
 const END = 'END';
-const QUESTION_OPEN = 'QUESTION_OPEN';
 const FINAL_RESULTS = 'FINAL_RESULTS';
 const LOBBY = 'LOBBY';
 
 // Test suite for the reqQuizGameInfo function
 describe('Tests for reqQuizGameInfo', () => {
-  // Define state variables to be used across tests
+  // Define variables to be used across tests
   let firstUserSession: string, firstQuiz1: number, firstQuiz2: number;
   let firstActiveGame: number, firstActiveGame2: number;
   let secondActiveGame: number, quiz1Question1: number, quiz2Question1: number, quiz2Question2: number, noQuizSession: string;
@@ -186,7 +185,7 @@ describe('Tests for reqQuizGameInfo', () => {
       });
     });
 
-    // Check another quiz owned by the same user is returned properly.
+    // Player names entered in mixed order should be sorted
     test('Check that the names of the players in the players field are correctly sorted', () => {
       const res = reqQuizGameInfo(firstUserSession, firstQuiz1, firstActiveGame2);
       expect(res.statusCode).toBe(HTTP_STATUS.OK);
@@ -281,7 +280,7 @@ describe('Tests for reqQuizGameInfo', () => {
             }],
           }],
           timeLimit: VALID_QUESTION_BODY2.timeLimit + VALID_QUESTION_BODY.timeLimit,
-          thumbnailUrl: ""
+          thumbnailUrl: ''
         },
       });
     });
@@ -321,7 +320,7 @@ describe('Tests for reqQuizGameInfo', () => {
       });
     });
 
-    // the quiz Id doesn't exist
+    // Test with non existent quiz Id
     test('quizId does not exist', () => {
       const res = reqQuizGameInfo(firstUserSession, NON_EXISTENT_QUIZ_ID, firstActiveGame);
       expect(res.statusCode).toBe(HTTP_STATUS.FORBIDDEN);
