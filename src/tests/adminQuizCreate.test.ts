@@ -65,7 +65,7 @@ describe('Success test cases', () => {
       numQuestions: 0,
       questions: [],
       timeLimit: 0,
-      thumbnailUrl: undefined // (Unitialised state)
+      thumbnailUrl: ''
     });
   });
 

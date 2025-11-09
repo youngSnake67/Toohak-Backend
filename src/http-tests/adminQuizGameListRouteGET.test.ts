@@ -1,4 +1,4 @@
-import { reqQuizCreate, reqAuthRegister, reqClear, reqQuizGameList, reqQuizQuestionCreate, reqPlayerJoin, reqGameStart, reqQuizGameStateUpdate } from './wrappers';
+import { reqQuizCreate, reqAuthRegister, reqClear, reqQuizGameList, reqQuizQuestionCreate, reqPlayerJoin, reqQuizGameStart, reqQuizGameStateUpdate } from './wrappers';
 import { AuthSuccess, GameIdReturn, QuizGameList, QuizIdReturn } from '../interfaces';
 import { HTTP_STATUS, ERROR_TYPES } from '../constants';
 
@@ -73,36 +73,36 @@ describe('Tests for reqQuizGameList', () => {
 
     // Define states for first quiz
     // update the states of each active game to various states
-    res = reqGameStart(firstUserSession, firstQuiz1, { autoStartNum: ONE_START });
+    res = reqQuizGameStart(firstUserSession, firstQuiz1, { autoStartNum: ONE_START });
     expect(res.statusCode).toBe(HTTP_STATUS.OK);
     firstActiveGame = (res.body as GameIdReturn).gameId;
     reqQuizGameStateUpdate(firstUserSession, firstQuiz1, firstActiveGame, 'SKIP_COUNTDOWN');
     reqPlayerJoin(firstActiveGame, PLAYER_NAME);
 
-    res = reqGameStart(firstUserSession, firstQuiz1, { autoStartNum: ONE_START });
+    res = reqQuizGameStart(firstUserSession, firstQuiz1, { autoStartNum: ONE_START });
     expect(res.statusCode).toBe(HTTP_STATUS.OK);
     firstActiveGame2 = (res.body as GameIdReturn).gameId;
     reqPlayerJoin(firstActiveGame, PLAYER_NAME2);
     reqQuizGameStateUpdate(firstUserSession, firstQuiz1, firstActiveGame2, 'GO_TO_FINAL_RESULTS');
 
-    res = reqGameStart(firstUserSession, firstQuiz1, { autoStartNum: ONE_START });
+    res = reqQuizGameStart(firstUserSession, firstQuiz1, { autoStartNum: ONE_START });
     expect(res.statusCode).toBe(HTTP_STATUS.OK);
     reqPlayerJoin(firstActiveGame, PLAYER_NAME3);
     firstActiveGame3 = (res.body as GameIdReturn).gameId;
     reqQuizGameStateUpdate(firstUserSession, firstQuiz1, firstActiveGame3, 'GO_TO_ANSWER');
 
     // update the state of the game to END for each inactive game
-    res = reqGameStart(firstUserSession, firstQuiz1, { autoStartNum: ONE_START });
+    res = reqQuizGameStart(firstUserSession, firstQuiz1, { autoStartNum: ONE_START });
     expect(res.statusCode).toBe(HTTP_STATUS.OK);
     firstInactiveGame = (res.body as GameIdReturn).gameId;
     reqQuizGameStateUpdate(firstUserSession, firstQuiz1, firstInactiveGame, 'END');
 
-    res = reqGameStart(firstUserSession, firstQuiz1, { autoStartNum: ONE_START });
+    res = reqQuizGameStart(firstUserSession, firstQuiz1, { autoStartNum: ONE_START });
     expect(res.statusCode).toBe(HTTP_STATUS.OK);
     firstInactiveGame2 = (res.body as GameIdReturn).gameId;
     reqQuizGameStateUpdate(firstUserSession, firstQuiz1, firstInactiveGame2, 'END');
 
-    res = reqGameStart(firstUserSession, firstQuiz1, { autoStartNum: ONE_START });
+    res = reqQuizGameStart(firstUserSession, firstQuiz1, { autoStartNum: ONE_START });
     expect(res.statusCode).toBe(HTTP_STATUS.OK);
     firstInactiveGame3 = (res.body as GameIdReturn).gameId;
     reqQuizGameStateUpdate(firstUserSession, firstQuiz1, firstInactiveGame3, 'END');
@@ -119,16 +119,16 @@ describe('Tests for reqQuizGameList', () => {
     res = reqQuizQuestionCreate(firstUserSession, firstQuiz2, VALID_QUESTION_BODY);
     expect(res.statusCode).toBe(HTTP_STATUS.OK);
 
-    res = reqGameStart(firstUserSession, firstQuiz2, { autoStartNum: ONE_START });
+    res = reqQuizGameStart(firstUserSession, firstQuiz2, { autoStartNum: ONE_START });
     expect(res.statusCode).toBe(HTTP_STATUS.OK);
     secondActiveGame = (res.body as GameIdReturn).gameId;
 
-    res = reqGameStart(firstUserSession, firstQuiz2, { autoStartNum: ONE_START });
+    res = reqQuizGameStart(firstUserSession, firstQuiz2, { autoStartNum: ONE_START });
     expect(res.statusCode).toBe(HTTP_STATUS.OK);
     secondInactiveGame = (res.body as GameIdReturn).gameId;
     reqQuizGameStateUpdate(firstUserSession, firstQuiz2, secondInactiveGame, 'END');
 
-    res = reqGameStart(firstUserSession, firstQuiz2, { autoStartNum: ONE_START });
+    res = reqQuizGameStart(firstUserSession, firstQuiz2, { autoStartNum: ONE_START });
     expect(res.statusCode).toBe(HTTP_STATUS.OK);
     secondInactiveGame2 = (res.body as GameIdReturn).gameId;
     reqQuizGameStateUpdate(firstUserSession, firstQuiz2, secondInactiveGame2, 'END');

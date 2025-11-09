@@ -88,6 +88,7 @@ describe('Success test cases', () => {
       timeLastEdited: expect.any(Number),
       description: VALID_DESC,
       numQuestions: 0,
+      thumbnailUrl: '',
       questions: [],
       timeLimit: 0,
     });

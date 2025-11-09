@@ -10,10 +10,12 @@ import process from 'process';
 import { clear, saveData, loadData } from './other';
 import { ToohakError } from './toohakError';
 import { adminAuthLogin, adminAuthLogout, adminAuthRegister, adminUserDetails, adminUserDetailsUpdate, adminUserPasswordUpdate } from './auth';
-import { ERROR_TYPES, ERROR_MESSAGES, HTTP_STATUS, ROUTES, HEADERS } from './constants';
-import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizNameUpdate, adminQuizQuestionCreate, adminQuizThumbnailUpdate, adminQuizQuestionUpdate, adminQuizQuestionRemove, adminQuizGameStart, adminQuizGameList } from './quiz';
-import { validateSession, getUserIdFromSession } from './sessions';
+import { ERROR_TYPES, HTTP_STATUS, ROUTES, HEADERS } from './constants';
+import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizNameUpdate, adminQuizQuestionCreate, adminQuizThumbnailUpdate, adminQuizQuestionUpdate, adminQuizQuestionRemove, adminQuizGameStart, adminQuizGameStateUpdate, adminQuizGameResults, adminQuizGameInfo, adminQuizGameList } from './quiz';
+import { validateSession } from './sessions';
 import { echo } from './newecho';
+
+import { joinGame, playerGuestStatus, adminPlayerSubmitAnswer, adminPlayerQuestionInfo } from './player';
 
 // Set up web app
 const app = express();
@@ -46,6 +48,52 @@ const HOST: string = process.env.IP || '127.0.0.1';
 app.get(ROUTES.ECHO, (req: Request, res: Response, next: NextFunction) => {
   try {
     const result = echo(req.query.echo as string);
+    res.status(HTTP_STATUS.OK).json(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+app.get(ROUTES.PLAYER.GUEST_STATUS, (req: Request, res: Response, next: NextFunction) => {
+  try {
+    // get player id
+    const playerId = Number(req.params.playerid);
+
+    const result = playerGuestStatus(playerId);
+
+    // Success
+    res.status(HTTP_STATUS.OK).json(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+/*
+ * Route: POST /v1/player/join
+ * Description: Allow a guest player to join a game session in LOBBY state.
+ * If playerName is empty, a random name is generated.
+ */
+app.post(ROUTES.PLAYER.JOIN, (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const { gameId, playerName } = req.body;
+    const result = joinGame(gameId, playerName);
+    res.status(HTTP_STATUS.OK).json(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+/*
+ * Route: GET /v1/admin/quiz/:quizid/game/:gameid
+ * Description: Returns the information of a game
+ */
+app.get(ROUTES.ADMIN.QUIZ.GAME.BY_ID, (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const session = req.header(HEADERS.SESSION);
+    const quizId = parseInt(req.params.quizid);
+    const gameId = parseInt(req.params.gameid);
+    const userId = validateSession(session);
+    const result = adminQuizGameInfo(userId, gameId, quizId);
     res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
     next(err);
@@ -150,10 +198,10 @@ app.put(ROUTES.ADMIN.USER.DETAILS, (req: Request, res: Response, next: NextFunct
 });
 
 /*
- * Route: DELETE /v1/admin/quiz/:quizid
- * Description: deletes a quiz from a given user's set of quizzes.
+ * Route: DELETE /v2/admin/quiz/:quizid
+ * Description: Deletes a quiz owned by the logged-in user, but prevents deletion if any active game exists.
  */
-app.delete(ROUTES.ADMIN.QUIZ.BY_ID, (req: Request, res: Response, next: NextFunction) => {
+app.delete(ROUTES.ADMIN.QUIZ.BY_ID2, (req: Request, res: Response, next: NextFunction) => {
   try {
     const session = req.header(HEADERS.SESSION);
     const quizId = parseInt(req.params.quizid);
@@ -340,44 +388,90 @@ app.put(ROUTES.ADMIN.QUIZ.QUESTION.BY_ID, (req: Request, res: Response, next: Ne
 });
 
 /*
- * Route: POST /v1/admin/quiz/:quizid/game/start
- * Description: Starts a new game for a quiz owned by the logged-in user.
+* Route: POST /v1/admin/quiz/:quizid/game/start
+* Description: Starts a new game for a quiz owned by the logged-in user.
+*/
+app.post(ROUTES.ADMIN.QUIZ.GAME.START, (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const session = req.header(HEADERS.SESSION);
+    const userId = validateSession(session);
+    const quizId = parseInt(req.params.quizid);
+    const { autoStartNum } = req.body;
+    const result = adminQuizGameStart(userId, quizId, autoStartNum);
+    res.status(HTTP_STATUS.OK).json(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+/*
+ * Route: PUT /v1/admin/quiz/:quizid/game/:gameid
+ * Description: Update the state of a game session using specific actions.
  */
-app.post(ROUTES.ADMIN.QUIZ.GAME.START, (req: Request, res: Response) => {
-  const session = req.header(HEADERS.SESSION);
-
-  // Check session header
-  if (!session) {
-    return res.status(HTTP_STATUS.UNAUTHORISED).json({
-      error: ERROR_TYPES.UNAUTHORISED,
-      message: ERROR_MESSAGES.SESSION_INVALID
-    });
+app.put(ROUTES.ADMIN.QUIZ.GAME.BY_ID, (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const session = req.header(HEADERS.SESSION);
+    const quizId = parseInt(req.params.quizid);
+    const gameId = parseInt(req.params.gameid);
+    const { action } = req.body;
+    const userId = validateSession(session);
+    const result = adminQuizGameStateUpdate(userId, quizId, gameId, action);
+    res.status(HTTP_STATUS.OK).json(result);
+  } catch (err) {
+    next(err);
   }
+});
 
-  const userId = getUserIdFromSession(session);
-  if (userId === null) {
-    return res.status(HTTP_STATUS.UNAUTHORISED).json({
-      error: ERROR_TYPES.UNAUTHORISED,
-      message: ERROR_MESSAGES.SESSION_INVALID
-    });
+/*
+* Route: GET /v1/player/:playerid/question/:questionposition
+* Description: Get the current question information for a player.
+*/
+app.get(ROUTES.ADMIN.QUIZ.QUESTION.POSITION, (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const playerId = parseInt(req.params.playerid);
+    const questionPosition = parseInt(req.params.questionposition);
+    const result = adminPlayerQuestionInfo(playerId, questionPosition);
+    res.status(HTTP_STATUS.OK).json(result);
+  } catch (err) {
+    next(err);
   }
+});
 
-  const quizId = parseInt(req.params.quizid);
-  const { autoStartNum } = req.body;
-
-  // Call the core function
-  const result = adminQuizGameStart(userId, quizId, autoStartNum);
-
-  if ('error' in result) {
-    // Map errors to correct HTTP status
-    let status = HTTP_STATUS.BAD_REQUEST;
-    if (result.error === ERROR_TYPES.UNAUTHORISED) status = HTTP_STATUS.UNAUTHORISED;
-    if (result.error === ERROR_TYPES.INVALID_QUIZ_ID) status = HTTP_STATUS.FORBIDDEN;
-    return res.status(status).json(result);
+/*
+ * Route: PUT /v1/player/:playerid/question/:questionposition/answer
+ * Description: Allow a player to submit answer(s) to the currently active question.
+ */
+app.put(ROUTES.PLAYER.QUESTION_ANSWER, (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const playerId = parseInt(req.params.playerid);
+    const questionPosition = parseInt(req.params.questionposition);
+    const { answerIds } = req.body;
+    const result = adminPlayerSubmitAnswer(playerId, questionPosition, answerIds);
+    res.status(HTTP_STATUS.OK).json(result);
+  } catch (err) {
+    next(err);
   }
+});
 
-  // Success: return 200 with gameId
-  return res.status(HTTP_STATUS.OK).json(result);
+/*
+ * Route: GET /v1/admin/quiz/:quizid/game/:gameid/results
+ * Description: Retrieves the final results for a completed quiz game.
+ */
+app.get('/v1/admin/quiz/:quizid/game/:gameid/results', (req: Request, res: Response, next: NextFunction) => {
+  try {
+    // Fetch parameters from  request
+    const session = req.header(HEADERS.SESSION);
+    const quizId = parseInt(req.params.quizid);
+    const gameId = parseInt(req.params.gameid);
+
+    // Main function call
+    const result = adminQuizGameResults(session, quizId, gameId);
+
+    res.status(HTTP_STATUS.OK).json(result);
+  } catch (err) {
+    // Pass errors to central error handler
+    next(err);
+  }
 });
 
 // load data at the start of the server
@@ -411,6 +505,9 @@ app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
       case ERROR_TYPES.INVALID_QUIZ_ID:
         status = HTTP_STATUS.FORBIDDEN;
         break;
+      case ERROR_TYPES.ACTIVE_GAME_EXISTS:
+        status = HTTP_STATUS.BAD_REQUEST;
+        break;
       case ERROR_TYPES.ROUTE_NOT_FOUND:
         status = HTTP_STATUS.NOT_FOUND;
         break;
@@ -419,12 +516,14 @@ app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
         status = HTTP_STATUS.BAD_REQUEST;
         break;
     }
-    return res.status(status).json({ error: errorType, message: err.message });
+    res.status(status).json({ error: errorType, message: err.message });
+  } else {
+    // If the error is not a ToohakError, it's an unexpected server bug.
+    console.error('Unexpected server error:', err);
+    res.status(500).json({ error: 'SERVER_ERROR', message: 'An unexpected internal server error occurred.' });
   }
 
-  // If the error is not a ToohakError, it's an unexpected server bug.
-  console.error('Unexpected server error:', err);
-  return res.status(500).json({ error: 'SERVER_ERROR', message: 'An unexpected internal server error occurred.' });
+  next();
 });
 
 // start server

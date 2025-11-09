@@ -4,6 +4,26 @@ export const NameType = {
   LAST: 'last',
 };
 
+// Game action types
+export const GAME_ACTIONS = {
+  NEXT_QUESTION: 'NEXT_QUESTION',
+  SKIP_COUNTDOWN: 'SKIP_COUNTDOWN',
+  GO_TO_ANSWER: 'GO_TO_ANSWER',
+  GO_TO_FINAL_RESULTS: 'GO_TO_FINAL_RESULTS',
+  END: 'END',
+};
+
+// Game state types
+export const GAME_STATES = {
+  LOBBY: 'LOBBY',
+  QUESTION_COUNTDOWN: 'QUESTION_COUNTDOWN',
+  QUESTION_OPEN: 'QUESTION_OPEN',
+  QUESTION_CLOSE: 'QUESTION_CLOSE',
+  ANSWER_SHOW: 'ANSWER_SHOW',
+  FINAL_RESULTS: 'FINAL_RESULTS',
+  END: 'END',
+};
+
 // API error type strings
 export const ERROR_TYPES = {
   // Auth & user errors
@@ -28,24 +48,21 @@ export const ERROR_TYPES = {
   INVALID_ANSWERS: 'INVALID_ANSWERS',
   INVALID_TIMELIMIT: 'INVALID_TIMELIMIT',
   ROUTE_NOT_FOUND: 'ROUTE_NOT_FOUND',
+  INVALID_GAME_ID: 'INVALID_GAME_ID',
 
   // Game errors
-  QUIZ_IS_EMPTY: 'QUIZ_IS_EMPTY',
   INVALID_GAME: 'INVALID_GAME',
-  MAX_ACTIVE_GAMES: 'MAX_ACTIVE_GAMES',
-  ACTIVE_GAME_EXISTS: 'ACTIVE_GAME_EXISTS',
-  INVALID_GAME_ID: 'INVALID_GAME_ID',
   INVALID_ACTION: 'INVALID_ACTION',
   INCOMPATIBLE_GAME_STATE: 'INCOMPATIBLE_GAME_STATE',
-};
+  QUIZ_IS_EMPTY: 'QUIZ_IS_EMPTY',
+  MAX_ACTIVE_GAMES: 'MAX_ACTIVE_GAMES',
+  ACTIVE_GAME_EXISTS: 'ACTIVE_GAME_EXISTS',
 
-// Game action types
-export const GAME_ACTIONS = {
-  NEXT_QUESTION: 'NEXT_QUESTION',
-  SKIP_COUNTDOWN: 'SKIP_COUNTDOWN',
-  GO_TO_ANSWER: 'GO_TO_ANSWER',
-  GO_TO_FINAL_RESULTS: 'GO_TO_FINAL_RESULTS',
-  END: 'END',
+  // Player errors
+  INVALID_PLAYER_ID: 'INVALID_PLAYER_ID',
+  INVALID_PLAYER_NAME: 'INVALID_PLAYER_NAME',
+  INVALID_POSITION: 'INVALID_POSITION',
+  INVALID_ANSWER_IDS: 'INVALID_ANSWER_IDS',
 };
 
 // Validation constants
@@ -79,6 +96,16 @@ export const VALIDATION = {
     VALID_EXTENSIONS: ['.jpg', '.jpeg', '.png'],
     URL_REGEX: /\.(jpg|jpeg|png)$/i,
     VALID_PROTOCOLS: ['http://', 'https://'],
+  },
+  PLAYER: {
+    MIN_ANSWER_COUNT: 1,
+    QUESTION_POSITION_MIN: 1,
+    NAME_LETTER_COUNT: 5,
+    NAME_DIGIT_COUNT: 3,
+    NAME_LETTER_MIN_INDEX: 0,
+    NAME_LETTER_MAX_INDEX: 25,
+    NAME_DIGIT_MIN: 0,
+    NAME_DIGIT_MAX: 9,
   }
 };
 
@@ -124,15 +151,31 @@ export const ERROR_MESSAGES = {
   INVALID_TIMELIMIT_POSITIVE: 'Question timeLimit must be a positive number.',
   INVALID_TIMELIMIT_TOTAL: `Total quiz timeLimit cannot exceed the configured limit of ${VALIDATION.QUIZ.TOTAL_TIME_LIMIT_SECONDS} seconds.`,
   INVALID_THUMBNAIL_EMPTY: 'Thumbnail URL cannot be an empty string',
+  INVALID_GAME_ID: 'The game does not exist',
 
   // Game errors
   GAME_ID_INVALID: 'Game ID does not refer to a valid game within this quiz.',
+  INVALID_GAME: 'autoStartNum must not exceed 50.',
   ACTION_INVALID: 'Action provided is not a valid action.',
   INCOMPATIBLE_STATE_TRANSITION: 'Action cannot be applied in the current game state.',
+  INCOMPATIBLE_GAME_STATE: 'Game is not in LOBBY state.',
   QUIZ_IS_EMPTY: 'Quiz must have at least one question to start a game.',
-  INVALID_GAME: 'autoStartNum must not exceed 50.',
   MAX_ACTIVE_GAMES: 'Maximum of 10 active games reached for this quiz.',
 
+  // Player errors
+  PLAYER_ID_INVALID: 'Player ID does not exist.',
+  PLAYER_NAME_INVALID_CHARS: 'Name contains invalid characters.',
+  PLAYER_NAME_DUPLICATE: 'Name already exists in this game.',
+  PLAYER_NAME_EMPTY: 'Name cannot be empty or all spaces.',
+  GAME_ID_NOT_FOUND: 'Game ID does not exist.',
+  GAME_NOT_IN_LOBBY: 'Game is not in LOBBY state.',
+  POSITION_INVALID: 'Question position is not valid for this game.',
+  POSITION_NOT_CURRENT: 'Game is not currently on this question.',
+  GAME_STATE_INVALID_FOR_ANSWER: 'Game is not in QUESTION_OPEN state.',
+  GAME_STATE_INVALID_FOR_QUESTION_INFO: 'Cannot retrieve question info in current game state.',
+  ANSWER_IDS_EMPTY: 'At least one answer ID must be provided.',
+  ANSWER_IDS_DUPLICATE: 'Answer IDs must not contain duplicates.',
+  ANSWER_IDS_INVALID: 'One or more answer IDs are not valid for this question.',
 };
 
 // Default numerical values for new user registration
@@ -168,13 +211,15 @@ export const ROUTES = {
       BASE: '/v1/admin/quiz',
       LIST: '/v1/admin/quiz/list',
       BY_ID: '/v1/admin/quiz/:quizid',
+      BY_ID2: '/v2/admin/quiz/:quizid',
       NAME: '/v1/admin/quiz/:quizid/name',
       DESCRIPTION: '/v1/admin/quiz/:quizid/description',
       THUMBNAIL: '/v1/admin/quiz/:quizid/thumbnail',
       QUESTION: {
         CREATE: '/v1/admin/quiz/:quizid/question',
         BY_ID: '/v1/admin/quiz/:quizid/question/:questionid',
-        BY_ID2: '/v2/admin/quiz/:quizid/question/:questionid'
+        BY_ID2: '/v2/admin/quiz/:quizid/question/:questionid',
+        POSITION: '/v1/player/:playerid/question/:questionposition',
       },
       GAME: {
         START: '/v1/admin/quiz/:quizid/game/start',
@@ -183,8 +228,15 @@ export const ROUTES = {
       }
     },
   },
+  PLAYER: {
+    JOIN: '/v1/player/join',
+    GUEST_STATUS: '/v1/player/:playerid',
+    QUESTION_ANSWER: '/v1/player/:playerid/question/:questionposition/answer',
+    CURRENT_QUESTION: '/v1/player/:playerid/question/:questionposition',
+  },
   CLEAR: '/v1/clear',
   ECHO: '/echo',
+
 };
 
 // Headers
