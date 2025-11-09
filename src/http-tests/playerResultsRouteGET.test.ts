@@ -92,12 +92,13 @@ describe('Success test cases', () => {
     reqPlayerJoin(gameId, PLAYER_NAME_3);
 
     // Change game state to QUESTION_OPEN so player can answer
+    reqQuizGameStateUpdate(session, quizId, gameId, GAME_ACTIONS.NEXT_QUESTION);
     reqQuizGameStateUpdate(session, quizId, gameId, GAME_ACTIONS.SKIP_COUNTDOWN);
 
-    // Player 1 answers correctly 
+    // Player 1 answers correctly
     reqPlayerSubmitAnswer(playerId1, 1, [correctAnswerId]);
 
-    // Player 2 answers correctly 
+    // Player 2 answers correctly
     reqPlayerSubmitAnswer(player2Id, 1, [correctAnswerId]);
 
     // Player 3 doesn't answer
@@ -212,7 +213,7 @@ describe('Error test cases', () => {
 
     // game id and quiz id start at 1
     const gameId = 1;
-    const quizId = 1; 
+    const quizId = 1;
 
     reqQuizGameStateUpdate(session, quizId, gameId, GAME_ACTIONS.NEXT_QUESTION);
     reqQuizGameStateUpdate(session, quizId, gameId, GAME_ACTIONS.SKIP_COUNTDOWN);
