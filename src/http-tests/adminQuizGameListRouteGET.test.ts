@@ -238,7 +238,7 @@ describe('Tests for reqQuizGameList', () => {
     });
 
     test('quizId does not belong to the current user', () => {
-      // Use a non-existent user ID and expect an UNAUTHORISED error
+      // Use a non-existent quiz ID and expect an FORBIDDEN error
       const res = reqQuizGameList(firstUserSession, NON_EXISTENT_QUIZ_ID);
       expect(res.statusCode).toBe(HTTP_STATUS.FORBIDDEN);
       expect(res.body).toStrictEqual({
