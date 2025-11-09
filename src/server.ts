@@ -14,8 +14,7 @@ import { ERROR_TYPES, HTTP_STATUS, ROUTES, HEADERS } from './constants';
 import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizNameUpdate, adminQuizQuestionCreate, adminQuizThumbnailUpdate, adminQuizQuestionUpdate, adminQuizQuestionRemove, adminQuizGameStart, adminQuizGameStateUpdate, adminQuizGameResults, adminQuizGameInfo, adminQuizGameList } from './quiz';
 import { validateSession } from './sessions';
 import { echo } from './newecho';
-
-import { joinGame, playerGuestStatus, adminPlayerSubmitAnswer, adminPlayerQuestionInfo } from './player';
+import { joinGame, playerGuestStatus, adminPlayerSubmitAnswer, adminPlayerQuestionInfo, playerResults } from './player';
 
 // Set up web app
 const app = express();
@@ -457,7 +456,7 @@ app.put(ROUTES.PLAYER.QUESTION_ANSWER, (req: Request, res: Response, next: NextF
  * Route: GET /v1/admin/quiz/:quizid/game/:gameid/results
  * Description: Retrieves the final results for a completed quiz game.
  */
-app.get('/v1/admin/quiz/:quizid/game/:gameid/results', (req: Request, res: Response, next: NextFunction) => {
+app.get(ROUTES.ADMIN.QUIZ.GAME.RESULTS, (req: Request, res: Response, next: NextFunction) => {
   try {
     // Fetch parameters from  request
     const session = req.header(HEADERS.SESSION);
@@ -470,6 +469,22 @@ app.get('/v1/admin/quiz/:quizid/game/:gameid/results', (req: Request, res: Respo
     res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
     // Pass errors to central error handler
+    next(err);
+  }
+});
+
+/*
+ * Route: GET /v1/player/:playerid/results
+ * Description: Get the final results for a completed game that the player participated in.
+ */
+app.get(ROUTES.PLAYER.RESULTS, (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const playerId = parseInt(req.params.playerid);
+
+    const result = playerResults(playerId);
+
+    res.status(HTTP_STATUS.OK).json(result);
+  } catch (err) {
     next(err);
   }
 });
