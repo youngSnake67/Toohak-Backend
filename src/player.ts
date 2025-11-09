@@ -1,7 +1,7 @@
 import { getData } from './dataStore';
 import { ToohakError } from './toohakError';
 import { ERROR_TYPES, VALIDATION, GAME_STATES, ERROR_MESSAGES } from './constants';
-import { Player, DataStore, PlayerQuestionInfo, StoredGame, StoredQuestion, PublicAnswerOption, EmptyObject, PlayerAnswer } from './interfaces';
+import { Player, DataStore, PlayerQuestionInfo, StoredGame, StoredQuestion, PublicAnswerOption, EmptyObject, PlayerAnswer, QuestionResult } from './interfaces';
 import { saveData } from './other';
 import { getCurrentUnixTimestamp } from './helpers';
 import randomInteger from 'random-int';
@@ -315,8 +315,116 @@ function adminPlayerSubmitAnswer(
   return {};
 }
 
+/**
+ * Retrieves the results for a specific question within a game
+ *
+ * @param {number} playerId - The id of the player making the request
+ * @param {number} questionPosition - The indexed position of the question in the quiz
+ *
+ * @throws {ToohakError} INVALID_PLAYER_ID - If the player ID is invalid.
+ * @throws {ToohakError} INVALID_POSITION - If the question position is invalid for the game.
+ * @throws {ToohakError} INCOMPATIBLE_GAME_STATE - If the game is not in the ANSWER_SHOW state.
+ * @throws {ToohakError} INVALID_POSITION - If the game is not currently on the specified question.
+ *
+ * @returns {QuestionResult} -  object containing the total results for the question
+ */
+function playerQuestionResults(playerId: number, questionPosition: number): QuestionResult {
+  // Fetch data
+  const data = getData();
+
+  // Initialise validitiy variables
+  let gameWithPlayer = null;
+  let player = null;
+
+  // Find the game and the player within that game
+  for (const game of data.games) {
+    const foundPlayer = game.players.find(p => p.playerId === playerId);
+
+    if (foundPlayer) {
+      gameWithPlayer = game;
+      player = foundPlayer;
+      break;
+    }
+  }
+
+  // Error handling for player id does not exist
+  if (!gameWithPlayer || !player) {
+    throw new ToohakError(ERROR_TYPES.INVALID_PLAYER_ID, ERROR_MESSAGES.PLAYER_ID_INVALID);
+  }
+
+  const questionIndex = questionPosition - 1;
+
+  // Error handling for question position is not valid for the game
+  if (questionPosition < 1 || questionIndex >= gameWithPlayer.questions.length) {
+    throw new ToohakError(ERROR_TYPES.INVALID_POSITION, ERROR_MESSAGES.POSITION_INVALID);
+  }
+
+  // Error handling for game is not in ANSWER_SHOW state
+  if (gameWithPlayer.state !== GAME_STATES.ANSWER_SHOW) {
+    throw new ToohakError(ERROR_TYPES.INCOMPATIBLE_GAME_STATE, ERROR_MESSAGES.INCOMPATIBLE_GAME_STATE);
+  }
+
+  // Error handling for game is not currently on this question
+  if (gameWithPlayer.atQuestion !== questionPosition) {
+    throw new ToohakError(ERROR_TYPES.INVALID_POSITION, ERROR_MESSAGES.POSITION_NOT_CURRENT);
+  }
+
+  // Create an array of correct answers based on current question
+  const currentQuestion = gameWithPlayer.questions[questionIndex];
+  const correctIds = currentQuestion.answerOptions.filter(ans => ans.correct).map(ans => ans.answerId).sort();
+
+  // Calculate whether players in game were correct in answering or not
+  const playersCorrect: string[] = [];
+  let totalAnswerTime = 0;
+  let numAnswersSubmitted = 0;
+
+  for (const p of gameWithPlayer.players) {
+    const playerAnswer = p.answers.find(ans => ans.questionPosition === questionPosition);
+
+    if (playerAnswer) {
+      // Calculate average time
+      const timeTaken = playerAnswer.submittedAt - gameWithPlayer.questionOpenTime;
+      totalAnswerTime += timeTaken;
+      numAnswersSubmitted++;
+
+      // Check for correctness
+      const submittedIds = [...playerAnswer.answerIds].sort();
+      if (JSON.stringify(submittedIds) === JSON.stringify(correctIds)) {
+        playersCorrect.push(p.name);
+      }
+    }
+  }
+
+  // Score and time calculations
+  const totalPlayers = gameWithPlayer.players.length;
+
+  let percentCorrect;
+  if (totalPlayers > 0) {
+    percentCorrect = Math.round((playersCorrect.length / totalPlayers) * 100);
+  } else {
+    percentCorrect = 0;
+  }
+
+  let averageAnswerTime;
+  if (numAnswersSubmitted > 0) {
+    averageAnswerTime = Math.round(totalAnswerTime / numAnswersSubmitted);
+  } else {
+    averageAnswerTime = 0;
+  }
+
+  // Success case 
+  // names are sorted lexicographically
+  return {
+    questionId: currentQuestion.questionId,
+    playersCorrect: playersCorrect.sort(),
+    averageAnswerTime: averageAnswerTime,
+    percentCorrect: percentCorrect,
+  };
+}
+
 export {
   joinGame,
   adminPlayerQuestionInfo,
   adminPlayerSubmitAnswer,
+  playerQuestionResults,
 };
