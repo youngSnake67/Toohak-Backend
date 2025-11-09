@@ -764,16 +764,16 @@ function autoTransitionToQuestionOpen(gameId: number): void {
   try {
     const data = getData();
     const game = data.games.find(g => g.gameId === gameId);
-    
+
     if (!game || game.state !== 'QUESTION_COUNTDOWN') {
       // Game was ended or state changed before timer fired
       return;
     }
-    
+
     game.state = 'QUESTION_OPEN';
     game.questionOpenTime = getCurrentUnixTimestamp();
     game.countdownTimer = undefined;
-    
+
     // Now set up the automatic transition to QUESTION_CLOSE
     const currentQuestion = game.questions[game.atQuestion - 1];
     if (currentQuestion) {
@@ -781,7 +781,7 @@ function autoTransitionToQuestionOpen(gameId: number): void {
         autoTransitionToQuestionClose(gameId);
       }, currentQuestion.timeLimit * 1000);
     }
-    
+
     saveData();
   } catch (error) {
     console.error(`Error in autoTransitionToQuestionOpen for game ${gameId}:`, error);
@@ -799,12 +799,12 @@ function autoTransitionToQuestionClose(gameId: number): void {
   try {
     const data = getData();
     const game = data.games.find(g => g.gameId === gameId);
-    
+
     if (!game || game.state !== 'QUESTION_OPEN') {
       // Game was ended or state changed before timer fired
       return;
     }
-    
+
     game.state = 'QUESTION_CLOSE';
     game.questionTimer = undefined;
     // Game now waits indefinitely at QUESTION_CLOSE until admin sends GO_TO_ANSWER
@@ -857,7 +857,7 @@ function applyStateTransition(game: StoredGame, action: string): void {
       if (action === GAME_ACTIONS.NEXT_QUESTION) {
         game.state = 'QUESTION_COUNTDOWN';
         game.atQuestion = 1;
-        
+
         // Set up automatic 3-second timer to QUESTION_OPEN
         game.countdownTimer = setTimeout(() => {
           autoTransitionToQuestionOpen(game.gameId);
@@ -875,10 +875,10 @@ function applyStateTransition(game: StoredGame, action: string): void {
           clearTimeout(game.countdownTimer);
           game.countdownTimer = undefined;
         }
-        
+
         game.state = 'QUESTION_OPEN';
         game.questionOpenTime = getCurrentUnixTimestamp();
-        
+
         // Set up automatic timer for question timeLimit to QUESTION_CLOSE
         const currentQuestion = game.questions[game.atQuestion - 1];
         if (currentQuestion) {
@@ -923,7 +923,7 @@ function applyStateTransition(game: StoredGame, action: string): void {
           // Move to the next question
           game.state = 'QUESTION_COUNTDOWN';
           game.atQuestion += 1;
-          
+
           // Set up automatic 3-second timer to QUESTION_OPEN
           game.countdownTimer = setTimeout(() => {
             autoTransitionToQuestionOpen(game.gameId);

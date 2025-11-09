@@ -40,7 +40,7 @@ function saveData(): EmptyObject {
   const data = getData();
 
   // Custom replacer to exclude timer properties that can't be serialised
-  const replacer = (key: string, value: any) => {
+  const replacer = (key: string, value: unknown) => {
     // Skip timer properties as they contain circular references and are transient
     if (key === 'countdownTimer' || key === 'questionTimer') {
       return undefined;
