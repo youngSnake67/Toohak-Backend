@@ -101,6 +101,8 @@ export interface StoredGame {
   atQuestion: number; // Track progress
   players: Player[]; // Optional list of player IDs
   questionOpenTime: number; // UNIX timestamp for when the current question opened
+  countdownTimer?: NodeJS.Timeout; // Timer ID for 3-second countdown (QUESTION_COUNTDOWN -> QUESTION_OPEN)
+  questionTimer?: NodeJS.Timeout; // Timer ID for question timeLimit (QUESTION_OPEN -> QUESTION_CLOSE)
 }
 
 /**

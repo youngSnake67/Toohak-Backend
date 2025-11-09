@@ -29,6 +29,8 @@ function clear(): EmptyObject {
 
 /**
  * Saves the current data object to dataStore.json for future loading.
+ * Note: Timer objects (countdownTimer, questionTimer) are excluded from serialisation
+ * as they are transient and should not be persisted.
  *
  * This function is called periodically to ensure data is saved and reusable for the next server start.
  *
@@ -37,8 +39,17 @@ function clear(): EmptyObject {
 function saveData(): EmptyObject {
   const data = getData();
 
+  // Custom replacer to exclude timer properties that can't be serialised
+  const replacer = (key: string, value: unknown) => {
+    // Skip timer properties as they contain circular references and are transient
+    if (key === 'countdownTimer' || key === 'questionTimer') {
+      return undefined;
+    }
+    return value;
+  };
+
   // convert the data to write it in a json file.
-  const save = JSON.stringify(data, null, 2);
+  const save = JSON.stringify(data, replacer, 2);
   const path = 'dataStore.json';
   fs.writeFileSync(path, save, 'utf-8');
 

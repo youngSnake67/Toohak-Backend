@@ -332,7 +332,7 @@ function playerQuestionResults(playerId: number, questionPosition: number): Ques
   // Fetch data
   const data = getData();
 
-  // Initialise validitiy variables
+  // Initialise validity variables
   let gameWithPlayer = null;
   let player = null;
 
