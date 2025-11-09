@@ -180,6 +180,14 @@ export interface QuizListItem {
 }
 
 /**
+ * Return object for the adminQuizGameList route.
+ */
+export interface QuizGameList {
+  activeGames: number[];
+  inactiveGames: number[];
+}
+
+/**
  * Return object for the adminQuizList route.
  */
 export interface QuizListReturn {
