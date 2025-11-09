@@ -85,7 +85,7 @@ export interface StoredQuiz {
   description: string;
   timeCreated: number;
   timeLastEdited: number;
-  thumbnailUrl?: string; // Optional because it's added in Iteration 2
+  thumbnailUrl: string;
   questions: StoredQuestion[]; // Added for Iteration 2
 }
 
@@ -201,6 +201,13 @@ export interface QuestionIdReturn {
 }
 
 /**
+ * Return object when a player joins a game.
+ */
+export interface PlayerIdReturn {
+  playerId: number;
+}
+
+/**
  * Return object for starting a new game (Iteration 3)
  */
 export interface GameIdReturn {
@@ -312,4 +319,12 @@ export interface UserRank {
 export interface FinalResults {
   usersRankedByScore: UserRank[]; // Players ranked in descending order by score
   questionResults: QuestionResult[];
+}
+
+/**
+* Return object for routes that create or join a player in a game.
+* Contains the unique playerId assigned to the player.
+*/
+export interface PlayerIdReturn {
+  playerId: number;
 }

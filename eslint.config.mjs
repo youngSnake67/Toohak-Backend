@@ -28,7 +28,7 @@ export default [
       // disallow missing backticks in template literals
       'no-template-curly-in-string': 'error',
       // no unused variables
-      'no-unused-vars': ['error', {'argsIgnorePattern': 'next' }],
+      'no-unused-vars': 'off',
       // no infinite loops
       'no-unmodified-loop-condition': 'error',
       // no one run time loops
@@ -46,12 +46,7 @@ export default [
 
       '@typescript-eslint/no-explicit-any': 'error',
 
-      '@typescript-eslint/no-unused-vars': ['error', {
-        args: 'none',
-        caughtErrors: 'none',
-        ignoreRestSiblings: true,
-        vars: 'all',
-      }],
+      '@typescript-eslint/no-unused-vars': 'error',
 
       // stylistic rules
       // enforce semicolon use

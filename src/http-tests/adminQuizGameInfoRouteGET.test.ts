@@ -1,4 +1,4 @@
-import { reqQuizCreate, reqAuthRegister, reqClear, reqQuizQuestionCreate, reqPlayerJoin, reqGameStart, reqQuizGameStateUpdate, reqQuizGameInfo } from './wrappers';
+import { reqQuizCreate, reqAuthRegister, reqClear, reqQuizQuestionCreate, reqPlayerJoin, reqQuizThumbnailUpdate, reqQuizGameStart, reqQuizGameStateUpdate, reqQuizGameInfo } from './wrappers';
 import { AuthSuccess, GameIdReturn, GameStatusReturn, QuestionIdReturn, QuizIdReturn } from '../interfaces';
 import { HTTP_STATUS, ERROR_TYPES } from '../constants';
 
@@ -45,6 +45,7 @@ const VALID_QUESTION_BODY = {
   thumbnailUrl: 'http://example.com/mars.jpg',
   answerOptions: [{ answer: 'Mars', correct: true }, { answer: 'Jupiter', correct: false }]
 };
+const QUIZ_THUMBNAIL = 'http://example.com/mars.jpg';
 
 // states
 const END = 'END';
@@ -56,7 +57,7 @@ const LOBBY = 'LOBBY';
 describe('Tests for reqQuizGameInfo', () => {
   // Define state variables to be used across tests
   let firstUserSession: string, firstQuiz1: number, firstQuiz2: number;
-  let firstActiveGame: number, firstActiveGame2: number, firstActiveGame3: number;
+  let firstActiveGame: number, firstActiveGame2: number;
   let secondActiveGame: number, quiz1Question1: number, quiz2Question1: number, quiz2Question2: number, noQuizSession: string;
 
   // This block runs before each test to set up a consistent state
@@ -86,27 +87,22 @@ describe('Tests for reqQuizGameInfo', () => {
     expect(res.statusCode).toBe(HTTP_STATUS.OK);
     quiz1Question1 = (res.body as QuestionIdReturn).questionId;
 
+    reqQuizThumbnailUpdate(firstUserSession, firstQuiz1, QUIZ_THUMBNAIL);
     // Define states for first quiz
     // update the states of each active game to various states
-    res = reqGameStart(firstUserSession, firstQuiz1, { autoStartNum: ONE_START });
+    res = reqQuizGameStart(firstUserSession, firstQuiz1, { autoStartNum: ONE_START });
     expect(res.statusCode).toBe(HTTP_STATUS.OK);
     firstActiveGame = (res.body as GameIdReturn).gameId;
     reqQuizGameStateUpdate(firstUserSession, firstQuiz1, firstActiveGame, 'SKIP_COUNTDOWN');
     reqPlayerJoin(firstActiveGame, PLAYER_NAME);
 
-    res = reqGameStart(firstUserSession, firstQuiz1, { autoStartNum: ONE_START });
+    res = reqQuizGameStart(firstUserSession, firstQuiz1, { autoStartNum: ONE_START });
     expect(res.statusCode).toBe(HTTP_STATUS.OK);
     firstActiveGame2 = (res.body as GameIdReturn).gameId;
     reqPlayerJoin(firstActiveGame2, PLAYER_NAME4);
     reqPlayerJoin(firstActiveGame2, PLAYER_NAME2);
     reqPlayerJoin(firstActiveGame2, PLAYER_NAME3);
     reqQuizGameStateUpdate(firstUserSession, firstQuiz1, firstActiveGame2, 'GO_TO_FINAL_RESULTS');
-
-    res = reqGameStart(firstUserSession, firstQuiz1, { autoStartNum: ONE_START });
-    expect(res.statusCode).toBe(HTTP_STATUS.OK);
-    reqPlayerJoin(firstActiveGame, PLAYER_NAME3);
-    firstActiveGame3 = (res.body as GameIdReturn).gameId;
-    reqQuizGameStateUpdate(firstUserSession, firstQuiz1, firstActiveGame3, 'GO_TO_ANSWER');
 
     // Create a second quiz for the primary user
     res = reqQuizCreate(
@@ -125,9 +121,13 @@ describe('Tests for reqQuizGameInfo', () => {
     expect(res.statusCode).toBe(HTTP_STATUS.OK);
     quiz2Question2 = (res.body as QuestionIdReturn).questionId;
 
-    res = reqGameStart(firstUserSession, firstQuiz2, { autoStartNum: ONE_START });
+    res = reqQuizGameStart(firstUserSession, firstQuiz2, { autoStartNum: ONE_START });
     expect(res.statusCode).toBe(HTTP_STATUS.OK);
     secondActiveGame = (res.body as GameIdReturn).gameId;
+
+    reqPlayerJoin(secondActiveGame, PLAYER_NAME4);
+    reqPlayerJoin(secondActiveGame, PLAYER_NAME2);
+    reqPlayerJoin(secondActiveGame, PLAYER_NAME3);
     reqQuizGameStateUpdate(firstUserSession, firstQuiz2, secondActiveGame, 'END');
 
     res = reqAuthRegister(
@@ -151,7 +151,6 @@ describe('Tests for reqQuizGameInfo', () => {
     test('check that the correct information is returned', () => {
       const res = reqQuizGameInfo(firstUserSession, firstQuiz1, firstActiveGame);
       expect(res.statusCode).toBe(HTTP_STATUS.OK);
-      console.log((res.body as GameStatusReturn).metadata.questions[0].answerOptions);
       expect(res.body as GameStatusReturn).toStrictEqual({
         state: LOBBY,
         atQuestion: 0,
@@ -182,17 +181,17 @@ describe('Tests for reqQuizGameInfo', () => {
             }],
           }],
           timeLimit: 15,
-          thumbnailUrl: expect.any(String),
+          thumbnailUrl: QUIZ_THUMBNAIL,
         },
       });
     });
 
     // Check another quiz owned by the same user is returned properly.
     test('Check that the names of the players in the players field are correctly sorted', () => {
-      const res = reqQuizGameInfo(firstUserSession, firstQuiz2, firstActiveGame);
+      const res = reqQuizGameInfo(firstUserSession, firstQuiz1, firstActiveGame2);
       expect(res.statusCode).toBe(HTTP_STATUS.OK);
       expect(res.body as GameStatusReturn).toStrictEqual({
-        state: LOBBY,
+        state: FINAL_RESULTS,
         atQuestion: 0,
         players: [PLAYER_NAME3, PLAYER_NAME4, PLAYER_NAME2],
         metadata: {
@@ -221,7 +220,7 @@ describe('Tests for reqQuizGameInfo', () => {
             }],
           }],
           timeLimit: 15,
-          thumbnailUrl: expect.any(String),
+          thumbnailUrl: QUIZ_THUMBNAIL,
         },
       });
     });
@@ -249,23 +248,6 @@ describe('Tests for reqQuizGameInfo', () => {
             points: VALID_QUESTION_BODY2.points,
             answerOptions: [{
               answerId: expect.any(Number),
-              answer: 'Mars',
-              colour: expect.any(String),
-              correct: true
-            }, {
-              answerId: expect.any(Number),
-              answer: 'Jupiter',
-              colour: expect.any(String),
-              correct: false
-            }]
-          }, {
-            questionId: quiz2Question1,
-            question: VALID_QUESTION_BODY.question,
-            timeLimit: VALID_QUESTION_BODY.timeLimit,
-            thumbnailUrl: VALID_QUESTION_BODY.thumbnailUrl,
-            points: VALID_QUESTION_BODY.points,
-            answerOptions: [{
-              answerId: expect.any(Number),
               answer: 'Sydney',
               colour: expect.any(String),
               correct: false
@@ -279,10 +261,27 @@ describe('Tests for reqQuizGameInfo', () => {
               answer: 'Canberra',
               colour: expect.any(String),
               correct: true
+            }]
+          }, {
+            questionId: quiz2Question1,
+            question: VALID_QUESTION_BODY.question,
+            timeLimit: VALID_QUESTION_BODY.timeLimit,
+            thumbnailUrl: VALID_QUESTION_BODY.thumbnailUrl,
+            points: VALID_QUESTION_BODY.points,
+            answerOptions: [{
+              answerId: expect.any(Number),
+              answer: 'Mars',
+              colour: expect.any(String),
+              correct: true
+            }, {
+              answerId: expect.any(Number),
+              answer: 'Jupiter',
+              colour: expect.any(String),
+              correct: false
             }],
           }],
           timeLimit: VALID_QUESTION_BODY2.timeLimit + VALID_QUESTION_BODY.timeLimit,
-          thumbnailUrl: expect.any(String),
+          thumbnailUrl: ""
         },
       });
     });

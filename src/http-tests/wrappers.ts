@@ -207,7 +207,7 @@ export function reqQuizCreate(session: string, name: string, description: string
  * @returns {RequestResult}
  */
 export function reqQuizRemove(session: string, quizId: number): RequestResult {
-  const res = request('DELETE' as HttpVerb, `${SERVER_URL}${PATH_QUIZ}/${quizId}`, { headers: { session } });
+  const res = request('DELETE' as HttpVerb, `${SERVER_URL}${PATH_QUIZ_V2}/${quizId}`, { headers: { session } });
 
   return {
     body: JSON.parse(res.body.toString()),
@@ -366,7 +366,7 @@ export function reqQuizQuestionRemove(session: string, quizId: number, questionI
  *
  * @returns {RequestResult}
  */
-export function reqGameStart(session: string, quizId: number, body: { autoStartNum: number }): RequestResult {
+export function reqQuizGameStart(session: string, quizId: number, body: { autoStartNum: number }): RequestResult {
   const res = request('POST' as HttpVerb, `${SERVER_URL}${PATH_QUIZ}/${quizId}/game/start`, { headers: { session }, json: body });
 
   return {
@@ -564,6 +564,26 @@ export function reqPlayerResults(playerId: number): RequestResult {
 
   return {
     body: JSON.parse(res.body.toString()),
-    statusCode: res.statusCode,
+    statusCode: res.statusCode
+  };
+}
+
+/**
+ * Wrapper for getting final results for a quiz game
+ *
+ * Sends HTTP GET request to /v1/admin/quiz/:quizid/game/:gameid/results route
+ *
+ * @param {string} session - The session string for authentication
+ * @param {number} quizId - The ID of the quiz
+ * @param {number} gameId - The ID of the game
+ *
+ * @returns {RequestResult}
+ */
+export function reqGameResults(session: string, quizId: number, gameId: number): RequestResult {
+  const res = request('GET' as HttpVerb, SERVER_URL + PATH_QUIZ + '/' + quizId.toString() + '/game/' + gameId.toString() + '/results', { headers: { session } });
+
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode
   };
 }
