@@ -223,6 +223,7 @@ export const ROUTES = {
       GAME: {
         START: '/v1/admin/quiz/:quizid/game/start',
         BY_ID: '/v1/admin/quiz/:quizid/game/:gameid',
+        RESULTS: '/v1/admin/quiz/:quizid/game/:gameid/results',
       }
     },
   },
@@ -231,6 +232,7 @@ export const ROUTES = {
     GUEST_STATUS: '/v1/player/:playerid',
     QUESTION_ANSWER: '/v1/player/:playerid/question/:questionposition/answer',
     CURRENT_QUESTION: '/v1/player/:playerid/question/:questionposition',
+    RESULTS: '/v1/player/:playerid/results',
   },
   CLEAR: '/v1/clear',
   ECHO: '/echo',
