@@ -216,7 +216,7 @@ app.delete(ROUTES.ADMIN.QUIZ.BY_ID2, (req: Request, res: Response, next: NextFun
  * Route: DELETE /v1/clear
  * Description: Resets the application state and returns an empty object.
  */
-app.delete(ROUTES.CLEAR, (req: Request, res: Response, next: NextFunction) => {
+app.delete(ROUTES.CLEAR, (req: Request, res: Response) => {
   const result = clear();
   res.status(HTTP_STATUS.OK).json(result);
 });

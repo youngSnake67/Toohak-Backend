@@ -8,7 +8,7 @@ describe('GET / - Root Redirect', () => {
 
     // Verify the final response is successful
     expect(res.statusCode).toStrictEqual(HTTP_STATUS.OK);
-    
+
     // The body should contain swagger UI HTML content
     const body = res.body as string;
     expect(body).toContain('swagger');

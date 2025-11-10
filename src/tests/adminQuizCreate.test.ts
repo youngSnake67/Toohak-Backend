@@ -30,7 +30,6 @@ const OVER_HUNDRED_CHAR = 'a'.repeat(101);
 
 // Invalid input tests
 const INVALID_CHAR_NAME = 'Invalid@#@!';
-const INVALID_USER_ID = -1;
 
 describe('Success test cases', () => {
   let userId: number;

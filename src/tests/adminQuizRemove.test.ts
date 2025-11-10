@@ -12,7 +12,6 @@ const ANOTHER_VALID_EMAIL = 'cool.email@gmail.com';
 const VALID_PASSWORD = 'Averyvalid password3';
 const VALID_USER_NAME = 'Yuva';
 const VALID_USER_LAST_NAME = 'Nagia';
-const NON_EXISTENT_USER_ID = -1;
 
 const QUIZ_NAME = 'Yuva quiz';
 const ANOTHER_QUIZ_NAME = 'A very nice quiz';

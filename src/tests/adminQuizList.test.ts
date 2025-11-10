@@ -1,10 +1,8 @@
 import { adminQuizList, adminQuizRemove, adminQuizCreate } from '../quiz';
-import { ToohakError } from '../toohakError';
 import { adminAuthRegister } from '../auth';
 import { clear } from '../other';
 import { getUserIdFromSession } from '../sessions';
 import { AuthSuccess, QuizIdReturn, QuizListReturn } from '../interfaces';
-import { ERROR_TYPES } from '../constants';
 
 // Reusable Test Data
 
@@ -19,9 +17,6 @@ const VALID_USER_LAST_NAME = 'Nagia';
 const QUIZ_NAME = 'Yuva quiz';
 const QUIZ_NAME2 = 'Yuva quiz2';
 const VALID_DESCRIPTION = 'a very nice description';
-
-// An arbitrary ID guaranteed not to exist for error testing
-const NON_EXISTENT_USER_ID = -1;
 
 // Test suite for the adminQuizList function
 describe('Tests for adminQuizList', () => {

@@ -15,9 +15,6 @@ const VALID_PASSWORD = 'Averyvalidpassword3';
 const VALID_USER_NAME = 'Yuva';
 const VALID_USER_LAST_NAME = 'Nagia';
 
-// An arbitrary ID for error testing
-const NON_EXISTENT_USER_ID = -1;
-
 // Quiz names and descriptions for various test scenarios
 const QUIZ_NAME = 'Yuva quiz';
 const QUIZ_NAME2 = 'Yuva quiz2';

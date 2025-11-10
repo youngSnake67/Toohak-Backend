@@ -661,8 +661,8 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
       slync(2100);
 
       // Verify we're in QUESTION_CLOSE
-      let gameInfo = reqQuizGameInfo(sessionOne, quizIdOne, gameIdOne);
-      let gameData = gameInfo.body as { state: string };
+      const gameInfo = reqQuizGameInfo(sessionOne, quizIdOne, gameIdOne);
+      const gameData = gameInfo.body as { state: string };
       expect(gameData.state).toStrictEqual('QUESTION_CLOSE');
 
       // Try invalid NEXT_QUESTION action
@@ -681,8 +681,8 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
       slync(2100);
 
       // Verify we're in QUESTION_CLOSE
-      let gameInfo = reqQuizGameInfo(sessionOne, quizIdOne, gameIdOne);
-      let gameData = gameInfo.body as { state: string };
+      const gameInfo = reqQuizGameInfo(sessionOne, quizIdOne, gameIdOne);
+      const gameData = gameInfo.body as { state: string };
       expect(gameData.state).toStrictEqual('QUESTION_CLOSE');
 
       // Try invalid SKIP_COUNTDOWN action

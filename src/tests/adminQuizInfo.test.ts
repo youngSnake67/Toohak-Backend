@@ -31,10 +31,6 @@ const QUIZ_NAME2 = 'Quiz 2';
 const QUIZ_DESCRIPTION2 = 'Sample quiz 2 description';
 const QUIZ_DESCRIPTION_EMPTY = '';
 
-// Invalid data
-const INVALID_USER_ID = -1;
-const INVALID_QUIZ_ID = 1;
-
 // Test suite for the adminQuizInfo function
 describe('adminQuizInfo', () => {
   // Reset the state of the application before each test

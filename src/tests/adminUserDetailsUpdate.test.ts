@@ -18,8 +18,6 @@ const VALID_NAME_FIRST2 = 'Bryan';
 const VALID_NAME_LAST2 = 'Thaseues';
 
 // Define edge case data for error testing
-// A userId that is guaranteed not to exist
-const WRONG_USER_ID = -1;
 // An email with an incorrect format
 const INVALID_EMAIL_FORMAT = 'not-an-email';
 

@@ -3,7 +3,6 @@ import { ToohakError } from '../toohakError';
 import { AuthSuccess, UserDetails } from '../interfaces';
 import { clear } from '../other';
 import { getUserIdFromSession } from '../sessions';
-import { ERROR_TYPES } from '../constants';
 
 // Test data variables
 const USER_ONE = {
