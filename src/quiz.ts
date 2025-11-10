@@ -897,9 +897,6 @@ function applyStateTransition(game: StoredGame, action: string): void {
     case 'END':
       // No transitions allowed from END state
       throw new ToohakError(ERROR_TYPES.INCOMPATIBLE_GAME_STATE, ERROR_MESSAGES.INCOMPATIBLE_STATE_TRANSITION);
-
-    default:
-      throw new ToohakError(ERROR_TYPES.INCOMPATIBLE_GAME_STATE, ERROR_MESSAGES.INCOMPATIBLE_STATE_TRANSITION);
   }
 }
 
