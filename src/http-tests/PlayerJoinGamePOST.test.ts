@@ -104,6 +104,18 @@ describe('POST /v1/player/join: reqPlayerJoin', () => {
 
   // ERROR CASES
   describe('Error Case Tests', () => {
+    test('INVALID_PLAYER_NAME due to name with only spaces', () => {
+      // join with a name that's only spaces
+      const res = reqPlayerJoin(gameId, '   ');
+
+      // expect error
+      expect(res.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
+      expect(res.body).toStrictEqual({
+        error: ERROR_TYPES.INVALID_PLAYER_NAME,
+        message: expect.any(String),
+      });
+    });
+
     test('INVALID_PLAYER_NAME due to invalid characters', () => {
       // join with bad name
       const res = reqPlayerJoin(gameId, PLAYER_BAD_NAME);
