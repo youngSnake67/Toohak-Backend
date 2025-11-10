@@ -219,10 +219,6 @@ function adminQuizNameUpdate(userId: number, quizId: number, name: string): Empt
 function adminQuizRemove(userId: number, quizId: number): EmptyObject {
   const data: DataStore = getData();
 
-  if (!findUserById(userId)) {
-    throw new ToohakError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
-  }
-
   // This will throw an error if the quiz doesn't exist or isn't owned by the user.
   findAndVerifyQuizOwner(userId, quizId);
 
@@ -255,10 +251,6 @@ function adminQuizRemove(userId: number, quizId: number): EmptyObject {
 */
 function adminQuizCreate(userId: number, name: string, description: string): QuizIdReturn {
   const data: DataStore = getData();
-
-  if (!findUserById(userId)) {
-    throw new ToohakError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
-  }
 
   validateQuizName(name, userId);
   validateQuizDescription(description);
@@ -386,10 +378,6 @@ function adminQuizQuestionUpdate(userId: number, quizId: number, questionId: num
 function adminQuizList(userId: number): QuizListReturn {
   const data: DataStore = getData();
 
-  if (!findUserById(userId)) {
-    throw new ToohakError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
-  }
-
   const quizList = data.quizzes.filter(quiz => quiz.ownerId === userId).map(quiz => ({ quizId: quiz.quizId, name: quiz.name }));
 
   return { quizzes: quizList };
@@ -405,10 +393,6 @@ function adminQuizList(userId: number): QuizListReturn {
 * @returns {QuizInfo} - A detailed object about the quiz.
 */
 function adminQuizInfo(userId: number, quizId: number): QuizInfo {
-  if (!findUserById(userId)) {
-    throw new ToohakError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
-  }
-
   const { quiz } = findAndVerifyQuizOwner(userId, quizId);
   const totalTimeLimit = quiz.questions.reduce((sum, question) => sum + question.timeLimit, 0);
 
@@ -448,10 +432,6 @@ function adminQuizInfo(userId: number, quizId: number): QuizInfo {
 * @returns {EmptyObject} - An empty object on success.
 */
 function adminQuizDescriptionUpdate(userId: number, quizId: number, description: string): EmptyObject {
-  if (!findUserById(userId)) {
-    throw new ToohakError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
-  }
-
   const { quiz } = findAndVerifyQuizOwner(userId, quizId);
   validateQuizDescription(description);
 
@@ -511,12 +491,6 @@ function adminQuizThumbnailUpdate(userId: number, quizId: number, thumbnailUrl: 
 */
 function adminQuizGameStart(userId: number, quizId: number, autoStartNum: number): GameIdReturn {
   const data = getData();
-
-  // Check user exists
-  const user = findUserById(userId);
-  if (!user) {
-    throw new ToohakError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
-  }
 
   // Verify quiz ownership
   const { quiz } = findAndVerifyQuizOwner(userId, quizId);
