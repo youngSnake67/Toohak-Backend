@@ -250,6 +250,17 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
       expect(result.statusCode).toBe(400);
       expect(result.body).toHaveProperty('error');
     });
+
+    // Fails if you try to GO_TO_FINAL_RESULTS when the state is END
+    test('Returns 400 for GO_TO_FINAL_RESULTS from END state', () => {
+      // Move directly to END state
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_END);
+
+      const result = reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_GO_TO_FINAL_RESULTS);
+
+      expect(result.statusCode).toBe(400);
+      expect(result.body).toHaveProperty('error');
+    });
   });
 
   // Success Path Tests
