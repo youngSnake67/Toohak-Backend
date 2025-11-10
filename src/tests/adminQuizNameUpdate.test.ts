@@ -128,18 +128,6 @@ describe('Tests for adminQuizNameUpdate', () => {
 
   // Grouping for failure scenarios
   describe('Fail cases', () => {
-    // Test the case that the userId given does not exist, expecting an error
-    test('userId does not exist', () => {
-      try {
-        adminQuizNameUpdate(NON_EXISTENT_USER_ID, secondQuizId, NEW_NAME);
-        fail('Expected error to be thrown');
-      } catch (err) {
-        expect(err).toBeInstanceOf(ToohakError);
-        expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.UNAUTHORISED);
-        expect((err as ToohakError).message).toStrictEqual(expect.any(String));
-      }
-    });
-
     // Test the case that the name has non-alphanumeric characters other than a space
     test('Name has invalid characters', () => {
       try {

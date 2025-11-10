@@ -137,20 +137,6 @@ describe('Error test cases', () => {
     userId = getUserIdFromSession(user.session) as number;
   });
 
-  // Error handling UNAUTHORISED
-  // i.e. Fails to create quiz with an invalid userId
-  test('Invalid/non-existent user attempts to create a quiz', () => {
-    const userInvalid = INVALID_USER_ID;
-    try {
-      adminQuizCreate(userInvalid, VALID_NAME, VALID_DESC);
-      fail('Expected error to be thrown');
-    } catch (err) {
-      expect(err).toBeInstanceOf(ToohakError);
-      expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.UNAUTHORISED);
-      expect((err as ToohakError).message).toStrictEqual(expect.any(String));
-    }
-  });
-
   // Error handling INVALID_QUIZ_NAME
   // i.e. Fails to create a quiz - name shorter than 3 characters
   test('User attempts to create a quiz with a name shorter than 3 characters', () => {

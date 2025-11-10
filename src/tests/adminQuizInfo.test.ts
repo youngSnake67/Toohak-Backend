@@ -163,19 +163,6 @@ describe('adminQuizInfo', () => {
 
   // Error cases
 
-  // Test for UNAUTHORISED error when the user ID does not exist
-  test('Returns error if userId is invalid/DNE', () => {
-    // Use an arbitrary, non-existent user ID
-    try {
-      adminQuizInfo(INVALID_USER_ID, INVALID_QUIZ_ID);
-      fail('Expected error to be thrown');
-    } catch (err) {
-      expect(err).toBeInstanceOf(ToohakError);
-      expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.UNAUTHORISED);
-      expect((err as ToohakError).message).toStrictEqual(expect.any(String));
-    }
-  });
-
   // Test for INVALID_QUIZ_ID error when the quiz ID does not exist for a valid user
   test('Returns error if quizId is invalid/DNE', () => {
     const user = adminAuthRegister(

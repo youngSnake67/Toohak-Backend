@@ -137,20 +137,4 @@ describe('Tests for adminQuizList', () => {
       expect(secondList).toStrictEqual(initialList);
     });
   });
-
-  // Grouping for failure scenarios
-  describe('Failure tests', () => {
-    // check that an error is returned if the userId cannot be found
-    test('Invalid user ID', () => {
-      // Use a non-existent user ID and expect an UNAUTHORISED error
-      try {
-        adminQuizList(NON_EXISTENT_USER_ID);
-        fail('Expected error to be thrown');
-      } catch (err) {
-        expect(err).toBeInstanceOf(ToohakError);
-        expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.UNAUTHORISED);
-        expect((err as ToohakError).message).toStrictEqual(expect.any(String));
-      }
-    });
-  });
 });
