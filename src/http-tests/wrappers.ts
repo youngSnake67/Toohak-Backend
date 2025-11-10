@@ -607,3 +607,23 @@ export function reqGeneric(method: string, path: string, options: object = {}): 
     statusCode: res.statusCode
   };
 }
+
+/**
+ * Generic wrapper for making HTTP requests that return non-JSON responses (HTML, etc.)
+ *
+ * Useful for testing redirects or endpoints that return HTML
+ *
+ * @param {string} method - The HTTP method (GET, POST, PUT, DELETE, etc.)
+ * @param {string} path - The path to request (e.g., '/')
+ * @param {object} options - Optional request options (headers, body, json, etc.)
+ *
+ * @returns {RequestResult}
+ */
+export function reqGenericRaw(method: string, path: string, options: object = {}): RequestResult {
+  const res = request(method as HttpVerb, SERVER_URL + path, options);
+
+  return {
+    body: res.body.toString(),
+    statusCode: res.statusCode
+  };
+}
