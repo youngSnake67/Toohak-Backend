@@ -721,31 +721,27 @@ function clearGameTimers(game: StoredGame): void {
  * @param {number} gameId - The ID of the game to transition
  */
 function autoTransitionToQuestionOpen(gameId: number): void {
-  try {
-    const data = getData();
-    const game = data.games.find(g => g.gameId === gameId);
+  const data = getData();
+  const game = data.games.find(g => g.gameId === gameId);
 
-    if (!game || game.state !== 'QUESTION_COUNTDOWN') {
-      // Game was ended or state changed before timer fired
-      return;
-    }
-
-    game.state = 'QUESTION_OPEN';
-    game.questionOpenTime = getCurrentUnixTimestamp();
-    game.countdownTimer = undefined;
-
-    // Now set up the automatic transition to QUESTION_CLOSE
-    const currentQuestion = game.questions[game.atQuestion - 1];
-    if (currentQuestion) {
-      game.questionTimer = setTimeout(() => {
-        autoTransitionToQuestionClose(gameId);
-      }, currentQuestion.timeLimit * 1000);
-    }
-
-    saveData();
-  } catch (error) {
-    console.error(`Error in autoTransitionToQuestionOpen for game ${gameId}:`, error);
+  if (!game || game.state !== 'QUESTION_COUNTDOWN') {
+    // Game was ended or state changed before timer fired
+    return;
   }
+
+  game.state = 'QUESTION_OPEN';
+  game.questionOpenTime = getCurrentUnixTimestamp();
+  game.countdownTimer = undefined;
+
+  // Now set up the automatic transition to QUESTION_CLOSE
+  const currentQuestion = game.questions[game.atQuestion - 1];
+  if (currentQuestion) {
+    game.questionTimer = setTimeout(() => {
+      autoTransitionToQuestionClose(gameId);
+    }, currentQuestion.timeLimit * 1000);
+  }
+
+  saveData();
 }
 
 /**
@@ -756,22 +752,18 @@ function autoTransitionToQuestionOpen(gameId: number): void {
  * @param {number} gameId - The ID of the game to transition
  */
 function autoTransitionToQuestionClose(gameId: number): void {
-  try {
-    const data = getData();
-    const game = data.games.find(g => g.gameId === gameId);
+  const data = getData();
+  const game = data.games.find(g => g.gameId === gameId);
 
-    if (!game || game.state !== 'QUESTION_OPEN') {
-      // Game was ended or state changed before timer fired
-      return;
-    }
-
-    game.state = 'QUESTION_CLOSE';
-    game.questionTimer = undefined;
-    // Game now waits indefinitely at QUESTION_CLOSE until admin sends GO_TO_ANSWER
-    saveData();
-  } catch (error) {
-    console.error(`Error in autoTransitionToQuestionClose for game ${gameId}:`, error);
+  if (!game || game.state !== 'QUESTION_OPEN') {
+    // Game was ended or state changed before timer fired
+    return;
   }
+
+  game.state = 'QUESTION_CLOSE';
+  game.questionTimer = undefined;
+  // Game now waits indefinitely at QUESTION_CLOSE until admin sends GO_TO_ANSWER
+  saveData();
 }
 
 /**
