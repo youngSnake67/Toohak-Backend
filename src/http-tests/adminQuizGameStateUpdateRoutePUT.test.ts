@@ -261,6 +261,18 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
       expect(result.statusCode).toBe(400);
       expect(result.body).toHaveProperty('error');
     });
+
+    // Fails if you try to use invalid action from QUESTION_COUNTDOWN state
+    test('Returns 400 for GO_TO_ANSWER from QUESTION_COUNTDOWN state', () => {
+      // Move to QUESTION_COUNTDOWN
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION);
+
+      // Try invalid action from QUESTION_COUNTDOWN (only SKIP_COUNTDOWN is valid)
+      const result = reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_GO_TO_ANSWER);
+
+      expect(result.statusCode).toBe(400);
+      expect(result.body).toHaveProperty('error');
+    });
   });
 
   // Success Path Tests
