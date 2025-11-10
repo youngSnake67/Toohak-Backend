@@ -601,12 +601,7 @@ export function adminQuizGameResults(session: string | undefined, quizId: number
 
     // Calculate question-specific results for the final report
     const playersCorrectList = correctSubmissions.map(sub => sub.player.name).sort();
-    let percentCorrect;
-    if (game.players.length > 0) {
-      percentCorrect = Math.round((playersCorrectList.length / game.players.length) * 100);
-    } else {
-      percentCorrect = 0;
-    }
+    const percentCorrect = Math.round((playersCorrectList.length / game.players.length) * 100);
 
     // Calculate averageAnswerTime
     let averageAnswerTime = 0;
