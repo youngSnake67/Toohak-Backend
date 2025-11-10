@@ -396,12 +396,8 @@ function playerQuestionResults(playerId: number, questionPosition: number): Ques
   // Score and time calculations
   const totalPlayers = gameWithPlayer.players.length;
 
-  let percentCorrect;
-  if (totalPlayers > 0) {
-    percentCorrect = Math.round((playersCorrect.length / totalPlayers) * 100);
-  } else {
-    percentCorrect = 0;
-  }
+  // totalPlayers is always > 0 because the calling player must exist in the game
+  const percentCorrect = Math.round((playersCorrect.length / totalPlayers) * 100);
 
   let averageAnswerTime;
   if (numAnswersSubmitted > 0) {
