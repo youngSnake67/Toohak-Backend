@@ -20,7 +20,6 @@ import {
   Player,
 } from './interfaces';
 import {
-  findUserById,
   findAndVerifyQuizOwner,
   validateQuizName,
   validateQuizDescription,
@@ -50,10 +49,6 @@ import { validateSession } from './sessions';
 */
 function adminQuizGameList(userId: number, quizId: number): QuizGameList {
   const data: DataStore = getData();
-
-  if (!findUserById(userId)) {
-    throw new ToohakError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
-  }
 
   // This will throw an error if the quiz doesn't exist or isn't owned by the user.
   findAndVerifyQuizOwner(userId, quizId);
@@ -192,10 +187,6 @@ function adminQuizQuestionRemove(userId: number, quizId: number, questionId: num
 * @returns {EmptyObject} - An empty object on success.
 */
 function adminQuizNameUpdate(userId: number, quizId: number, name: string): EmptyObject {
-  if (!findUserById(userId)) {
-    throw new ToohakError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
-  }
-
   const { quiz } = findAndVerifyQuizOwner(userId, quizId);
   validateQuizName(name, userId, quizId);
 

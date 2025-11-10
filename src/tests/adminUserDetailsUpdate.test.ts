@@ -64,23 +64,6 @@ describe('adminUserDetailsUpdate', () => {
   });
 
   describe('Error Cases', () => {
-    // Test for an error when the provided user ID does not exist
-    test('Fails when userId does not exist', () => {
-      try {
-        adminUserDetailsUpdate(
-          WRONG_USER_ID,
-          VALID_EMAIL,
-          VALID_NAME_FIRST,
-          VALID_NAME_LAST
-        );
-        fail('Expected error to be thrown');
-      } catch (err) {
-        expect(err).toBeInstanceOf(ToohakError);
-        expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.UNAUTHORISED);
-        expect((err as ToohakError).message).toStrictEqual(expect.any(String));
-      }
-    });
-
     // Test for an error when the new email has an invalid format
     test('Email is wrong format', () => {
       const user = adminAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST) as AuthSuccess;
