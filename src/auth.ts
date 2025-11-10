@@ -130,7 +130,6 @@ function adminUserPasswordUpdate(userId: number, oldPassword: string, newPasswor
     if (e instanceof ToohakError) {
       throw new ToohakError(ERROR_TYPES.INVALID_NEW_PASSWORD, e.message);
     }
-    throw e;
   }
 
   const salt = 8;
