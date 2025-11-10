@@ -82,8 +82,9 @@ describe('PUT /v1/player/{playerid}/question/{questionposition}/answer - playerS
       const quizResult = reqQuizCreate(sessionOne, QUIZ_ONE.name, QUIZ_ONE.description);
       quizIdOne = (quizResult.body as { quizId: number }).quizId;
 
-      // Add questions to the quiz
+      // Add questions to the quiz (need 2 questions to test answering wrong question)
       reqQuizQuestionCreate(sessionOne, quizIdOne, QUESTION_ONE);
+      reqQuizQuestionCreate(sessionOne, quizIdOne, QUESTION_TWO);
 
       // Get quiz info to retrieve actual answer IDs
       const quizInfo = reqQuizInfo(sessionOne, quizIdOne);
