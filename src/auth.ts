@@ -1,6 +1,6 @@
 import { getData } from './dataStore';
 import { DataStore, StoredUser, EmptyObject, AuthSuccess, UserDetails } from './interfaces';
-import { generateSessionId, getUserIdFromSession, removeSession } from './sessions';
+import { generateSessionId, removeSession } from './sessions';
 import {
   findUserById,
   findUserByEmail,
@@ -57,14 +57,9 @@ function adminAuthLogin(email: string, password: string): AuthSuccess {
  *
  * @param {string} session - A string containing the user's session token.
  *
- * @throws {ToohakError} If the session is invalid.
  * @returns {EmptyObject} - Returns an empty object on success.
  */
 function adminAuthLogout(session: string): EmptyObject {
-  if (!getUserIdFromSession(session)) {
-    throw new ToohakError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.SESSION_INVALID);
-  }
-
   removeSession(session);
   return {};
 }
@@ -77,14 +72,11 @@ function adminAuthLogout(session: string): EmptyObject {
  * @param {string} nameFirst - The new first name for the user.
  * @param {string} nameLast - The new last name for the user.
  *
- * @throws {ToohakError} If the userId is invalid or any new details are invalid.
+ * @throws {ToohakError} If any new details are invalid.
  * @returns {EmptyObject} - Returns an empty object on success.
  */
 function adminUserDetailsUpdate(userId: number, email: string, nameFirst: string, nameLast: string): EmptyObject {
-  const user = findUserById(userId);
-  if (!user) {
-    throw new ToohakError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
-  }
+  const user = findUserById(userId)!;
 
   // These helper functions will now throw an error if validation fails
   validateEmail(email, userId);
@@ -106,14 +98,11 @@ function adminUserDetailsUpdate(userId: number, email: string, nameFirst: string
  * @param {string} oldPassword - The user's current password.
  * @param {string} newPassword - The user's desired new password.
  *
- * @throws {ToohakError} If userId is invalid or passwords do not meet criteria.
+ * @throws {ToohakError} If passwords do not meet criteria.
  * @returns {EmptyObject} - Returns an empty object on success.
  */
 function adminUserPasswordUpdate(userId: number, oldPassword: string, newPassword: string): EmptyObject {
-  const user = findUserById(userId);
-  if (!user) {
-    throw new ToohakError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
-  }
+  const user = findUserById(userId)!;
 
   // check that password matches
   const oldPasswordMatches = bcrypt.compareSync(oldPassword, user.password);
@@ -141,7 +130,6 @@ function adminUserPasswordUpdate(userId: number, oldPassword: string, newPasswor
     if (e instanceof ToohakError) {
       throw new ToohakError(ERROR_TYPES.INVALID_NEW_PASSWORD, e.message);
     }
-    throw e;
   }
 
   const salt = 8;
@@ -205,15 +193,10 @@ function adminAuthRegister(email: string, password: string, nameFirst: string, n
  *
  * @param {number} userId - The ID of the authenticated user.
  *
- * @throws {ToohakError} If the user is not found.
  * @returns {UserDetails} - On success, an object containing the user's details.
  */
 function adminUserDetails(userId: number): UserDetails {
-  const user = findUserById(userId);
-
-  if (!user) {
-    throw new ToohakError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
-  }
+  const user = findUserById(userId)!;
 
   return {
     user: {

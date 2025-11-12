@@ -587,3 +587,43 @@ export function reqGameResults(session: string, quizId: number, gameId: number):
     statusCode: res.statusCode
   };
 }
+
+/**
+ * Generic wrapper for making HTTP requests to any route
+ *
+ * Useful for testing non-existent routes or custom endpoints
+ *
+ * @param {string} method - The HTTP method (GET, POST, PUT, DELETE, etc.)
+ * @param {string} path - The path to request (e.g., '/v1/nonexistent/route')
+ * @param {object} options - Optional request options (headers, body, json, etc.)
+ *
+ * @returns {RequestResult}
+ */
+export function reqGeneric(method: string, path: string, options: object = {}): RequestResult {
+  const res = request(method as HttpVerb, SERVER_URL + path, options);
+
+  return {
+    body: JSON.parse(res.body.toString()),
+    statusCode: res.statusCode
+  };
+}
+
+/**
+ * Generic wrapper for making HTTP requests that return non-JSON responses (HTML, etc.)
+ *
+ * Useful for testing redirects or endpoints that return HTML
+ *
+ * @param {string} method - The HTTP method (GET, POST, PUT, DELETE, etc.)
+ * @param {string} path - The path to request (e.g., '/')
+ * @param {object} options - Optional request options (headers, body, json, etc.)
+ *
+ * @returns {RequestResult}
+ */
+export function reqGenericRaw(method: string, path: string, options: object = {}): RequestResult {
+  const res = request(method as HttpVerb, SERVER_URL + path, options);
+
+  return {
+    body: res.body.toString(),
+    statusCode: res.statusCode
+  };
+}

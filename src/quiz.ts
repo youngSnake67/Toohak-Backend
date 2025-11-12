@@ -20,7 +20,6 @@ import {
   Player,
 } from './interfaces';
 import {
-  findUserById,
   findAndVerifyQuizOwner,
   validateQuizName,
   validateQuizDescription,
@@ -50,10 +49,6 @@ import { validateSession } from './sessions';
 */
 function adminQuizGameList(userId: number, quizId: number): QuizGameList {
   const data: DataStore = getData();
-
-  if (!findUserById(userId)) {
-    throw new ToohakError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
-  }
 
   // This will throw an error if the quiz doesn't exist or isn't owned by the user.
   findAndVerifyQuizOwner(userId, quizId);
@@ -192,10 +187,6 @@ function adminQuizQuestionRemove(userId: number, quizId: number, questionId: num
 * @returns {EmptyObject} - An empty object on success.
 */
 function adminQuizNameUpdate(userId: number, quizId: number, name: string): EmptyObject {
-  if (!findUserById(userId)) {
-    throw new ToohakError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
-  }
-
   const { quiz } = findAndVerifyQuizOwner(userId, quizId);
   validateQuizName(name, userId, quizId);
 
@@ -218,10 +209,6 @@ function adminQuizNameUpdate(userId: number, quizId: number, name: string): Empt
 */
 function adminQuizRemove(userId: number, quizId: number): EmptyObject {
   const data: DataStore = getData();
-
-  if (!findUserById(userId)) {
-    throw new ToohakError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
-  }
 
   // This will throw an error if the quiz doesn't exist or isn't owned by the user.
   findAndVerifyQuizOwner(userId, quizId);
@@ -255,10 +242,6 @@ function adminQuizRemove(userId: number, quizId: number): EmptyObject {
 */
 function adminQuizCreate(userId: number, name: string, description: string): QuizIdReturn {
   const data: DataStore = getData();
-
-  if (!findUserById(userId)) {
-    throw new ToohakError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
-  }
 
   validateQuizName(name, userId);
   validateQuizDescription(description);
@@ -386,10 +369,6 @@ function adminQuizQuestionUpdate(userId: number, quizId: number, questionId: num
 function adminQuizList(userId: number): QuizListReturn {
   const data: DataStore = getData();
 
-  if (!findUserById(userId)) {
-    throw new ToohakError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
-  }
-
   const quizList = data.quizzes.filter(quiz => quiz.ownerId === userId).map(quiz => ({ quizId: quiz.quizId, name: quiz.name }));
 
   return { quizzes: quizList };
@@ -405,10 +384,6 @@ function adminQuizList(userId: number): QuizListReturn {
 * @returns {QuizInfo} - A detailed object about the quiz.
 */
 function adminQuizInfo(userId: number, quizId: number): QuizInfo {
-  if (!findUserById(userId)) {
-    throw new ToohakError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
-  }
-
   const { quiz } = findAndVerifyQuizOwner(userId, quizId);
   const totalTimeLimit = quiz.questions.reduce((sum, question) => sum + question.timeLimit, 0);
 
@@ -448,10 +423,6 @@ function adminQuizInfo(userId: number, quizId: number): QuizInfo {
 * @returns {EmptyObject} - An empty object on success.
 */
 function adminQuizDescriptionUpdate(userId: number, quizId: number, description: string): EmptyObject {
-  if (!findUserById(userId)) {
-    throw new ToohakError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
-  }
-
   const { quiz } = findAndVerifyQuizOwner(userId, quizId);
   validateQuizDescription(description);
 
@@ -511,12 +482,6 @@ function adminQuizThumbnailUpdate(userId: number, quizId: number, thumbnailUrl: 
 */
 function adminQuizGameStart(userId: number, quizId: number, autoStartNum: number): GameIdReturn {
   const data = getData();
-
-  // Check user exists
-  const user = findUserById(userId);
-  if (!user) {
-    throw new ToohakError(ERROR_TYPES.UNAUTHORISED, ERROR_MESSAGES.USER_ID_INVALID);
-  }
 
   // Verify quiz ownership
   const { quiz } = findAndVerifyQuizOwner(userId, quizId);
@@ -636,12 +601,7 @@ export function adminQuizGameResults(session: string | undefined, quizId: number
 
     // Calculate question-specific results for the final report
     const playersCorrectList = correctSubmissions.map(sub => sub.player.name).sort();
-    let percentCorrect;
-    if (game.players.length > 0) {
-      percentCorrect = Math.round((playersCorrectList.length / game.players.length) * 100);
-    } else {
-      percentCorrect = 0;
-    }
+    const percentCorrect = Math.round((playersCorrectList.length / game.players.length) * 100);
 
     // Calculate averageAnswerTime
     let averageAnswerTime = 0;
@@ -761,31 +721,27 @@ function clearGameTimers(game: StoredGame): void {
  * @param {number} gameId - The ID of the game to transition
  */
 function autoTransitionToQuestionOpen(gameId: number): void {
-  try {
-    const data = getData();
-    const game = data.games.find(g => g.gameId === gameId);
+  const data = getData();
+  const game = data.games.find(g => g.gameId === gameId);
 
-    if (!game || game.state !== 'QUESTION_COUNTDOWN') {
-      // Game was ended or state changed before timer fired
-      return;
-    }
-
-    game.state = 'QUESTION_OPEN';
-    game.questionOpenTime = getCurrentUnixTimestamp();
-    game.countdownTimer = undefined;
-
-    // Now set up the automatic transition to QUESTION_CLOSE
-    const currentQuestion = game.questions[game.atQuestion - 1];
-    if (currentQuestion) {
-      game.questionTimer = setTimeout(() => {
-        autoTransitionToQuestionClose(gameId);
-      }, currentQuestion.timeLimit * 1000);
-    }
-
-    saveData();
-  } catch (error) {
-    console.error(`Error in autoTransitionToQuestionOpen for game ${gameId}:`, error);
+  if (!game || game.state !== 'QUESTION_COUNTDOWN') {
+    // Game was ended or state changed before timer fired
+    return;
   }
+
+  game.state = 'QUESTION_OPEN';
+  game.questionOpenTime = getCurrentUnixTimestamp();
+  game.countdownTimer = undefined;
+
+  // Now set up the automatic transition to QUESTION_CLOSE
+  const currentQuestion = game.questions[game.atQuestion - 1];
+  if (currentQuestion) {
+    game.questionTimer = setTimeout(() => {
+      autoTransitionToQuestionClose(gameId);
+    }, currentQuestion.timeLimit * 1000);
+  }
+
+  saveData();
 }
 
 /**
@@ -796,22 +752,18 @@ function autoTransitionToQuestionOpen(gameId: number): void {
  * @param {number} gameId - The ID of the game to transition
  */
 function autoTransitionToQuestionClose(gameId: number): void {
-  try {
-    const data = getData();
-    const game = data.games.find(g => g.gameId === gameId);
+  const data = getData();
+  const game = data.games.find(g => g.gameId === gameId);
 
-    if (!game || game.state !== 'QUESTION_OPEN') {
-      // Game was ended or state changed before timer fired
-      return;
-    }
-
-    game.state = 'QUESTION_CLOSE';
-    game.questionTimer = undefined;
-    // Game now waits indefinitely at QUESTION_CLOSE until admin sends GO_TO_ANSWER
-    saveData();
-  } catch (error) {
-    console.error(`Error in autoTransitionToQuestionClose for game ${gameId}:`, error);
+  if (!game || game.state !== 'QUESTION_OPEN') {
+    // Game was ended or state changed before timer fired
+    return;
   }
+
+  game.state = 'QUESTION_CLOSE';
+  game.questionTimer = undefined;
+  // Game now waits indefinitely at QUESTION_CLOSE until admin sends GO_TO_ANSWER
+  saveData();
 }
 
 /**
@@ -944,9 +896,6 @@ function applyStateTransition(game: StoredGame, action: string): void {
 
     case 'END':
       // No transitions allowed from END state
-      throw new ToohakError(ERROR_TYPES.INCOMPATIBLE_GAME_STATE, ERROR_MESSAGES.INCOMPATIBLE_STATE_TRANSITION);
-
-    default:
       throw new ToohakError(ERROR_TYPES.INCOMPATIBLE_GAME_STATE, ERROR_MESSAGES.INCOMPATIBLE_STATE_TRANSITION);
   }
 }

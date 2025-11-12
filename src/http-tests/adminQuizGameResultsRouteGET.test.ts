@@ -237,6 +237,67 @@ describe('Success test cases', () => {
     expect(qResult.percentCorrect).toStrictEqual(0);
     expect(qResult.averageAnswerTime).toBeGreaterThanOrEqual(0); // Only Player 1 answered
   });
+
+  test('Correctly handles multiple correct answers submitted in reverse alphabetical order', () => {
+    // Clear and create new quiz with multiple correct answers
+    reqClear();
+    const adminRes = reqAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST);
+    session = (adminRes.body as AuthSuccess).session;
+    const quizRes = reqQuizCreate(session, VALID_QUIZ_NAME, VALID_QUIZ_DESC);
+    quizId = (quizRes.body as QuizIdReturn).quizId;
+
+    // Create question with multiple correct answers in alphabetical order
+    // Answer text determines the order for black box testing
+    const multiCorrectQuestion = {
+      question: 'Which are programming languages?',
+      timeLimit: 5,
+      points: 10,
+      thumbnailUrl: 'http://google.com/hello/meow/path.jpg',
+      answerOptions: [
+        { answer: 'A Python', correct: true },
+        { answer: 'B HTML', correct: false },
+        { answer: 'C JavaScript', correct: true },
+        { answer: 'D TypeScript', correct: true },
+      ],
+    };
+    reqQuizQuestionCreate(session, quizId, multiCorrectQuestion);
+
+    // Get answer IDs for correct answers, sorted by answer text in reverse
+    const quizInfo = reqQuizInfo(session, quizId).body as QuizInfo;
+    const correctAnswers = quizInfo.questions[0].answerOptions
+      .filter(ans => ans.correct)
+      .sort((a, b) => b.answer.localeCompare(a.answer)) // Reverse alphabetical by answer text
+      .map(ans => ans.answerId);
+
+    // Start game
+    const gameRes = reqQuizGameStart(session, quizId, { autoStartNum: 1 });
+    gameId = (gameRes.body as GameIdReturn).gameId;
+
+    // Player joins
+    const playerRes = reqPlayerJoin(gameId, NAME_FIRST);
+    const playerId = (playerRes.body as PlayerIdReturn).playerId;
+
+    // Move to QUESTION_OPEN
+    reqQuizGameStateUpdate(session, quizId, gameId, GAME_ACTIONS.NEXT_QUESTION);
+    reqQuizGameStateUpdate(session, quizId, gameId, GAME_ACTIONS.SKIP_COUNTDOWN);
+
+    // Submit answers in reverse order to test sorting
+    reqPlayerSubmitAnswer(playerId, 1, correctAnswers);
+
+    // Move to FINAL_RESULTS
+    advanceGameToFinalResults(session, quizId, gameId, 1);
+
+    // Verify results
+    const resultsRes = reqQuizGameResults(session, quizId, gameId);
+    expect(resultsRes.statusCode).toStrictEqual(HTTP_STATUS.OK);
+    const resultsBody = resultsRes.body as FinalResults;
+
+    expect(resultsBody.usersRankedByScore).toStrictEqual([
+      { playerName: NAME_FIRST, score: 10 },
+    ]);
+    expect(resultsBody.questionResults[0].playersCorrect).toStrictEqual([NAME_FIRST]);
+    expect(resultsBody.questionResults[0].percentCorrect).toStrictEqual(100);
+  });
 });
 
 describe('Error test cases', () => {

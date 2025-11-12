@@ -109,22 +109,6 @@ describe('adminQuizDescriptionUpdate', () => {
 
   // Grouping for failure scenarios
   describe('Error Case Tests', () => {
-    // UNAUTHORISED: Updating quiz description with invalid userId
-    test('Returns an UNAUTHORISED error for a non-existent userId', () => {
-      // Random non-existent userId
-      const invalidUserId = -1;
-
-      // Attempt to update description with an invalid user ID
-      try {
-        adminQuizDescriptionUpdate(invalidUserId, quizId, GENERIC_DESCRIPTION);
-        fail('Expected error to be thrown');
-      } catch (err) {
-        expect(err).toBeInstanceOf(ToohakError);
-        expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.UNAUTHORISED);
-        expect((err as ToohakError).message).toStrictEqual(expect.any(String));
-      }
-    });
-
     // INVALID_QUIZ_ID: Updating a quiz with invalid quizId
     test('Returns an INVALID_QUIZ_ID error for a non-existent quizId', () => {
       // Latest quizId + 1 is guaranteed to be an invalid/non-existent ID
@@ -177,8 +161,8 @@ describe('adminQuizDescriptionUpdate', () => {
       }
     });
 
-    // UNAUTHORISED: Updating quiz description after running clear()
-    test('Returns an UNAUTHORISED error when updating description after running clear()', () => {
+    // INVALID_QUIZ_ID: Updating quiz description after running clear()
+    test('Returns an INVALID_QUIZ_ID error when updating description after running clear()', () => {
       // Run clear() to invalidate all data and sessions
       clear();
 
@@ -188,7 +172,7 @@ describe('adminQuizDescriptionUpdate', () => {
         fail('Expected error to be thrown');
       } catch (err) {
         expect(err).toBeInstanceOf(ToohakError);
-        expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.UNAUTHORISED);
+        expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.INVALID_QUIZ_ID);
         expect((err as ToohakError).message).toStrictEqual(expect.any(String));
       }
     });

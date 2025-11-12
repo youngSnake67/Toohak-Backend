@@ -25,7 +25,7 @@ const QUIZ_ONE = {
 // Valid question body for creating quiz questions
 const QUESTION_ONE = {
   question: 'What is 2 + 2?',
-  timeLimit: 10,
+  timeLimit: 2,
   points: 5,
   answerOptions: [
     { answer: '4', correct: true },
@@ -37,7 +37,7 @@ const QUESTION_ONE = {
 
 const QUESTION_TWO = {
   question: 'What is 3 + 3?',
-  timeLimit: 10,
+  timeLimit: 2,
   points: 5,
   answerOptions: [
     { answer: '6', correct: true },
@@ -245,6 +245,29 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
       // Move directly to END state
       reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_END);
 
+      const result = reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_GO_TO_ANSWER);
+
+      expect(result.statusCode).toBe(400);
+      expect(result.body).toHaveProperty('error');
+    });
+
+    // Fails if you try to GO_TO_FINAL_RESULTS when the state is END
+    test('Returns 400 for GO_TO_FINAL_RESULTS from END state', () => {
+      // Move directly to END state
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_END);
+
+      const result = reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_GO_TO_FINAL_RESULTS);
+
+      expect(result.statusCode).toBe(400);
+      expect(result.body).toHaveProperty('error');
+    });
+
+    // Fails if you try to use invalid action from QUESTION_COUNTDOWN state
+    test('Returns 400 for GO_TO_ANSWER from QUESTION_COUNTDOWN state', () => {
+      // Move to QUESTION_COUNTDOWN
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION);
+
+      // Try invalid action from QUESTION_COUNTDOWN (only SKIP_COUNTDOWN is valid)
       const result = reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_GO_TO_ANSWER);
 
       expect(result.statusCode).toBe(400);
@@ -460,8 +483,8 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
       quizIdOne = (quizResult.body as { quizId: number }).quizId;
 
       // Add questions with specific durations
-      reqQuizQuestionCreate(sessionOne, quizIdOne, QUESTION_ONE); // 5 seconds
-      reqQuizQuestionCreate(sessionOne, quizIdOne, QUESTION_TWO); // 10 seconds
+      reqQuizQuestionCreate(sessionOne, quizIdOne, QUESTION_ONE); // 2 seconds
+      reqQuizQuestionCreate(sessionOne, quizIdOne, QUESTION_TWO); // 2 seconds
 
       // Start a game
       const gameResult = reqQuizGameStart(sessionOne, quizIdOne, { autoStartNum: 0 });
@@ -506,15 +529,15 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
       expect(gameData.state).toStrictEqual('QUESTION_OPEN');
       expect(gameData.atQuestion).toStrictEqual(1);
 
-      // Wait for question duration (10 seconds for QUESTION_ONE) (add buffer for timing)
-      slync(10100);
+      // Wait for question duration (2 seconds for QUESTION_ONE) (add buffer for timing)
+      slync(2100);
 
       // Verify the state automatically changed to QUESTION_CLOSE
       gameInfo = reqQuizGameInfo(sessionOne, quizIdOne, gameIdOne);
       gameData = gameInfo.body as { state: string; atQuestion: number };
       expect(gameData.state).toStrictEqual('QUESTION_CLOSE');
       expect(gameData.atQuestion).toStrictEqual(1);
-    }, 20000);
+    }, 10000);
 
     // Test that SKIP_COUNTDOWN cancels the countdown timer and sets up question timer
     test('SKIP_COUNTDOWN cancels countdown timer and immediately sets up question timer', () => {
@@ -537,14 +560,14 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
       gameData = gameInfo.body as { state: string };
       expect(gameData.state).toStrictEqual('QUESTION_OPEN');
 
-      // Wait for the question duration (10 seconds) (add buffer for timing)
-      slync(10100);
+      // Wait for the question duration (2 seconds) (add buffer for timing)
+      slync(2100);
 
       // Verify the state automatically changed to QUESTION_CLOSE
       gameInfo = reqQuizGameInfo(sessionOne, quizIdOne, gameIdOne);
       gameData = gameInfo.body as { state: string };
       expect(gameData.state).toStrictEqual('QUESTION_CLOSE');
-    }, 20000);
+    }, 10000);
 
     // Test that automatic countdown transition also sets up question timer
     test('Automatic countdown transition sets up question timer correctly', () => {
@@ -559,14 +582,14 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
       let gameData = gameInfo.body as { state: string };
       expect(gameData.state).toStrictEqual('QUESTION_OPEN');
 
-      // Wait for question duration (10 seconds) (add buffer for timing)
-      slync(10100);
+      // Wait for question duration (2 seconds) (add buffer for timing)
+      slync(2100);
 
       // Verify the state automatically changed to QUESTION_CLOSE
       gameInfo = reqQuizGameInfo(sessionOne, quizIdOne, gameIdOne);
       gameData = gameInfo.body as { state: string };
       expect(gameData.state).toStrictEqual('QUESTION_CLOSE');
-    }, 20000);
+    }, 10000);
   });
 
   // QUESTION_CLOSE State Tests
@@ -590,8 +613,8 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
       quizIdOne = (quizResult.body as { quizId: number }).quizId;
 
       // Add questions with specific durations
-      reqQuizQuestionCreate(sessionOne, quizIdOne, QUESTION_ONE); // 5 seconds
-      reqQuizQuestionCreate(sessionOne, quizIdOne, QUESTION_TWO); // 10 seconds
+      reqQuizQuestionCreate(sessionOne, quizIdOne, QUESTION_ONE); // 2 seconds
+      reqQuizQuestionCreate(sessionOne, quizIdOne, QUESTION_TWO); // 2 seconds
 
       // Start a game
       const gameResult = reqQuizGameStart(sessionOne, quizIdOne, { autoStartNum: 0 });
@@ -609,8 +632,8 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
       // Skip countdown
       reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_SKIP_COUNTDOWN);
 
-      // Wait for question to close automatically (10 seconds) (add buffer for timing)
-      slync(10100);
+      // Wait for question to close automatically (2 seconds) (add buffer for timing)
+      slync(2100);
 
       // Verify we're in QUESTION_CLOSE
       let gameInfo = reqQuizGameInfo(sessionOne, quizIdOne, gameIdOne);
@@ -625,7 +648,7 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
       gameInfo = reqQuizGameInfo(sessionOne, quizIdOne, gameIdOne);
       gameData = gameInfo.body as { state: string };
       expect(gameData.state).toStrictEqual('ANSWER_SHOW');
-    }, 20000);
+    }, 10000);
 
     // Test that invalid actions fail from QUESTION_CLOSE
     test('Returns 400 for NEXT_QUESTION from QUESTION_CLOSE state', () => {
@@ -634,8 +657,8 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
       // Skip countdown
       reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_SKIP_COUNTDOWN);
 
-      // Wait for question to close automatically (10 seconds) (add buffer for timing)
-      slync(10100);
+      // Wait for question to close automatically (2 seconds) (add buffer for timing)
+      slync(2100);
 
       // Verify we're in QUESTION_CLOSE
       const gameInfo = reqQuizGameInfo(sessionOne, quizIdOne, gameIdOne);
@@ -646,7 +669,7 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
       const result = reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION);
       expect(result.statusCode).toBe(400);
       expect(result.body).toHaveProperty('error');
-    }, 20000);
+    }, 10000);
 
     test('Returns 400 for SKIP_COUNTDOWN from QUESTION_CLOSE state', () => {
       // Move to QUESTION_COUNTDOWN
@@ -654,8 +677,8 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
       // Skip countdown
       reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_SKIP_COUNTDOWN);
 
-      // Wait for question to close automatically (10 seconds) (add buffer for timing)
-      slync(10100);
+      // Wait for question to close automatically (2 seconds) (add buffer for timing)
+      slync(2100);
 
       // Verify we're in QUESTION_CLOSE
       const gameInfo = reqQuizGameInfo(sessionOne, quizIdOne, gameIdOne);
@@ -666,7 +689,7 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
       const result = reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_SKIP_COUNTDOWN);
       expect(result.statusCode).toBe(400);
       expect(result.body).toHaveProperty('error');
-    }, 20000);
+    }, 10000);
 
     // Test that GO_TO_ANSWER cancels the question timer when called before automatic close
     test('GO_TO_ANSWER cancels question timer before automatic close', () => {
@@ -675,8 +698,8 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
       // Skip countdown
       reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_SKIP_COUNTDOWN);
 
-      // Wait 2 seconds (less than 10 second question duration)
-      slync(2000);
+      // Wait 1 second (less than 2 second question duration)
+      slync(1000);
 
       // Manually go to answer
       const result = reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_GO_TO_ANSWER);
@@ -687,14 +710,14 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
       let gameData = gameInfo.body as { state: string };
       expect(gameData.state).toStrictEqual('ANSWER_SHOW');
 
-      // Wait past when the timer would have fired (additional 9 seconds = total 11 seconds > 10)
-      slync(9000);
+      // Wait past when the timer would have fired (additional 1.5 seconds = total 2.5 seconds > 2)
+      slync(1500);
 
       // Verify we're still in ANSWER_SHOW (timer was cancelled)
       gameInfo = reqQuizGameInfo(sessionOne, quizIdOne, gameIdOne);
       gameData = gameInfo.body as { state: string };
       expect(gameData.state).toStrictEqual('ANSWER_SHOW');
-    }, 20000);
+    }, 10000);
 
     // Test that END action cancels all timers
     test('END action cancels all timers from QUESTION_COUNTDOWN', () => {
@@ -732,13 +755,13 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid} - adminGameUpdate', () => {
       let gameData = gameInfo.body as { state: string };
       expect(gameData.state).toStrictEqual('END');
 
-      // Wait past when question timer would have fired (11 seconds > 10)
-      slync(11000);
+      // Wait past when question timer would have fired (3 seconds > 2)
+      slync(3000);
 
       // Verify we're still in END state (timer was cancelled)
       gameInfo = reqQuizGameInfo(sessionOne, quizIdOne, gameIdOne);
       gameData = gameInfo.body as { state: string };
       expect(gameData.state).toStrictEqual('END');
-    }, 20000);
+    }, 10000);
   });
 });
