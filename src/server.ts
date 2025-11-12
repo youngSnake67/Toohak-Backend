@@ -14,7 +14,7 @@ import { ERROR_TYPES, HTTP_STATUS, ROUTES, HEADERS } from './constants';
 import { adminQuizInfo, adminQuizDescriptionUpdate, adminQuizCreate, adminQuizRemove, adminQuizList, adminQuizNameUpdate, adminQuizQuestionCreate, adminQuizThumbnailUpdate, adminQuizQuestionUpdate, adminQuizQuestionRemove, adminQuizGameStart, adminQuizGameStateUpdate, adminQuizGameResults, adminQuizGameInfo, adminQuizGameList } from './quiz';
 import { validateSession } from './sessions';
 import { echo } from './newecho';
-import { joinGame, playerGuestStatus, adminPlayerSubmitAnswer, adminPlayerQuestionInfo, playerQuestionResults, playerResults } from './player';
+import { playerJoin, playerGuestStatus, playerSubmitAnswer, playerQuestionInfo, playerQuestionResults, playerResults } from './player';
 
 // Set up web app
 const app = express();
@@ -75,7 +75,7 @@ app.get(ROUTES.PLAYER.GUEST_STATUS, (req: Request, res: Response, next: NextFunc
 app.post(ROUTES.PLAYER.JOIN, (req: Request, res: Response, next: NextFunction) => {
   try {
     const { gameId, playerName } = req.body;
-    const result = joinGame(gameId, playerName);
+    const result = playerJoin(gameId, playerName);
     res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
     next(err);
@@ -429,7 +429,7 @@ app.get(ROUTES.ADMIN.QUIZ.QUESTION.POSITION, (req: Request, res: Response, next:
   try {
     const playerId = parseInt(req.params.playerid);
     const questionPosition = parseInt(req.params.questionposition);
-    const result = adminPlayerQuestionInfo(playerId, questionPosition);
+    const result = playerQuestionInfo(playerId, questionPosition);
     res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
     next(err);
@@ -445,7 +445,7 @@ app.put(ROUTES.PLAYER.QUESTION_ANSWER, (req: Request, res: Response, next: NextF
     const playerId = parseInt(req.params.playerid);
     const questionPosition = parseInt(req.params.questionposition);
     const { answerIds } = req.body;
-    const result = adminPlayerSubmitAnswer(playerId, questionPosition, answerIds);
+    const result = playerSubmitAnswer(playerId, questionPosition, answerIds);
     res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
     next(err);

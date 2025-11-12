@@ -69,7 +69,7 @@ function generateRandomName(existingNames: string[]): string {
  * @throws {ToohakError} If game ID is invalid, game is not in LOBBY state, or player name is invalid.
  * @returns {{ playerId: number }} - Object containing the newly assigned player ID.
  */
-function joinGame(gameId: number, playerName: string): { playerId: number } {
+function playerJoin(gameId: number, playerName: string): { playerId: number } {
   const data = getData();
 
   // Find game given the code
@@ -158,7 +158,7 @@ export function playerGuestStatus(playerid: number) {
  *
  * @returns {PlayerQuestionInfo} - The question object with answer options (without correctness).
  */
-function adminPlayerQuestionInfo(playerId: number, questionPosition: number): PlayerQuestionInfo {
+function playerQuestionInfo(playerId: number, questionPosition: number): PlayerQuestionInfo {
   const data: DataStore = getData();
 
   // Find the player and their game
@@ -227,7 +227,7 @@ function adminPlayerQuestionInfo(playerId: number, questionPosition: number): Pl
  *                       game is not in QUESTION_OPEN state, or answer IDs are invalid.
  * @returns {EmptyObject} - An empty object on success.
  */
-function adminPlayerSubmitAnswer(
+function playerSubmitAnswer(
   playerId: number,
   questionPosition: number,
   answerIds: number[]
@@ -517,9 +517,9 @@ function playerResults(playerId: number): FinalResults {
 }
 
 export {
-  joinGame,
-  adminPlayerQuestionInfo,
-  adminPlayerSubmitAnswer,
+  playerJoin,
+  playerQuestionInfo,
+  playerSubmitAnswer,
   playerQuestionResults,
   playerResults,
 };
