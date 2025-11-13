@@ -381,7 +381,7 @@ function playerQuestionResults(playerId: number, questionPosition: number): Ques
 
     if (playerAnswer) {
       // Calculate average time
-      const timeTaken = playerAnswer.submittedAt - gameWithPlayer.questionOpenTime;
+      const timeTaken = playerAnswer.submittedAt - gameWithPlayer.questionOpenTimes[questionIndex];
       totalAnswerTime += timeTaken;
       numAnswersSubmitted++;
 
@@ -467,7 +467,7 @@ function playerResults(playerId: number): FinalResults {
 
       if (playerAnswer) {
         numAnswersSubmitted++;
-        const timeTaken = playerAnswer.submittedAt - (gameWithPlayer.questionOpenTime || playerAnswer.submittedAt);
+        const timeTaken = playerAnswer.submittedAt - gameWithPlayer.questionOpenTimes[index];
         totalAnswerTime += timeTaken;
 
         const submittedIds = [...playerAnswer.answerIds].sort();
