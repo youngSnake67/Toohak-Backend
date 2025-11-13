@@ -8,50 +8,44 @@ const VALID_PASSWORD = 'Password123';
 const VALID_NAME_FIRST = 'John';
 const VALID_NAME_LAST = 'Smith';
 const QUIZ_DESCRIPTION = 'A very important quiz description';
+const QUIZ_NAME = 'Quiz name';
 
 const VALID_EMAIL2 = 'second@example.com';
 const VALID_NAME_FIRST2 = 'Lionel';
 const VALID_NAME_LAST2 = 'Pessi';
 
-// Session
 const BAD_SESSION = 'averybadsession';
+const EMPTY_STRING = '';
 
 describe('POST /v1/admin/auth/logout: reqAuthLogout', () => {
   beforeEach(() => {
+    // Reset application before each test
     reqClear();
   });
 
   describe('Success cases', () => {
     test('User can log out successfully and session becomes invalid', () => {
-      // register the user
-      reqAuthRegister(
-        VALID_EMAIL,
-        VALID_PASSWORD,
-        VALID_NAME_FIRST,
-        VALID_NAME_LAST
-      );
+      // Register admin user
+      reqAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
 
-      // login a valid user
+      // Login admin user
       const loginRes = reqAuthLogin(VALID_EMAIL, VALID_PASSWORD);
-      expect(loginRes.statusCode).toBe(HTTP_STATUS.OK);
+      expect(loginRes.statusCode).toStrictEqual(HTTP_STATUS.OK);
 
-      // get session
+      // Fetch session
       const session = (loginRes.body as AuthSuccess).session;
+      expect(session).toStrictEqual(expect.any(String));
 
-      expect(session).toEqual(expect.any(String));
-
-      // logout the admin with active session
+      // Logout the session
       const logoutRes = reqAuthLogout(session);
 
-      // expect it to properly logout the active
-      expect(logoutRes.statusCode).toBe(HTTP_STATUS.OK);
+      expect(logoutRes.statusCode).toStrictEqual(HTTP_STATUS.OK);
       expect(logoutRes.body).toStrictEqual({});
 
-      // Use the session to see it is actually logged out by trying to update user details
+      // Confirm that the session does not exist by expecting an error
       const resultDetails = reqUserDetailsUpdate(session, VALID_EMAIL2, VALID_NAME_FIRST2, VALID_NAME_LAST2);
 
-      // expect it not to work and throw error as session is now removed and cant update
-      expect(resultDetails.statusCode).toBe(HTTP_STATUS.UNAUTHORISED);
+      expect(resultDetails.statusCode).toStrictEqual(HTTP_STATUS.UNAUTHORISED);
       expect(resultDetails.body).toStrictEqual({
         error: ERROR_TYPES.UNAUTHORISED,
         message: expect.any(String),
@@ -61,23 +55,21 @@ describe('POST /v1/admin/auth/logout: reqAuthLogout', () => {
 
   describe('Error cases', () => {
     test('Logging out with missing session header returns 401', () => {
-      // pass in empty session to logout
-      const res = reqAuthLogout('');
+      // Pass in empty session
+      const res = reqAuthLogout(EMPTY_STRING);
 
-      // expect error
-      expect(res.statusCode).toBe(HTTP_STATUS.UNAUTHORISED);
+      expect(res.statusCode).toStrictEqual(HTTP_STATUS.UNAUTHORISED);
       expect(res.body).toStrictEqual({
-
         error: ERROR_TYPES.UNAUTHORISED,
         message: expect.any(String),
       });
     });
 
     test('Logging out with invalid session returns 401', () => {
+      // Pass in invalid session
       const res = reqAuthLogout(BAD_SESSION);
 
-      expect(res.statusCode).toBe(HTTP_STATUS.UNAUTHORISED);
-
+      expect(res.statusCode).toStrictEqual(HTTP_STATUS.UNAUTHORISED);
       expect(res.body).toStrictEqual({
         error: ERROR_TYPES.UNAUTHORISED,
         message: expect.any(String),
@@ -87,28 +79,22 @@ describe('POST /v1/admin/auth/logout: reqAuthLogout', () => {
 
   describe('Side effect cases', () => {
     test('Sessions before logout are invalid afterwards', () => {
-      // register user
-      reqAuthRegister(
-        VALID_EMAIL,
-        VALID_PASSWORD,
-        VALID_NAME_FIRST,
-        VALID_NAME_LAST
-      );
+      // Register admin user
+      reqAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
 
-      // login the valid user
+      // Login admin user
       const loginRes = reqAuthLogin(VALID_EMAIL, VALID_PASSWORD);
 
-      // get the session
+      // Fetch session
       const session = (loginRes.body as AuthSuccess).session;
 
-      // logout the admin user
+      // Logout session
       reqAuthLogout(session);
 
-      // try get details of user
+      // Attempt to get details of user
       const detailsRes = reqUserDetails(session);
 
-      // expect error since cant check details without being logged in
-      expect(detailsRes.statusCode).toBe(HTTP_STATUS.UNAUTHORISED);
+      expect(detailsRes.statusCode).toStrictEqual(HTTP_STATUS.UNAUTHORISED);
       expect(detailsRes.body).toStrictEqual({
         error: ERROR_TYPES.UNAUTHORISED,
         message: expect.any(String),
@@ -116,27 +102,22 @@ describe('POST /v1/admin/auth/logout: reqAuthLogout', () => {
     });
 
     test('After logging out, user cannot create a quiz', () => {
-      // register valid user
-      reqAuthRegister(VALID_EMAIL,
-        VALID_PASSWORD,
-        VALID_NAME_FIRST,
-        VALID_NAME_LAST
-      );
+      // Register admin user
+      reqAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
 
-      // login the valid user
+      // Login admin user
       const loginRes = reqAuthLogin(VALID_EMAIL, VALID_PASSWORD);
 
-      // get the session
+      // Fetch session
       const session = (loginRes.body as AuthSuccess).session;
 
-      // logout user based on session
+      // Logout session
       reqAuthLogout(session);
 
-      // try to create quiz
-      const quizRes = reqQuizCreate(session, `${VALID_NAME_FIRST} ${VALID_NAME_LAST}`, QUIZ_DESCRIPTION);
+      // Attempt to create a quiz
+      const quizRes = reqQuizCreate(session, QUIZ_NAME, QUIZ_DESCRIPTION);
 
-      // expect error since cant check details without being logged in as have no session
-      expect(quizRes.statusCode).toBe(HTTP_STATUS.UNAUTHORISED);
+      expect(quizRes.statusCode).toStrictEqual(HTTP_STATUS.UNAUTHORISED);
       expect(quizRes.body).toStrictEqual({
         error: ERROR_TYPES.UNAUTHORISED,
         message: expect.any(String),
