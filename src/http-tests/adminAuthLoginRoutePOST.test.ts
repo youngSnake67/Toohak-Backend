@@ -33,7 +33,7 @@ describe('POST /v1/admin/auth/login: reqAuthLogin', () => {
       // Login user
       const res = reqAuthLogin(VALID_EMAIL, VALID_PASSWORD);
 
-      expect(res.statusCode).toBe(HTTP_STATUS.OK);
+      expect(res.statusCode).toStrictEqual(HTTP_STATUS.OK);
       expect(res.body).toStrictEqual({ session: expect.any(String) });
     });
 
@@ -47,8 +47,8 @@ describe('POST /v1/admin/auth/login: reqAuthLogin', () => {
       const body2 = res2.body as AuthSuccess;
 
       // Success status for both users
-      expect(res.statusCode).toBe(HTTP_STATUS.OK);
-      expect(res2.statusCode).toBe(HTTP_STATUS.OK);
+      expect(res.statusCode).toStrictEqual(HTTP_STATUS.OK);
+      expect(res2.statusCode).toStrictEqual(HTTP_STATUS.OK);
 
       // Response body should contain session
       expect(body).toStrictEqual({ session: expect.any(String) });
@@ -71,7 +71,7 @@ describe('POST /v1/admin/auth/login: reqAuthLogin', () => {
       const detailsBody = details.body as UserDetails;
 
       // Test number of successful logins
-      expect(details.statusCode).toBe(HTTP_STATUS.OK);
+      expect(details.statusCode).toStrictEqual(HTTP_STATUS.OK);
       expect(detailsBody.user.numSuccessfulLogins).toStrictEqual(3);
     });
   });
@@ -90,7 +90,7 @@ describe('POST /v1/admin/auth/login: reqAuthLogin', () => {
     test('Login fails if password is incorrect', () => {
       const res = reqAuthLogin(VALID_EMAIL, RANDOM_PASSWORD);
 
-      expect(res.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
+      expect(res.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
       expect(res.body).toStrictEqual({
         error: ERROR_TYPES.INVALID_CREDENTIALS,
         message: expect.any(String),
@@ -100,7 +100,7 @@ describe('POST /v1/admin/auth/login: reqAuthLogin', () => {
     test('Login fails if both email and password are incorrect', () => {
       const res = reqAuthLogin(RANDOM_EMAIL, RANDOM_PASSWORD);
 
-      expect(res.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
+      expect(res.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
       expect(res.body).toStrictEqual({
         error: ERROR_TYPES.INVALID_CREDENTIALS,
         message: expect.any(String),
@@ -116,7 +116,7 @@ describe('POST /v1/admin/auth/login: reqAuthLogin', () => {
 
       // Attempt to login again
       const res2 = reqAuthLogin(VALID_EMAIL, VALID_PASSWORD);
-      expect(res2.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
+      expect(res2.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
       expect(res2.body).toStrictEqual({
         error: ERROR_TYPES.INVALID_CREDENTIALS,
         message: expect.any(String),
