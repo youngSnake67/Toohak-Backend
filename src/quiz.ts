@@ -521,7 +521,7 @@ function adminQuizGameStart(userId: number, quizId: number, autoStartNum: number
     state: 'LOBBY',
     atQuestion: 0,
     players: [],
-    questionOpenTime: 0,
+    questionOpenTimes: [],
   };
 
   data.games.push(newGame);
@@ -605,8 +605,8 @@ export function adminQuizGameResults(session: string | undefined, quizId: number
 
     // Calculate averageAnswerTime
     let averageAnswerTime = 0;
-    if (submissions.length > 0 && game.questionOpenTime) {
-      const totalAnswerTime = submissions.reduce((sum, s) => sum + (s.answer.submittedAt - game.questionOpenTime), 0);
+    if (submissions.length > 0 && game.questionOpenTimes[index]) {
+      const totalAnswerTime = submissions.reduce((sum, s) => sum + (s.answer.submittedAt - game.questionOpenTimes[index]), 0);
       averageAnswerTime = Math.round(totalAnswerTime / submissions.length);
     }
 
@@ -730,7 +730,7 @@ function autoTransitionToQuestionOpen(gameId: number): void {
   }
 
   game.state = 'QUESTION_OPEN';
-  game.questionOpenTime = getCurrentUnixTimestamp();
+  game.questionOpenTimes.push(getCurrentUnixTimestamp());
   game.countdownTimer = undefined;
 
   // Now set up the automatic transition to QUESTION_CLOSE
@@ -829,7 +829,7 @@ function applyStateTransition(game: StoredGame, action: string): void {
         }
 
         game.state = 'QUESTION_OPEN';
-        game.questionOpenTime = getCurrentUnixTimestamp();
+        game.questionOpenTimes.push(getCurrentUnixTimestamp());
 
         // Set up automatic timer for question timeLimit to QUESTION_CLOSE
         const currentQuestion = game.questions[game.atQuestion - 1];
