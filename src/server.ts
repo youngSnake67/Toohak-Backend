@@ -216,13 +216,9 @@ app.delete(ROUTES.ADMIN.QUIZ.BY_ID2, (req: Request, res: Response, next: NextFun
  * Route: DELETE /v1/clear
  * Description: Resets the application state and returns an empty object.
  */
-app.delete(ROUTES.CLEAR, (req: Request, res: Response, next: NextFunction) => {
-  try {
-    const result = clear();
-    res.status(HTTP_STATUS.OK).json(result);
-  } catch (err) {
-    next(err);
-  }
+app.delete(ROUTES.CLEAR, (req: Request, res: Response) => {
+  const result = clear();
+  res.status(HTTP_STATUS.OK).json(result);
 });
 
 /*
@@ -526,34 +522,28 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 });
 
 // Centralised error handler. Catches all errors passed by next(err).
-app.use((err: unknown, req: Request, res: Response, next: NextFunction) => {
-  if (err instanceof ToohakError) {
-    const errorType = err.error;
-    let status;
-    switch (errorType) {
-      case ERROR_TYPES.UNAUTHORISED:
-        status = HTTP_STATUS.UNAUTHORISED;
-        break;
-      case ERROR_TYPES.INVALID_QUIZ_ID:
-        status = HTTP_STATUS.FORBIDDEN;
-        break;
-      case ERROR_TYPES.ACTIVE_GAME_EXISTS:
-        status = HTTP_STATUS.BAD_REQUEST;
-        break;
-      case ERROR_TYPES.ROUTE_NOT_FOUND:
-        status = HTTP_STATUS.NOT_FOUND;
-        break;
-      default:
-        // All other known application errors default to 400 Bad Request.
-        status = HTTP_STATUS.BAD_REQUEST;
-        break;
-    }
-    res.status(status).json({ error: errorType, message: err.message });
-  } else {
-    // If the error is not a ToohakError, it's an unexpected server bug.
-    console.error('Unexpected server error:', err);
-    res.status(500).json({ error: 'SERVER_ERROR', message: 'An unexpected internal server error occurred.' });
+app.use((err: ToohakError, req: Request, res: Response, next: NextFunction) => {
+  const errorType = err.error;
+  let status;
+  switch (errorType) {
+    case ERROR_TYPES.UNAUTHORISED:
+      status = HTTP_STATUS.UNAUTHORISED;
+      break;
+    case ERROR_TYPES.INVALID_QUIZ_ID:
+      status = HTTP_STATUS.FORBIDDEN;
+      break;
+    case ERROR_TYPES.ACTIVE_GAME_EXISTS:
+      status = HTTP_STATUS.BAD_REQUEST;
+      break;
+    case ERROR_TYPES.ROUTE_NOT_FOUND:
+      status = HTTP_STATUS.NOT_FOUND;
+      break;
+    default:
+      // All other known application errors default to 400 Bad Request.
+      status = HTTP_STATUS.BAD_REQUEST;
+      break;
   }
+  res.status(status).json({ error: errorType, message: err.message });
 
   next();
 });

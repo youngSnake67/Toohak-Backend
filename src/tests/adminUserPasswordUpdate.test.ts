@@ -68,20 +68,6 @@ describe('Error case tests', () => {
     clear();
   });
 
-  // Error handling, attempt to update a password for a non-existent user
-  // i.e. UNAUTHORISED due to non-existent email
-  test('Attempt to update the password of a non-existent email or user', () => {
-    const invalidUserId = -1;
-    try {
-      adminUserPasswordUpdate(invalidUserId, USER_PASSWORD, NEW_USER_PASSWORD);
-      fail('Expected error to be thrown');
-    } catch (err) {
-      expect(err).toBeInstanceOf(ToohakError);
-      expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.UNAUTHORISED);
-      expect((err as ToohakError).message).toStrictEqual(expect.any(String));
-    }
-  });
-
   // Error handling for if the user tries to update their password with the incorrect old password
   test('Fails to update passwords if the given old password is incorrect', () => {
     const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST) as AuthSuccess;

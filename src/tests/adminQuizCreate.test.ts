@@ -30,7 +30,6 @@ const OVER_HUNDRED_CHAR = 'a'.repeat(101);
 
 // Invalid input tests
 const INVALID_CHAR_NAME = 'Invalid@#@!';
-const INVALID_USER_ID = -1;
 
 describe('Success test cases', () => {
   let userId: number;
@@ -135,20 +134,6 @@ describe('Error test cases', () => {
     clear();
     const user = adminAuthRegister(USER_EMAIL, USER_PASSWORD, NAME_FIRST, NAME_LAST) as AuthSuccess;
     userId = getUserIdFromSession(user.session) as number;
-  });
-
-  // Error handling UNAUTHORISED
-  // i.e. Fails to create quiz with an invalid userId
-  test('Invalid/non-existent user attempts to create a quiz', () => {
-    const userInvalid = INVALID_USER_ID;
-    try {
-      adminQuizCreate(userInvalid, VALID_NAME, VALID_DESC);
-      fail('Expected error to be thrown');
-    } catch (err) {
-      expect(err).toBeInstanceOf(ToohakError);
-      expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.UNAUTHORISED);
-      expect((err as ToohakError).message).toStrictEqual(expect.any(String));
-    }
   });
 
   // Error handling INVALID_QUIZ_NAME

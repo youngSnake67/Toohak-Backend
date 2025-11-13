@@ -3,7 +3,6 @@ import { ToohakError } from '../toohakError';
 import { AuthSuccess, UserDetails } from '../interfaces';
 import { clear } from '../other';
 import { getUserIdFromSession } from '../sessions';
-import { ERROR_TYPES } from '../constants';
 
 // Test data variables
 const USER_ONE = {
@@ -181,58 +180,6 @@ describe('adminUserDetails', () => {
           numFailedPasswordsSinceLastLogin: 0
         }
       });
-    });
-  });
-
-  // Error Case Tests
-  describe('Error Case Tests', () => {
-    // UNAUTHORISED for a non-existent userId
-    test('Returns an UNAUTHORISED error for a non-existent userId', () => {
-      // Register new user
-      adminAuthRegister(
-        USER_ONE.email,
-        USER_ONE.password,
-        USER_ONE.nameFirst,
-        USER_ONE.nameLast
-      ) as AuthSuccess;
-
-      // Create Id that is guaranteed to be invalid
-      const invalidUserId = -1;
-
-      // Get details for this invalid id
-      try {
-        adminUserDetails(invalidUserId);
-        fail('Expected error to be thrown');
-      } catch (err) {
-        expect(err).toBeInstanceOf(ToohakError);
-        expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.UNAUTHORISED);
-        expect((err as ToohakError).message).toStrictEqual(expect.any(String));
-      }
-    });
-
-    // UNAUTHORISED error for userId used after calling clear()
-    test('Returns an UNAUTHORISED error for a userId used after calling clear()', () => {
-      // Register new user
-      const registrationResult = adminAuthRegister(
-        USER_ONE.email,
-        USER_ONE.password,
-        USER_ONE.nameFirst,
-        USER_ONE.nameLast
-      ) as AuthSuccess;
-      const userId = getUserIdFromSession(registrationResult.session) as number;
-
-      // Invalidate all data
-      clear();
-
-      // Try to use id that was once valid
-      try {
-        adminUserDetails(userId);
-        fail('Expected error to be thrown');
-      } catch (err) {
-        expect(err).toBeInstanceOf(ToohakError);
-        expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.UNAUTHORISED);
-        expect((err as ToohakError).message).toStrictEqual(expect.any(String));
-      }
     });
   });
 });

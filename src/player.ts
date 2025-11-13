@@ -381,7 +381,7 @@ function playerQuestionResults(playerId: number, questionPosition: number): Ques
 
     if (playerAnswer) {
       // Calculate average time
-      const timeTaken = playerAnswer.submittedAt - gameWithPlayer.questionOpenTime;
+      const timeTaken = playerAnswer.submittedAt - gameWithPlayer.questionOpenTimes[questionIndex];
       totalAnswerTime += timeTaken;
       numAnswersSubmitted++;
 
@@ -396,12 +396,8 @@ function playerQuestionResults(playerId: number, questionPosition: number): Ques
   // Score and time calculations
   const totalPlayers = gameWithPlayer.players.length;
 
-  let percentCorrect;
-  if (totalPlayers > 0) {
-    percentCorrect = Math.round((playersCorrect.length / totalPlayers) * 100);
-  } else {
-    percentCorrect = 0;
-  }
+  // totalPlayers is always > 0 because the calling player must exist in the game
+  const percentCorrect = Math.round((playersCorrect.length / totalPlayers) * 100);
 
   let averageAnswerTime;
   if (numAnswersSubmitted > 0) {
@@ -471,7 +467,7 @@ function playerResults(playerId: number): FinalResults {
 
       if (playerAnswer) {
         numAnswersSubmitted++;
-        const timeTaken = playerAnswer.submittedAt - (gameWithPlayer.questionOpenTime || playerAnswer.submittedAt);
+        const timeTaken = playerAnswer.submittedAt - gameWithPlayer.questionOpenTimes[index];
         totalAnswerTime += timeTaken;
 
         const submittedIds = [...playerAnswer.answerIds].sort();

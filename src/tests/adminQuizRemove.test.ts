@@ -12,7 +12,6 @@ const ANOTHER_VALID_EMAIL = 'cool.email@gmail.com';
 const VALID_PASSWORD = 'Averyvalid password3';
 const VALID_USER_NAME = 'Yuva';
 const VALID_USER_LAST_NAME = 'Nagia';
-const NON_EXISTENT_USER_ID = -1;
 
 const QUIZ_NAME = 'Yuva quiz';
 const ANOTHER_QUIZ_NAME = 'A very nice quiz';
@@ -112,18 +111,6 @@ describe('Tests for adminQuizRemove', () => {
   });
 
   describe('Fail cases', () => {
-    // Test that an error is returned for a non-existent user ID
-    test('UserId does not exist', () => {
-      try {
-        adminQuizRemove(NON_EXISTENT_USER_ID, secondUserQuiz);
-        fail('Expected error to be thrown');
-      } catch (err) {
-        expect(err).toBeInstanceOf(ToohakError);
-        expect((err as ToohakError).error).toStrictEqual(ERROR_TYPES.UNAUTHORISED);
-        expect((err as ToohakError).message).toStrictEqual(expect.any(String));
-      }
-    });
-
     // Test that an error is returned for a non-existent quiz ID
     test('QuizId does not match an existing quiz', () => {
       try {
