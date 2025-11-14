@@ -70,7 +70,7 @@ export const VALIDATION = {
   USER: {
     NAME_MIN_LENGTH: 2,
     NAME_MAX_LENGTH: 20,
-    NAME_REGEX: /^[a-zA-Z0-9 ]+$/,
+    NAME_REGEX: /^[a-zA-Z\s'-]+$/,
     PASSWORD_MIN_LENGTH: 8,
     PASSWORD_LETTER_REGEX: /[a-zA-Z]/,
     PASSWORD_NUMBER_REGEX: /\d/,
@@ -106,6 +106,7 @@ export const VALIDATION = {
     NAME_LETTER_MAX_INDEX: 25,
     NAME_DIGIT_MIN: 0,
     NAME_DIGIT_MAX: 9,
+    NAME_REGEX: /^[a-zA-Z0-9 ]+$/,
   }
 };
 

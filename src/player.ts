@@ -94,7 +94,7 @@ function joinGame(gameId: number, playerName: string): { playerId: number } {
     throw new ToohakError(ERROR_TYPES.INVALID_PLAYER_NAME, ERROR_MESSAGES.PLAYER_NAME_EMPTY);
   } else {
     // Must be alphanumeric + spaces only
-    if (!VALIDATION.USER.NAME_REGEX.test(playerName)) {
+    if (!VALIDATION.PLAYER.NAME_REGEX.test(playerName)) {
       throw new ToohakError(ERROR_TYPES.INVALID_PLAYER_NAME, ERROR_MESSAGES.PLAYER_NAME_INVALID_CHARS);
     }
 
