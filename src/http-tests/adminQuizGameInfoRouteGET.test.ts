@@ -44,7 +44,7 @@ const END = 'END';
 const FINAL_RESULTS = 'FINAL_RESULTS';
 const LOBBY = 'LOBBY';
 
-describe('Tests for /v1/admin/quiz/:quizid/game/:gameid', () => {
+describe('Tests for GET /v1/admin/quiz/:quizid/game/:gameid', () => {
   // Define universal variables
   let firstUserSession: string
   let noQuizSession: string;
