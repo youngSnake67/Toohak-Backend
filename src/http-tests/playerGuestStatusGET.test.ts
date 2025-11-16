@@ -12,8 +12,7 @@ import {
 import { AuthSuccess, QuizIdReturn, GameIdReturn, PlayerStatusReturn, ErrorObject } from '../interfaces';
 import { HTTP_STATUS, ERROR_TYPES } from '../constants';
 
-// Test data
-// Test Data
+// Test constants
 const VALID_EMAIL = 'wewin.iwe@email.com';
 const VALID_PASSWORD = 'Password123badpassword!';
 const VALID_NAME_FIRST = 'Tony';

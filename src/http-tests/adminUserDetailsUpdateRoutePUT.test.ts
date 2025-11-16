@@ -1,8 +1,8 @@
-import { 
-  reqAuthRegister, 
-  reqUserDetails, 
-  reqUserDetailsUpdate, 
-  reqClear 
+import {
+  reqAuthRegister,
+  reqUserDetails,
+  reqUserDetailsUpdate,
+  reqClear
 } from './wrappers';
 import { AuthSuccess, UserDetails } from '../interfaces';
 import { HTTP_STATUS, ERROR_TYPES } from '../constants';

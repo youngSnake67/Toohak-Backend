@@ -8,7 +8,6 @@ import {
   reqPlayerJoin,
   reqPlayerQuestionInfo
 } from './wrappers';
-
 import {
   AuthSuccess,
   GameIdReturn,
@@ -17,8 +16,16 @@ import {
   ErrorObject,
   QuizIdReturn
 } from '../interfaces';
+import { HTTP_STATUS, ERROR_TYPES, GAME_ACTIONS } from '../constants';
 
-// Test data
+// Test constants
+const GUEST_USER = 'Guest';
+const INVALID_PLAYER_ID = -999;
+const INVALID_QUESTION_POSITION = 99;
+const ZERO_QUESTION_POSITION = 0;
+const FIRST_QUESTION_POSITION = 1;
+const SECOND_QUESTION_POSITION = 2;
+
 const USER_ONE = {
   email: 'john.doe@email.com',
   password: 'iMaPassword1',
@@ -41,7 +48,6 @@ const QUESTION_ONE = {
   ],
   thumbnailUrl: 'http://example.com/image1.jpg'
 };
-
 const QUESTION_TWO = {
   question: 'What is 3 + 3?',
   timeLimit: 10,
@@ -79,95 +85,108 @@ describe('GET /v1/player/{playerid}/question/{questionposition}', () => {
     gameId = (game.body as GameIdReturn).gameId;
 
     // Join player
-    const player = reqPlayerJoin(gameId, 'GuestPlayer');
+    const player = reqPlayerJoin(gameId, GUEST_USER);
     playerId = (player.body as PlayerIdReturn).playerId;
   });
 
   // Success Path
-  test('Returns 200 and correct question info for valid player and question position', () => {
+  test('Returns HTTP_STATUS.OK and correct question info for valid player and question position', () => {
     // Move game to QUESTION_COUNTDOWN for first question
-    reqQuizGameStateUpdate(session, quizId, gameId, 'NEXT_QUESTION');
-    reqQuizGameStateUpdate(session, quizId, gameId, 'SKIP_COUNTDOWN');
+    reqQuizGameStateUpdate(session, quizId, gameId, GAME_ACTIONS.NEXT_QUESTION);
+    reqQuizGameStateUpdate(session, quizId, gameId, GAME_ACTIONS.SKIP_COUNTDOWN);
 
-    const result = reqPlayerQuestionInfo(playerId, 1);
-    expect(result.statusCode).toStrictEqual(200);
+    const result = reqPlayerQuestionInfo(playerId, FIRST_QUESTION_POSITION);
+    expect(result.statusCode).toStrictEqual(HTTP_STATUS.OK);
 
     const body = result.body as PlayerQuestionInfo;
-    expect(body.questionId).toBeDefined();
-    expect(body.question).toStrictEqual('What is 2 + 2?');
-    expect(body.timeLimit).toStrictEqual(10);
-    expect(body.points).toStrictEqual(5);
-    expect(body.thumbnailUrl).toStrictEqual('http://example.com/image1.jpg');
+
+    expect(body.questionId).toStrictEqual(expect.any(Number));
+    expect(body.question).toStrictEqual(QUESTION_ONE.question);
+    expect(body.timeLimit).toStrictEqual(QUESTION_ONE.timeLimit);
+    expect(body.points).toStrictEqual(QUESTION_ONE.points);
+    expect(body.thumbnailUrl).toStrictEqual(QUESTION_ONE.thumbnailUrl);
     expect(Array.isArray(body.answerOptions)).toStrictEqual(true);
-    expect(body.answerOptions.length).toStrictEqual(2);
+    expect(body.answerOptions.length).toStrictEqual(QUESTION_ONE.answerOptions.length);
   });
 
   // INVALID_PLAYER_ID
-  test('Returns 400 for invalid playerId', () => {
-    const result = reqPlayerQuestionInfo(99999, 1);
-    expect(result.statusCode).toStrictEqual(400);
+  test('Returns HTTP_STATUS.BAD_REQUEST for invalid playerId', () => {
+    const result = reqPlayerQuestionInfo(INVALID_PLAYER_ID, FIRST_QUESTION_POSITION);
+    expect(result.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
+
     const body = result.body as ErrorObject;
-    expect(body.error).toStrictEqual('INVALID_PLAYER_ID');
+    expect(body.error).toStrictEqual(ERROR_TYPES.INVALID_PLAYER_ID);
   });
 
   // INVALID_POSITION
-  test('Returns 400 for invalid question position (too high)', () => {
-    reqQuizGameStateUpdate(session, quizId, gameId, 'NEXT_QUESTION');
-    reqQuizGameStateUpdate(session, quizId, gameId, 'SKIP_COUNTDOWN');
-    const result = reqPlayerQuestionInfo(playerId, 99);
-    expect(result.statusCode).toStrictEqual(400);
+  test('Returns HTTP_STATUS.BAD_REQUEST for invalid question position (too high)', () => {
+    reqQuizGameStateUpdate(session, quizId, gameId, GAME_ACTIONS.NEXT_QUESTION);
+    reqQuizGameStateUpdate(session, quizId, gameId, GAME_ACTIONS.SKIP_COUNTDOWN);
+
+    const result = reqPlayerQuestionInfo(playerId, INVALID_QUESTION_POSITION);
+    expect(result.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
+
     const body = result.body as ErrorObject;
-    expect(body.error).toStrictEqual('INVALID_POSITION');
+    expect(body.error).toStrictEqual(ERROR_TYPES.INVALID_POSITION);
   });
 
-  test('Returns 400 for questionPosition < 1', () => {
-    reqQuizGameStateUpdate(session, quizId, gameId, 'NEXT_QUESTION');
-    reqQuizGameStateUpdate(session, quizId, gameId, 'SKIP_COUNTDOWN');
-    const result = reqPlayerQuestionInfo(playerId, 0);
+  test('Returns HTTP_STATUS.BAD_REQUEST for questionPosition < 1', () => {
+    reqQuizGameStateUpdate(session, quizId, gameId, GAME_ACTIONS.NEXT_QUESTION);
+    reqQuizGameStateUpdate(session, quizId, gameId, GAME_ACTIONS.SKIP_COUNTDOWN);
+
+    const result = reqPlayerQuestionInfo(playerId, ZERO_QUESTION_POSITION);
+
     const body = result.body as ErrorObject;
-    expect(body.error).toStrictEqual('INVALID_POSITION');
+    expect(body.error).toStrictEqual(ERROR_TYPES.INVALID_POSITION);
   });
 
-  test('Returns 400 for invalid question position (game not on this question yet)', () => {
-    reqQuizGameStateUpdate(session, quizId, gameId, 'NEXT_QUESTION');
-    reqQuizGameStateUpdate(session, quizId, gameId, 'SKIP_COUNTDOWN');
+  test('Returns HTTP_STATUS.BAD_REQUEST for invalid question position (game not on this question yet)', () => {
+    reqQuizGameStateUpdate(session, quizId, gameId, GAME_ACTIONS.NEXT_QUESTION);
+    reqQuizGameStateUpdate(session, quizId, gameId, GAME_ACTIONS.SKIP_COUNTDOWN);
 
-    const result = reqPlayerQuestionInfo(playerId, 2);
+    const result = reqPlayerQuestionInfo(playerId, SECOND_QUESTION_POSITION);
 
-    expect(result.statusCode).toStrictEqual(400);
+    expect(result.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
     const body = result.body as ErrorObject;
-    expect(body.error).toStrictEqual('INVALID_POSITION');
+    expect(body.error).toStrictEqual(ERROR_TYPES.INVALID_POSITION);
   });
 
   // INCOMPATIBLE_GAME_STATE
-  test('Returns 400 if game is in LOBBY', () => {
-    const result = reqPlayerQuestionInfo(playerId, 1);
-    expect(result.statusCode).toStrictEqual(400);
+  test('Returns HTTP_STATUS.BAD_REQUEST if game is in LOBBY', () => {
+    const result = reqPlayerQuestionInfo(playerId, FIRST_QUESTION_POSITION);
+    expect(result.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
+
     const body = result.body as ErrorObject;
-    expect(body.error).toStrictEqual('INCOMPATIBLE_GAME_STATE');
+    expect(body.error).toStrictEqual(ERROR_TYPES.INCOMPATIBLE_GAME_STATE);
   });
 
-  test('Returns 400 if game is in QUESTION_COUNTDOWN', () => {
-    reqQuizGameStateUpdate(session, quizId, gameId, 'NEXT_QUESTION');
-    const result = reqPlayerQuestionInfo(playerId, 1);
-    expect(result.statusCode).toStrictEqual(400);
+  test('Returns HTTP_STATUS.BAD_REQUEST if game is in QUESTION_COUNTDOWN', () => {
+    reqQuizGameStateUpdate(session, quizId, gameId, GAME_ACTIONS.NEXT_QUESTION);
+
+    const result = reqPlayerQuestionInfo(playerId, FIRST_QUESTION_POSITION);
+    expect(result.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
+
     const body = result.body as ErrorObject;
-    expect(body.error).toStrictEqual('INCOMPATIBLE_GAME_STATE');
+    expect(body.error).toStrictEqual(ERROR_TYPES.INCOMPATIBLE_GAME_STATE);
   });
 
-  test('Returns 400 if game is in FINAL_RESULTS', () => {
-    reqQuizGameStateUpdate(session, quizId, gameId, 'GO_TO_FINAL_RESULTS');
-    const result = reqPlayerQuestionInfo(playerId, 1);
-    expect(result.statusCode).toStrictEqual(400);
+  test('Returns HTTP_STATUS.BAD_REQUEST if game is in FINAL_RESULTS', () => {
+    reqQuizGameStateUpdate(session, quizId, gameId, GAME_ACTIONS.GO_TO_FINAL_RESULTS);
+
+    const result = reqPlayerQuestionInfo(playerId, FIRST_QUESTION_POSITION);
+    expect(result.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
+
     const body = result.body as ErrorObject;
-    expect(body.error).toStrictEqual('INCOMPATIBLE_GAME_STATE');
+    expect(body.error).toStrictEqual(ERROR_TYPES.INCOMPATIBLE_GAME_STATE);
   });
 
-  test('Returns 400 if game is in END', () => {
-    reqQuizGameStateUpdate(session, quizId, gameId, 'END');
-    const result = reqPlayerQuestionInfo(playerId, 1);
-    expect(result.statusCode).toStrictEqual(400);
+  test('Returns HTTP_STATUS.BAD_REQUEST if game is in END', () => {
+    reqQuizGameStateUpdate(session, quizId, gameId, GAME_ACTIONS.END);
+
+    const result = reqPlayerQuestionInfo(playerId, FIRST_QUESTION_POSITION);
+    expect(result.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
+
     const body = result.body as ErrorObject;
-    expect(body.error).toStrictEqual('INCOMPATIBLE_GAME_STATE');
+    expect(body.error).toStrictEqual(ERROR_TYPES.INCOMPATIBLE_GAME_STATE);
   });
 });

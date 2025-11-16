@@ -10,7 +10,7 @@ import {
 import { AuthSuccess, QuizIdReturn, GameIdReturn } from '../interfaces';
 import { HTTP_STATUS, ERROR_TYPES } from '../constants';
 
-// Test Data
+// Test Constants
 const VALID_EMAIL = 'wewin.iwe@email.com';
 const VALID_PASSWORD = 'Password123badpassword!';
 const VALID_NAME_FIRST = 'Tony';
@@ -87,7 +87,7 @@ describe('POST /v1/player/join: reqPlayerJoin', () => {
       });
 
       if (playerName) {
-        expect(playerName).toMatch(/^[a-zA-Z]{5}[0-9]{3}$/);
+        expect(playerName).toStrictEqual(/^[a-zA-Z]{5}[0-9]{3}$/);
 
         // Check uniqueness of letters and numbers within the same name
 
