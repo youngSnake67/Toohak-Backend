@@ -30,6 +30,11 @@ const QUIZ_ONE = {
   description: 'A quiz about general knowledge.',
 };
 
+const QUIZ_TWO = {
+  name: 'Another Quiz',
+  description: 'Another desc',
+}
+
 // A valid question body for success case testing
 const VALID_QUESTION_BODY = {
   question: 'What is the capital of Australia?',
@@ -44,7 +49,7 @@ const VALID_QUESTION_BODY = {
 };
 
 // Test Suite: POST /v1/admin/quiz/{quizid}/question
-describe('POST /v1/admin/quiz/{quizid}/question: reqQuizQuestionCreate', () => {
+describe('POST /v1/admin/quiz/{quizid}/question', () => {
   // State variables to hold sessions and IDs created during setup
   let session: string;
   let quizId: number;
@@ -53,20 +58,19 @@ describe('POST /v1/admin/quiz/{quizid}/question: reqQuizQuestionCreate', () => {
   // This block runs before each test to establish a clean and consistent state
   beforeEach(() => {
     reqClear();
+
     // Register a primary user and create a quiz for them
-    const userOneRes = reqAuthRegister(
-      USER_ONE.email, USER_ONE.password, USER_ONE.nameFirst, USER_ONE.nameLast
-    );
+    const userOneRes = reqAuthRegister(USER_ONE.email, USER_ONE.password, USER_ONE.nameFirst, USER_ONE.nameLast);
     session = (userOneRes.body as AuthSuccess).session;
+
     const quizOneRes = reqQuizCreate(session, QUIZ_ONE.name, QUIZ_ONE.description);
     quizId = (quizOneRes.body as QuizIdReturn).quizId;
 
     // Register a secondary user and create a quiz for them to test ownership errors
-    const userTwoRes = reqAuthRegister(
-      USER_TWO.email, USER_TWO.password, USER_TWO.nameFirst, USER_TWO.nameLast
-    );
+    const userTwoRes = reqAuthRegister(USER_TWO.email, USER_TWO.password, USER_TWO.nameFirst, USER_TWO.nameLast);
     const otherSession = (userTwoRes.body as AuthSuccess).session;
-    const otherQuizRes = reqQuizCreate(otherSession, 'Another Quiz', 'Another desc');
+
+    const otherQuizRes = reqQuizCreate(otherSession, QUIZ_TWO.name, QUIZ_TWO.description);
     otherQuizId = (otherQuizRes.body as QuizIdReturn).quizId;
   });
 
@@ -76,7 +80,7 @@ describe('POST /v1/admin/quiz/{quizid}/question: reqQuizQuestionCreate', () => {
     test('Returns the correct questionId and a 200 status code on valid creation', () => {
       const res = reqQuizQuestionCreate(session, quizId, VALID_QUESTION_BODY);
 
-      expect(res.statusCode).toBe(HTTP_STATUS.OK);
+      expect(res.statusCode).toStrictEqual(HTTP_STATUS.OK);
       expect(res.body).toStrictEqual({
         questionId: expect.any(Number),
       });
@@ -94,12 +98,12 @@ describe('POST /v1/admin/quiz/{quizid}/question: reqQuizQuestionCreate', () => {
 
       // Fetch the updated quiz info to verify changes
       const infoAfterRes = reqQuizInfo(session, quizId);
-      expect(infoAfterRes.statusCode).toBe(HTTP_STATUS.OK);
+      expect(infoAfterRes.statusCode).toStrictEqual(HTTP_STATUS.OK);
       const quizDetails = infoAfterRes.body as QuizInfo;
 
       // Check quiz-level properties have been updated
-      expect(quizDetails.numQuestions).toBe(1);
-      expect(quizDetails.timeLimit).toBe(VALID_QUESTION_BODY.timeLimit);
+      expect(quizDetails.numQuestions).toStrictEqual(1);
+      expect(quizDetails.timeLimit).toStrictEqual(VALID_QUESTION_BODY.timeLimit);
       expect(quizDetails.timeLastEdited).toBeGreaterThanOrEqual(timeBeforeCreation);
 
       // Check the created question details are correct
@@ -137,13 +141,14 @@ describe('POST /v1/admin/quiz/{quizid}/question: reqQuizQuestionCreate', () => {
         answerOptions: [{ answer: 'Yes', correct: true }, { answer: 'No', correct: false }],
       };
       const createRes = reqQuizQuestionCreate(session, quizId, secondQuestionBody);
-      expect(createRes.statusCode).toBe(HTTP_STATUS.OK);
+      expect(createRes.statusCode).toStrictEqual(HTTP_STATUS.OK);
 
       // Verify the quiz state after adding the second question
       const infoAfterRes = reqQuizInfo(session, quizId);
       const quizDetails = infoAfterRes.body as QuizInfo;
-      expect(quizDetails.numQuestions).toBe(2);
-      expect(quizDetails.timeLimit).toBe(VALID_QUESTION_BODY.timeLimit + secondQuestionBody.timeLimit);
+
+      expect(quizDetails.numQuestions).toStrictEqual(2);
+      expect(quizDetails.timeLimit).toStrictEqual(VALID_QUESTION_BODY.timeLimit + secondQuestionBody.timeLimit);
     });
   });
 
@@ -152,7 +157,8 @@ describe('POST /v1/admin/quiz/{quizid}/question: reqQuizQuestionCreate', () => {
     // Missing session header should return UNAUTHORISED
     test('Returns UNAUTHORISED when session header is missing', () => {
       const response = reqQuizQuestionCreate('', quizId, VALID_QUESTION_BODY);
-      expect(response.statusCode).toBe(HTTP_STATUS.UNAUTHORISED);
+
+      expect(response.statusCode).toStrictEqual(HTTP_STATUS.UNAUTHORISED);
       expect(response.body).toStrictEqual({
         error: ERROR_TYPES.UNAUTHORISED,
         message: expect.any(String),
@@ -164,7 +170,7 @@ describe('POST /v1/admin/quiz/{quizid}/question: reqQuizQuestionCreate', () => {
       const invalidSession = 'this-is-not-a-real-session';
       const res = reqQuizQuestionCreate(invalidSession, quizId, VALID_QUESTION_BODY);
 
-      expect(res.statusCode).toBe(HTTP_STATUS.UNAUTHORISED);
+      expect(res.statusCode).toStrictEqual(HTTP_STATUS.UNAUTHORISED);
       expect(res.body).toStrictEqual({ error: ERROR_TYPES.UNAUTHORISED, message: expect.any(String) });
     });
 
@@ -174,14 +180,14 @@ describe('POST /v1/admin/quiz/{quizid}/question: reqQuizQuestionCreate', () => {
         const invalidQuizId = -999;
         const res = reqQuizQuestionCreate(session, invalidQuizId, VALID_QUESTION_BODY);
 
-        expect(res.statusCode).toBe(HTTP_STATUS.FORBIDDEN);
+        expect(res.statusCode).toStrictEqual(HTTP_STATUS.FORBIDDEN);
         expect(res.body).toStrictEqual({ error: ERROR_TYPES.INVALID_QUIZ_ID, message: expect.any(String) });
       });
 
       test('Returns 403 INVALID_QUIZ_ID error when quiz is not owned by the user', () => {
         const res = reqQuizQuestionCreate(session, otherQuizId, VALID_QUESTION_BODY);
 
-        expect(res.statusCode).toBe(HTTP_STATUS.FORBIDDEN);
+        expect(res.statusCode).toStrictEqual(HTTP_STATUS.FORBIDDEN);
         expect(res.body).toStrictEqual({ error: ERROR_TYPES.INVALID_QUIZ_ID, message: expect.any(String) });
       });
     });
@@ -196,7 +202,8 @@ describe('POST /v1/admin/quiz/{quizid}/question: reqQuizQuestionCreate', () => {
         ['points are greater than 10', { ...VALID_QUESTION_BODY, points: 11 }],
       ])('Returns 400 INVALID_QUESTION when %s', (desc, body) => {
         const res = reqQuizQuestionCreate(session, quizId, body);
-        expect(res.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
+
+        expect(res.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
         expect(res.body).toStrictEqual({ error: ERROR_TYPES.INVALID_QUESTION, message: expect.any(String) });
       });
 
@@ -217,7 +224,8 @@ describe('POST /v1/admin/quiz/{quizid}/question: reqQuizQuestionCreate', () => {
         ['an answer string is more than 30 characters', { ...VALID_QUESTION_BODY, answerOptions: [{ answer: 'a'.repeat(31), correct: true }, { answer: 'B', correct: false }] }],
       ])('Returns 400 INVALID_ANSWERS when %s', (desc, body) => {
         const res = reqQuizQuestionCreate(session, quizId, body);
-        expect(res.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
+        
+        expect(res.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
         expect(res.body).toStrictEqual({ error: ERROR_TYPES.INVALID_ANSWERS, message: expect.any(String) });
       });
 
@@ -227,7 +235,8 @@ describe('POST /v1/admin/quiz/{quizid}/question: reqQuizQuestionCreate', () => {
         ['total quiz timeLimit would exceed 3 minutes', { ...VALID_QUESTION_BODY, timeLimit: 181 }],
       ])('Returns 400 INVALID_TIMELIMIT when %s', (desc, body) => {
         const res = reqQuizQuestionCreate(session, quizId, body);
-        expect(res.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
+
+        expect(res.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
         expect(res.body).toStrictEqual({ error: ERROR_TYPES.INVALID_TIMELIMIT, message: expect.any(String) });
       });
 
@@ -238,7 +247,8 @@ describe('POST /v1/admin/quiz/{quizid}/question: reqQuizQuestionCreate', () => {
         ['thumbnailUrl does not start with a valid protocol', { ...VALID_QUESTION_BODY, thumbnailUrl: 'ftp://example.com/image.png' }],
       ])('Returns 400 INVALID_THUMBNAIL when %s', (desc, body) => {
         const res = reqQuizQuestionCreate(session, quizId, body);
-        expect(res.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
+
+        expect(res.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
         expect(res.body).toStrictEqual({ error: ERROR_TYPES.INVALID_THUMBNAIL, message: expect.any(String) });
       });
     });
