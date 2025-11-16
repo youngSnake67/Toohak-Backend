@@ -40,9 +40,9 @@ const INVALID_QUIZ_NAME2 = '543@!*';
 // Test suite for the reqQuizNameUpdate function
 describe('Tests for PUT /v1/admin/quiz/:quizid/name route', () => {
   // Define state variables to hold IDs created in the setup
-  let userSession: string
-  let firstQuizId: number
-  let secondQuizId: number
+  let userSession: string;
+  let firstQuizId: number;
+  let secondQuizId: number;
   let secondUserSession: string;
 
   // This block runs before each test to set up a consistent initial state

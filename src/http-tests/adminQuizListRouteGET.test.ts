@@ -28,7 +28,10 @@ const NON_EXISTENT_USER_ID = 'ajhsbdkashdkasdfsndjf';
 // Test suite for the reqQuizList function
 describe('Tests for GET /v1/admin/quiz/list route', () => {
   // Define state variables to be used across tests
-  let firstUserSession: string, firstQuiz1: number, firstQuiz2: number, emptyUserId: string;
+  let firstUserSession: string;
+  let firstQuiz1: number;
+  let firstQuiz2: number;
+  let emptyUserId: string;
 
   // This block runs before each test to set up a consistent state
   beforeEach(() => {

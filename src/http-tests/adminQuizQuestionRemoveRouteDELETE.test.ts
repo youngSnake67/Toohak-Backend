@@ -45,14 +45,14 @@ const VALID_QUESTION_BODY = {
 
 // reqQuizQuestionCreate(session: string, quizId: number, questionBody: object)
 describe('Tests for reqQuizQuestionRemove', () => {
-  let firstUserSession: string
-  let firstQuiz1: number
-  let firstQuiz2: number
+  let firstUserSession: string;
+  let firstQuiz1: number;
+  let firstQuiz2: number;
   let secondUserSession: string;
 
-  let quiz1Question1: number
-  let quiz2Question1: number
-  let quiz2Question2: number
+  let quiz1Question1: number;
+  let quiz2Question1: number;
+  let quiz2Question2: number;
   let quiz2Question3: number;
 
   // Define the data that the tests will use
