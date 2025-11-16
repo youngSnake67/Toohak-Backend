@@ -1,4 +1,9 @@
-import { reqAuthRegister, reqUserDetails, reqUserDetailsUpdate, reqClear } from './wrappers';
+import { 
+  reqAuthRegister, 
+  reqUserDetails, 
+  reqUserDetailsUpdate, 
+  reqClear 
+} from './wrappers';
 import { AuthSuccess, UserDetails } from '../interfaces';
 import { HTTP_STATUS, ERROR_TYPES } from '../constants';
 
@@ -21,6 +26,8 @@ const INVALID_LAST_NAME = 'Br0wn';
 
 const VALID_NEW_FIRST_NAME = 'Michael';
 const VALID_NEW_LAST_NAME = 'Jackson';
+
+const INVALID_SESSION = 'bobross';
 
 beforeEach(() => {
   reqClear();
@@ -58,17 +65,22 @@ describe('PUT /v1/admin/user/details', () => {
     });
 
     test('Successfully updates only first name', () => {
+      // register user
       const res = reqAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
       expect(res.statusCode).toBe(HTTP_STATUS.OK);
+
+      // fetch session
       const session = (res.body as AuthSuccess).session;
 
       // change first name
       const updateRes = reqUserDetailsUpdate(session, VALID_EMAIL, VALID_NEW_FIRST_NAME, VALID_NAME_LAST);
+
       expect(updateRes.statusCode).toBe(HTTP_STATUS.OK);
       expect(updateRes.body).toStrictEqual({});
 
       const detailsRes = reqUserDetails(session);
       expect(detailsRes.statusCode).toBe(HTTP_STATUS.OK);
+
       const details = detailsRes.body as UserDetails;
 
       // expect only the new name to chnage
@@ -84,15 +96,18 @@ describe('PUT /v1/admin/user/details', () => {
     test('Successfully updates only last name', () => {
       const res = reqAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
       expect(res.statusCode).toBe(HTTP_STATUS.OK);
+
       const session = (res.body as AuthSuccess).session;
 
       // change last name
       const updateRes = reqUserDetailsUpdate(session, VALID_EMAIL, VALID_NAME_FIRST, VALID_NEW_LAST_NAME);
+
       expect(updateRes.statusCode).toBe(HTTP_STATUS.OK);
       expect(updateRes.body).toStrictEqual({});
 
       const detailsRes = reqUserDetails(session);
       expect(detailsRes.statusCode).toBe(HTTP_STATUS.OK);
+
       const details = detailsRes.body as UserDetails;
 
       // expect only the new name to chnage
@@ -108,7 +123,7 @@ describe('PUT /v1/admin/user/details', () => {
 
   describe('Error cases', () => {
     test('Fails when session is missing or invalid', () => {
-      const updateRes = reqUserDetailsUpdate('invalidsession', VALID_EMAIL2, VALID_NAME_FIRST2, VALID_NAME_LAST2);
+      const updateRes = reqUserDetailsUpdate(INVALID_SESSION, VALID_EMAIL2, VALID_NAME_FIRST2, VALID_NAME_LAST2);
       expect(updateRes.statusCode).toBe(HTTP_STATUS.UNAUTHORISED);
 
       expect(updateRes.body).toStrictEqual({
