@@ -90,22 +90,22 @@ describe('GET /v1/player/{playerid}/question/{questionposition}', () => {
     reqQuizGameStateUpdate(session, quizId, gameId, 'SKIP_COUNTDOWN');
 
     const result = reqPlayerQuestionInfo(playerId, 1);
-    expect(result.statusCode).toBe(200);
+    expect(result.statusCode).toStrictEqual(200);
 
     const body = result.body as PlayerQuestionInfo;
     expect(body.questionId).toBeDefined();
-    expect(body.question).toBe('What is 2 + 2?');
-    expect(body.timeLimit).toBe(10);
-    expect(body.points).toBe(5);
-    expect(body.thumbnailUrl).toBe('http://example.com/image1.jpg');
-    expect(Array.isArray(body.answerOptions)).toBe(true);
-    expect(body.answerOptions.length).toBe(2);
+    expect(body.question).toStrictEqual('What is 2 + 2?');
+    expect(body.timeLimit).toStrictEqual(10);
+    expect(body.points).toStrictEqual(5);
+    expect(body.thumbnailUrl).toStrictEqual('http://example.com/image1.jpg');
+    expect(Array.isArray(body.answerOptions)).toStrictEqual(true);
+    expect(body.answerOptions.length).toStrictEqual(2);
   });
 
   // INVALID_PLAYER_ID
   test('Returns 400 for invalid playerId', () => {
     const result = reqPlayerQuestionInfo(99999, 1);
-    expect(result.statusCode).toBe(400);
+    expect(result.statusCode).toStrictEqual(400);
     const body = result.body as ErrorObject;
     expect(body.error).toStrictEqual('INVALID_PLAYER_ID');
   });
@@ -115,7 +115,7 @@ describe('GET /v1/player/{playerid}/question/{questionposition}', () => {
     reqQuizGameStateUpdate(session, quizId, gameId, 'NEXT_QUESTION');
     reqQuizGameStateUpdate(session, quizId, gameId, 'SKIP_COUNTDOWN');
     const result = reqPlayerQuestionInfo(playerId, 99);
-    expect(result.statusCode).toBe(400);
+    expect(result.statusCode).toStrictEqual(400);
     const body = result.body as ErrorObject;
     expect(body.error).toStrictEqual('INVALID_POSITION');
   });
@@ -134,7 +134,7 @@ describe('GET /v1/player/{playerid}/question/{questionposition}', () => {
 
     const result = reqPlayerQuestionInfo(playerId, 2);
 
-    expect(result.statusCode).toBe(400);
+    expect(result.statusCode).toStrictEqual(400);
     const body = result.body as ErrorObject;
     expect(body.error).toStrictEqual('INVALID_POSITION');
   });
@@ -142,15 +142,15 @@ describe('GET /v1/player/{playerid}/question/{questionposition}', () => {
   // INCOMPATIBLE_GAME_STATE
   test('Returns 400 if game is in LOBBY', () => {
     const result = reqPlayerQuestionInfo(playerId, 1);
-    expect(result.statusCode).toBe(400);
+    expect(result.statusCode).toStrictEqual(400);
     const body = result.body as ErrorObject;
-    expect(body.error).toBe('INCOMPATIBLE_GAME_STATE');
+    expect(body.error).toStrictEqual('INCOMPATIBLE_GAME_STATE');
   });
 
   test('Returns 400 if game is in QUESTION_COUNTDOWN', () => {
     reqQuizGameStateUpdate(session, quizId, gameId, 'NEXT_QUESTION');
     const result = reqPlayerQuestionInfo(playerId, 1);
-    expect(result.statusCode).toBe(400);
+    expect(result.statusCode).toStrictEqual(400);
     const body = result.body as ErrorObject;
     expect(body.error).toStrictEqual('INCOMPATIBLE_GAME_STATE');
   });
@@ -158,16 +158,16 @@ describe('GET /v1/player/{playerid}/question/{questionposition}', () => {
   test('Returns 400 if game is in FINAL_RESULTS', () => {
     reqQuizGameStateUpdate(session, quizId, gameId, 'GO_TO_FINAL_RESULTS');
     const result = reqPlayerQuestionInfo(playerId, 1);
-    expect(result.statusCode).toBe(400);
+    expect(result.statusCode).toStrictEqual(400);
     const body = result.body as ErrorObject;
-    expect(body.error).toBe('INCOMPATIBLE_GAME_STATE');
+    expect(body.error).toStrictEqual('INCOMPATIBLE_GAME_STATE');
   });
 
   test('Returns 400 if game is in END', () => {
     reqQuizGameStateUpdate(session, quizId, gameId, 'END');
     const result = reqPlayerQuestionInfo(playerId, 1);
-    expect(result.statusCode).toBe(400);
+    expect(result.statusCode).toStrictEqual(400);
     const body = result.body as ErrorObject;
-    expect(body.error).toBe('INCOMPATIBLE_GAME_STATE');
+    expect(body.error).toStrictEqual('INCOMPATIBLE_GAME_STATE');
   });
 });

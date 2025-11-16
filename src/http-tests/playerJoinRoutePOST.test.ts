@@ -71,13 +71,13 @@ describe('POST /v1/player/join: reqPlayerJoin', () => {
       const res = reqPlayerJoin(gameId, PLAYER_ONE_NAME);
 
       // success
-      expect(res.statusCode).toBe(HTTP_STATUS.OK);
+      expect(res.statusCode).toStrictEqual(HTTP_STATUS.OK);
       expect(res.body).toStrictEqual({ playerId: expect.any(Number) });
     });
 
     test('Player joins with empty name, check generated name is correct', () => {
       const res = reqPlayerJoin(gameId, '');
-      expect(res.statusCode).toBe(HTTP_STATUS.OK);
+      expect(res.statusCode).toStrictEqual(HTTP_STATUS.OK);
 
       const resBody = res.body as { playerId: number; playerName?: string };
       const playerName = resBody.playerName;
@@ -93,11 +93,11 @@ describe('POST /v1/player/join: reqPlayerJoin', () => {
 
         // get first 5 letters and ensure no duplicates
         const letters = playerName.slice(0, 5).split('');
-        expect(new Set(letters).size).toBe(5);
+        expect(new Set(letters).size).toStrictEqual(5);
 
         // last 3 numbers
         const numbers = playerName.slice(5).split('');
-        expect(new Set(numbers).size).toBe(3);
+        expect(new Set(numbers).size).toStrictEqual(3);
       }
     });
   });
@@ -109,7 +109,7 @@ describe('POST /v1/player/join: reqPlayerJoin', () => {
       const res = reqPlayerJoin(gameId, '   ');
 
       // expect error
-      expect(res.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
+      expect(res.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
       expect(res.body).toStrictEqual({
         error: ERROR_TYPES.INVALID_PLAYER_NAME,
         message: expect.any(String),
@@ -121,7 +121,7 @@ describe('POST /v1/player/join: reqPlayerJoin', () => {
       const res = reqPlayerJoin(gameId, PLAYER_BAD_NAME);
 
       // expect error
-      expect(res.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
+      expect(res.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
       expect(res.body).toStrictEqual({
         error: ERROR_TYPES.INVALID_PLAYER_NAME,
         message: expect.any(String),
@@ -136,7 +136,7 @@ describe('POST /v1/player/join: reqPlayerJoin', () => {
       const res = reqPlayerJoin(gameId, PLAYER_TWO_NAME);
 
       // expect error due to duplicates
-      expect(res.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
+      expect(res.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
       expect(res.body).toStrictEqual({
         error: ERROR_TYPES.INVALID_PLAYER_NAME,
         message: expect.any(String),
@@ -148,7 +148,7 @@ describe('POST /v1/player/join: reqPlayerJoin', () => {
       const res = reqPlayerJoin(BAD_GAME_ID, PLAYER_TWO_NAME);
 
       // fail case expect error
-      expect(res.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
+      expect(res.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
       expect(res.body).toStrictEqual({
         error: ERROR_TYPES.INVALID_GAME_ID,
         message: expect.any(String),
@@ -164,7 +164,7 @@ describe('POST /v1/player/join: reqPlayerJoin', () => {
       const res = reqPlayerJoin(gameId, PLAYER_TWO_NAME);
 
       // fail case expect error
-      expect(res.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
+      expect(res.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
       expect(res.body).toStrictEqual({
         error: ERROR_TYPES.INCOMPATIBLE_GAME_STATE,
         message: expect.any(String),

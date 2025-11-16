@@ -111,54 +111,54 @@ describe('PUT /v1/player/{playerid}/question/{questionposition}/answer - playerS
     test('Returns 400 for invalid player ID', () => {
       const result = reqPlayerSubmitAnswer(INVALID_PLAYER_ID, 1, [question1AnswerIds[0]]);
 
-      expect(result.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
+      expect(result.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
       expect(result.body).toHaveProperty('error');
-      expect((result.body as { error: string }).error).toBe(ERROR_TYPES.INVALID_PLAYER_ID);
+      expect((result.body as { error: string }).error).toStrictEqual(ERROR_TYPES.INVALID_PLAYER_ID);
     });
 
     // Fails with a 400 BAD REQUEST (INVALID_POSITION) error if question position is not valid
     test('Returns 400 for invalid question position', () => {
       const result = reqPlayerSubmitAnswer(playerIdOne, INVALID_QUESTION_POSITION, [question1AnswerIds[0]]);
 
-      expect(result.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
+      expect(result.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
       expect(result.body).toHaveProperty('error');
-      expect((result.body as { error: string }).error).toBe(ERROR_TYPES.INVALID_POSITION);
+      expect((result.body as { error: string }).error).toStrictEqual(ERROR_TYPES.INVALID_POSITION);
     });
 
     // Fails with a 400 BAD REQUEST (INVALID_POSITION) error if game is not on the specified question
     test('Returns 400 when game is not on the specified question', () => {
       const result = reqPlayerSubmitAnswer(playerIdOne, 2, [question1AnswerIds[0]]);
 
-      expect(result.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
+      expect(result.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
       expect(result.body).toHaveProperty('error');
-      expect((result.body as { error: string }).error).toBe(ERROR_TYPES.INVALID_POSITION);
+      expect((result.body as { error: string }).error).toStrictEqual(ERROR_TYPES.INVALID_POSITION);
     });
 
     // Fails with a 400 BAD REQUEST (INVALID_ANSWER_IDS) error if answer IDs are not valid
     test('Returns 400 for invalid answer IDs', () => {
       const result = reqPlayerSubmitAnswer(playerIdOne, 1, [999999]);
 
-      expect(result.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
+      expect(result.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
       expect(result.body).toHaveProperty('error');
-      expect((result.body as { error: string }).error).toBe(ERROR_TYPES.INVALID_ANSWER_IDS);
+      expect((result.body as { error: string }).error).toStrictEqual(ERROR_TYPES.INVALID_ANSWER_IDS);
     });
 
     // Fails with a 400 BAD REQUEST (INVALID_ANSWER_IDS) error if there are duplicate answer IDs
     test('Returns 400 for duplicate answer IDs', () => {
       const result = reqPlayerSubmitAnswer(playerIdOne, 1, [question1AnswerIds[0], question1AnswerIds[0]]);
 
-      expect(result.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
+      expect(result.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
       expect(result.body).toHaveProperty('error');
-      expect((result.body as { error: string }).error).toBe(ERROR_TYPES.INVALID_ANSWER_IDS);
+      expect((result.body as { error: string }).error).toStrictEqual(ERROR_TYPES.INVALID_ANSWER_IDS);
     });
 
     // Fails with a 400 BAD REQUEST (INVALID_ANSWER_IDS) error if less than 1 answer ID was submitted
     test('Returns 400 for empty answer IDs array', () => {
       const result = reqPlayerSubmitAnswer(playerIdOne, 1, []);
 
-      expect(result.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
+      expect(result.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
       expect(result.body).toHaveProperty('error');
-      expect((result.body as { error: string }).error).toBe(ERROR_TYPES.INVALID_ANSWER_IDS);
+      expect((result.body as { error: string }).error).toStrictEqual(ERROR_TYPES.INVALID_ANSWER_IDS);
     });
   });
 
@@ -206,9 +206,9 @@ describe('PUT /v1/player/{playerid}/question/{questionposition}/answer - playerS
     test('Returns 400 when game is in LOBBY state', () => {
       const result = reqPlayerSubmitAnswer(playerIdOne, 1, [question1AnswerIds[0]]);
 
-      expect(result.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
+      expect(result.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
       expect(result.body).toHaveProperty('error');
-      expect((result.body as { error: string }).error).toBe(ERROR_TYPES.INCOMPATIBLE_GAME_STATE);
+      expect((result.body as { error: string }).error).toStrictEqual(ERROR_TYPES.INCOMPATIBLE_GAME_STATE);
     });
 
     // Fails if game is in QUESTION_COUNTDOWN state
@@ -218,9 +218,9 @@ describe('PUT /v1/player/{playerid}/question/{questionposition}/answer - playerS
 
       const result = reqPlayerSubmitAnswer(playerIdOne, 1, [question1AnswerIds[0]]);
 
-      expect(result.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
+      expect(result.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
       expect(result.body).toHaveProperty('error');
-      expect((result.body as { error: string }).error).toBe(ERROR_TYPES.INCOMPATIBLE_GAME_STATE);
+      expect((result.body as { error: string }).error).toStrictEqual(ERROR_TYPES.INCOMPATIBLE_GAME_STATE);
     });
 
     // Fails if game is in QUESTION_CLOSE state
@@ -234,9 +234,9 @@ describe('PUT /v1/player/{playerid}/question/{questionposition}/answer - playerS
 
       const result = reqPlayerSubmitAnswer(playerIdOne, 1, [question1AnswerIds[0]]);
 
-      expect(result.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
+      expect(result.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
       expect(result.body).toHaveProperty('error');
-      expect((result.body as { error: string }).error).toBe(ERROR_TYPES.INCOMPATIBLE_GAME_STATE);
+      expect((result.body as { error: string }).error).toStrictEqual(ERROR_TYPES.INCOMPATIBLE_GAME_STATE);
     });
 
     // Fails if game is in END state
@@ -246,9 +246,9 @@ describe('PUT /v1/player/{playerid}/question/{questionposition}/answer - playerS
 
       const result = reqPlayerSubmitAnswer(playerIdOne, 1, [question1AnswerIds[0]]);
 
-      expect(result.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
+      expect(result.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
       expect(result.body).toHaveProperty('error');
-      expect((result.body as { error: string }).error).toBe(ERROR_TYPES.INCOMPATIBLE_GAME_STATE);
+      expect((result.body as { error: string }).error).toStrictEqual(ERROR_TYPES.INCOMPATIBLE_GAME_STATE);
     });
   });
 
@@ -310,7 +310,7 @@ describe('PUT /v1/player/{playerid}/question/{questionposition}/answer - playerS
     test('Successfully submits a single correct answer', () => {
       const result = reqPlayerSubmitAnswer(playerIdOne, 1, [question1AnswerIds[0]]);
 
-      expect(result.statusCode).toBe(HTTP_STATUS.OK);
+      expect(result.statusCode).toStrictEqual(HTTP_STATUS.OK);
       expect(result.body).toStrictEqual({});
     });
 
@@ -318,7 +318,7 @@ describe('PUT /v1/player/{playerid}/question/{questionposition}/answer - playerS
     test('Successfully submits multiple answers', () => {
       const result = reqPlayerSubmitAnswer(playerIdOne, 1, [question1AnswerIds[0], question1AnswerIds[1]]);
 
-      expect(result.statusCode).toBe(HTTP_STATUS.OK);
+      expect(result.statusCode).toStrictEqual(HTTP_STATUS.OK);
       expect(result.body).toStrictEqual({});
     });
 
@@ -326,21 +326,21 @@ describe('PUT /v1/player/{playerid}/question/{questionposition}/answer - playerS
     test('Successfully resubmits an answer', () => {
       // First submission
       const result1 = reqPlayerSubmitAnswer(playerIdOne, 1, [question1AnswerIds[1]]);
-      expect(result1.statusCode).toBe(HTTP_STATUS.OK);
+      expect(result1.statusCode).toStrictEqual(HTTP_STATUS.OK);
 
       // Resubmission
       const result2 = reqPlayerSubmitAnswer(playerIdOne, 1, [question1AnswerIds[0]]);
-      expect(result2.statusCode).toBe(HTTP_STATUS.OK);
+      expect(result2.statusCode).toStrictEqual(HTTP_STATUS.OK);
       expect(result2.body).toStrictEqual({});
     });
 
     // Multiple players can submit answers independently
     test('Multiple players can submit answers independently', () => {
       const result1 = reqPlayerSubmitAnswer(playerIdOne, 1, [question1AnswerIds[0]]);
-      expect(result1.statusCode).toBe(HTTP_STATUS.OK);
+      expect(result1.statusCode).toStrictEqual(HTTP_STATUS.OK);
 
       const result2 = reqPlayerSubmitAnswer(playerIdTwo, 1, [question1AnswerIds[1]]);
-      expect(result2.statusCode).toBe(HTTP_STATUS.OK);
+      expect(result2.statusCode).toStrictEqual(HTTP_STATUS.OK);
       expect(result2.body).toStrictEqual({});
     });
 
@@ -357,7 +357,7 @@ describe('PUT /v1/player/{playerid}/question/{questionposition}/answer - playerS
       // Submit answer for second question
       const result = reqPlayerSubmitAnswer(playerIdOne, 2, [question2AnswerIds[0]]);
 
-      expect(result.statusCode).toBe(HTTP_STATUS.OK);
+      expect(result.statusCode).toStrictEqual(HTTP_STATUS.OK);
       expect(result.body).toStrictEqual({});
     });
 
@@ -365,7 +365,7 @@ describe('PUT /v1/player/{playerid}/question/{questionposition}/answer - playerS
     test('Successfully submits answer with all answer options', () => {
       const result = reqPlayerSubmitAnswer(playerIdOne, 1, question1AnswerIds);
 
-      expect(result.statusCode).toBe(HTTP_STATUS.OK);
+      expect(result.statusCode).toStrictEqual(HTTP_STATUS.OK);
       expect(result.body).toStrictEqual({});
     });
   });

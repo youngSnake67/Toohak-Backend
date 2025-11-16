@@ -38,7 +38,7 @@ describe('PUT /v1/admin/user/details', () => {
     test('Successfully updates user details', () => {
       // add user
       const res = reqAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
-      expect(res.statusCode).toBe(HTTP_STATUS.OK);
+      expect(res.statusCode).toStrictEqual(HTTP_STATUS.OK);
 
       // get user session
       const session = (res.body as AuthSuccess).session;
@@ -47,11 +47,11 @@ describe('PUT /v1/admin/user/details', () => {
       const updateRes = reqUserDetailsUpdate(session, VALID_EMAIL2, VALID_NAME_FIRST2, VALID_NAME_LAST2);
 
       // Success case 200 status code and {}
-      expect(updateRes.statusCode).toBe(HTTP_STATUS.OK);
+      expect(updateRes.statusCode).toStrictEqual(HTTP_STATUS.OK);
       expect(updateRes.body).toStrictEqual({});
 
       const detailsRes = reqUserDetails(session);
-      expect(detailsRes.statusCode).toBe(HTTP_STATUS.OK);
+      expect(detailsRes.statusCode).toStrictEqual(HTTP_STATUS.OK);
       const details = detailsRes.body as UserDetails;
 
       // should have chnaged details to what was passed in
@@ -67,7 +67,7 @@ describe('PUT /v1/admin/user/details', () => {
     test('Successfully updates only first name', () => {
       // register user
       const res = reqAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
-      expect(res.statusCode).toBe(HTTP_STATUS.OK);
+      expect(res.statusCode).toStrictEqual(HTTP_STATUS.OK);
 
       // fetch session
       const session = (res.body as AuthSuccess).session;
@@ -75,11 +75,11 @@ describe('PUT /v1/admin/user/details', () => {
       // change first name
       const updateRes = reqUserDetailsUpdate(session, VALID_EMAIL, VALID_NEW_FIRST_NAME, VALID_NAME_LAST);
 
-      expect(updateRes.statusCode).toBe(HTTP_STATUS.OK);
+      expect(updateRes.statusCode).toStrictEqual(HTTP_STATUS.OK);
       expect(updateRes.body).toStrictEqual({});
 
       const detailsRes = reqUserDetails(session);
-      expect(detailsRes.statusCode).toBe(HTTP_STATUS.OK);
+      expect(detailsRes.statusCode).toStrictEqual(HTTP_STATUS.OK);
 
       const details = detailsRes.body as UserDetails;
 
@@ -95,18 +95,18 @@ describe('PUT /v1/admin/user/details', () => {
 
     test('Successfully updates only last name', () => {
       const res = reqAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
-      expect(res.statusCode).toBe(HTTP_STATUS.OK);
+      expect(res.statusCode).toStrictEqual(HTTP_STATUS.OK);
 
       const session = (res.body as AuthSuccess).session;
 
       // change last name
       const updateRes = reqUserDetailsUpdate(session, VALID_EMAIL, VALID_NAME_FIRST, VALID_NEW_LAST_NAME);
 
-      expect(updateRes.statusCode).toBe(HTTP_STATUS.OK);
+      expect(updateRes.statusCode).toStrictEqual(HTTP_STATUS.OK);
       expect(updateRes.body).toStrictEqual({});
 
       const detailsRes = reqUserDetails(session);
-      expect(detailsRes.statusCode).toBe(HTTP_STATUS.OK);
+      expect(detailsRes.statusCode).toStrictEqual(HTTP_STATUS.OK);
 
       const details = detailsRes.body as UserDetails;
 
@@ -124,7 +124,7 @@ describe('PUT /v1/admin/user/details', () => {
   describe('Error cases', () => {
     test('Fails when session is missing or invalid', () => {
       const updateRes = reqUserDetailsUpdate(INVALID_SESSION, VALID_EMAIL2, VALID_NAME_FIRST2, VALID_NAME_LAST2);
-      expect(updateRes.statusCode).toBe(HTTP_STATUS.UNAUTHORISED);
+      expect(updateRes.statusCode).toStrictEqual(HTTP_STATUS.UNAUTHORISED);
 
       expect(updateRes.body).toStrictEqual({
         error: ERROR_TYPES.UNAUTHORISED,
@@ -137,7 +137,7 @@ describe('PUT /v1/admin/user/details', () => {
       const session = (res.body as AuthSuccess).session;
 
       const updateRes = reqUserDetailsUpdate(session, INVALID_EMAIL_FORMAT, VALID_NAME_FIRST, VALID_NAME_LAST);
-      expect(updateRes.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
+      expect(updateRes.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
       expect(updateRes.body).toStrictEqual({
         error: ERROR_TYPES.INVALID_EMAIL,
         message: expect.any(String),
@@ -151,7 +151,7 @@ describe('PUT /v1/admin/user/details', () => {
       const session2 = (res2.body as AuthSuccess).session;
 
       const updateRes = reqUserDetailsUpdate(session2, VALID_EMAIL, VALID_NAME_FIRST2, VALID_NAME_LAST2);
-      expect(updateRes.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
+      expect(updateRes.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
 
       expect(updateRes.body).toStrictEqual({
         error: ERROR_TYPES.INVALID_EMAIL,
@@ -166,7 +166,7 @@ describe('PUT /v1/admin/user/details', () => {
 
       const updateRes = reqUserDetailsUpdate(session, VALID_EMAIL, TOO_SHORT_NAME, VALID_NAME_LAST);
 
-      expect(updateRes.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
+      expect(updateRes.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
 
       expect(updateRes.body).toStrictEqual({
         error: ERROR_TYPES.INVALID_FIRST_NAME,
@@ -179,7 +179,7 @@ describe('PUT /v1/admin/user/details', () => {
       const session = (res.body as AuthSuccess).session;
 
       const updateRes = reqUserDetailsUpdate(session, VALID_EMAIL, TOO_LONG_NAME, VALID_NAME_LAST);
-      expect(updateRes.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
+      expect(updateRes.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
 
       expect(updateRes.body).toStrictEqual({
         error: ERROR_TYPES.INVALID_FIRST_NAME,
@@ -192,7 +192,7 @@ describe('PUT /v1/admin/user/details', () => {
       const session = (res.body as AuthSuccess).session;
 
       const updateRes = reqUserDetailsUpdate(session, VALID_EMAIL, INVALID_FIRST_NAME, VALID_NAME_LAST);
-      expect(updateRes.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
+      expect(updateRes.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
 
       expect(updateRes.body).toStrictEqual({
         error: ERROR_TYPES.INVALID_FIRST_NAME,
@@ -206,7 +206,7 @@ describe('PUT /v1/admin/user/details', () => {
 
       const updateRes = reqUserDetailsUpdate(session, VALID_EMAIL, VALID_NAME_FIRST, TOO_SHORT_NAME);
 
-      expect(updateRes.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
+      expect(updateRes.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
       expect(updateRes.body).toStrictEqual({
         error: ERROR_TYPES.INVALID_LAST_NAME,
         message: expect.any(String),
@@ -218,7 +218,7 @@ describe('PUT /v1/admin/user/details', () => {
       const session = (res.body as AuthSuccess).session;
 
       const updateRes = reqUserDetailsUpdate(session, VALID_EMAIL, VALID_NAME_FIRST, TOO_LONG_NAME);
-      expect(updateRes.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
+      expect(updateRes.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
 
       expect(updateRes.body).toStrictEqual({
         error: ERROR_TYPES.INVALID_LAST_NAME,
@@ -231,7 +231,7 @@ describe('PUT /v1/admin/user/details', () => {
       const session = (res.body as AuthSuccess).session;
 
       const updateRes = reqUserDetailsUpdate(session, VALID_EMAIL, VALID_NAME_FIRST, INVALID_LAST_NAME);
-      expect(updateRes.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
+      expect(updateRes.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
 
       expect(updateRes.body).toStrictEqual({
         error: ERROR_TYPES.INVALID_LAST_NAME,

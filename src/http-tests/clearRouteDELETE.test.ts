@@ -23,7 +23,7 @@ describe('DELETE /v1/clear: reqClear', () => {
       const res = reqClear();
 
       // Success
-      expect(res.statusCode).toBe(HTTP_STATUS.OK);
+      expect(res.statusCode).toStrictEqual(HTTP_STATUS.OK);
 
       // expect the empty object as described in swagger file.
       expect(res.body).toStrictEqual({});
@@ -31,10 +31,10 @@ describe('DELETE /v1/clear: reqClear', () => {
 
     test('Clear can be called multiple times without error', () => {
       // called clear first time should expect it to be working fine
-      expect(reqClear().statusCode).toBe(HTTP_STATUS.OK);
+      expect(reqClear().statusCode).toStrictEqual(HTTP_STATUS.OK);
 
       // called clear second time with no intermediate steps and should still work
-      expect(reqClear().statusCode).toBe(HTTP_STATUS.OK);
+      expect(reqClear().statusCode).toStrictEqual(HTTP_STATUS.OK);
     });
 
     test('Clear allows new users to register after clearing', () => {
@@ -57,7 +57,7 @@ describe('DELETE /v1/clear: reqClear', () => {
         VALID_NAME_LAST
       );
 
-      expect(newReg.statusCode).toBe(HTTP_STATUS.OK);
+      expect(newReg.statusCode).toStrictEqual(HTTP_STATUS.OK);
       expect(newReg.body).toStrictEqual({
         session: expect.any(String),
       });
@@ -77,7 +77,7 @@ describe('DELETE /v1/clear: reqClear', () => {
       reqClear();
 
       const detailsRes = reqUserDetails(session);
-      expect(detailsRes.statusCode).toBe(HTTP_STATUS.UNAUTHORISED);
+      expect(detailsRes.statusCode).toStrictEqual(HTTP_STATUS.UNAUTHORISED);
 
       expect(detailsRes.body).toStrictEqual({
         error: ERROR_TYPES.UNAUTHORISED,
@@ -100,7 +100,7 @@ describe('DELETE /v1/clear: reqClear', () => {
 
       // create quiz with seesion
       const quizRes = reqQuizCreate(session, 'Rando Quiz', 'A vert important quiz description');
-      expect(quizRes.statusCode).toBe(HTTP_STATUS.OK);
+      expect(quizRes.statusCode).toStrictEqual(HTTP_STATUS.OK);
 
       // clear the quiz and user who made it
       reqClear();
@@ -118,7 +118,7 @@ describe('DELETE /v1/clear: reqClear', () => {
 
       // even though same person since cleared lost everything before it
       const quizzes = reqQuizList(newSession);
-      expect(quizzes.statusCode).toBe(HTTP_STATUS.OK);
+      expect(quizzes.statusCode).toStrictEqual(HTTP_STATUS.OK);
       expect(quizzes.body).toStrictEqual({ quizzes: [] });
     });
 
@@ -210,7 +210,7 @@ describe('DELETE /v1/clear: reqClear', () => {
 
       // Create a new quiz and expect the ID to be the same as the first one, implying the counter was reset
       const newQuizRes = reqQuizCreate(newSession, 'New Quiz After Clear', 'New desc');
-      expect(newQuizRes.statusCode).toBe(HTTP_STATUS.OK);
+      expect(newQuizRes.statusCode).toStrictEqual(HTTP_STATUS.OK);
       expect(newQuizRes.body).toStrictEqual({ quizId: firstQuizId });
       const newQuizId = (newQuizRes.body as QuizIdReturn).quizId;
 
@@ -222,7 +222,7 @@ describe('DELETE /v1/clear: reqClear', () => {
         thumbnailUrl: 'http://valid.com/image.jpg',
         answerOptions: [{ answer: 'A', correct: true }, { answer: 'B', correct: false }]
       });
-      expect(newQuestionRes.statusCode).toBe(HTTP_STATUS.OK);
+      expect(newQuestionRes.statusCode).toStrictEqual(HTTP_STATUS.OK);
       expect(newQuestionRes.body).toStrictEqual({ questionId: firstQuestionId });
     });
   });

@@ -168,7 +168,7 @@ describe('Tests for reqQuizRemove', () => {
       });
       // Start a game for firstQuiz1
       const gameRes = reqQuizGameStart(firstUserSession, firstQuiz1, { autoStartNum: 1 });
-      expect(gameRes.statusCode).toBe(HTTP_STATUS.OK);
+      expect(gameRes.statusCode).toStrictEqual(HTTP_STATUS.OK);
 
       // Attempt to remove the quiz via v2
       const res = reqQuizRemove(firstUserSession, firstQuiz1);
