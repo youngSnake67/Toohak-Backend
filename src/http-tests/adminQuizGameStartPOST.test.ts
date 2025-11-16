@@ -10,7 +10,7 @@ import { HTTP_STATUS, ERROR_TYPES } from '../constants';
 
 // Test constants
 const INVALID_QUIZ_ID = -1;
-const INVALID_AUTOSTART_NUM = -51;
+const INVALID_AUTOSTART_NUM = 51;
 
 const USER_ONE = {
   email: 'test.owner@email.com',
@@ -26,10 +26,23 @@ const USER_TWO = {
   nameLast: 'User',
 };
 
+const EMPTY = {
+  email: 'empty@email.com',
+  password: 'Pass123!',
+  nameFirst: 'Empty',
+  nameLast: 'Quiz',
+  nameQuiz: 'Empty Quiz',
+  descriptionQuiz: 'no questions',
+}
+
 const QUIZ = {
   name: 'General Knowledge Quiz',
   description: 'A fun trivia quiz',
 };
+const OTHER_QUIZ = {
+  name: 'Meow',
+  description: 'No meows allowed',
+}
 
 const VALID_QUESTION_BODY = {
   question: 'What is 2 + 2?',
@@ -64,7 +77,7 @@ describe('POST /v1/admin/quiz/{quizid}/game/start: reqQuizGameStart', () => {
     const userTwo = reqAuthRegister(USER_TWO.email, USER_TWO.password, USER_TWO.nameFirst, USER_TWO.nameLast);
     const otherSession = (userTwo.body as AuthSuccess).session;
 
-    const otherQuizRes = reqQuizCreate(otherSession, 'Other Quiz', 'Not owned by user one');
+    const otherQuizRes = reqQuizCreate(otherSession, OTHER_QUIZ.name, OTHER_QUIZ.description);
     otherQuizId = (otherQuizRes.body as QuizIdReturn).quizId;
 
     // Add at least one question to the first quiz (so it's valid)
@@ -148,10 +161,10 @@ describe('POST /v1/admin/quiz/{quizid}/game/start: reqQuizGameStart', () => {
 
     // 400 QUIZ_IS_EMPTY (quiz has no questions)
     test('Returns 400 QUIZ_IS_EMPTY when quiz has no questions', () => {
-      const userRes = reqAuthRegister('empty@email.com', 'Pass123!', 'Empty', 'Quiz');
+      const userRes = reqAuthRegister(EMPTY.email, EMPTY.password, EMPTY.nameFirst, EMPTY.nameLast);
       const emptySession = (userRes.body as AuthSuccess).session;
 
-      const emptyQuizRes = reqQuizCreate(emptySession, 'Empty Quiz', 'no questions');
+      const emptyQuizRes = reqQuizCreate(emptySession, EMPTY.nameQuiz, EMPTY.descriptionQuiz);
       const emptyQuizId = (emptyQuizRes.body as QuizIdReturn).quizId;
 
       const res = reqQuizGameStart(emptySession, emptyQuizId, { autoStartNum: 2 });

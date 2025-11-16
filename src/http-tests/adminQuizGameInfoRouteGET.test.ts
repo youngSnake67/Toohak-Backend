@@ -1,6 +1,16 @@
-import { reqQuizCreate, reqAuthRegister, reqClear, reqQuizQuestionCreate, reqPlayerJoin, reqQuizThumbnailUpdate, reqQuizGameStart, reqQuizGameStateUpdate, reqQuizGameInfo } from './wrappers';
+import { 
+  reqQuizCreate, 
+  reqAuthRegister, 
+  reqClear, 
+  reqQuizQuestionCreate, 
+  reqPlayerJoin, 
+  reqQuizGameStart, 
+  reqQuizGameStateUpdate, 
+  reqQuizGameInfo,
+  reqQuizThumbnailUpdate
+} from './wrappers';
 import { AuthSuccess, GameIdReturn, GameStatusReturn, QuestionIdReturn, QuizIdReturn } from '../interfaces';
-import { HTTP_STATUS, ERROR_TYPES } from '../constants';
+import { HTTP_STATUS, ERROR_TYPES, GAME_ACTIONS, GAME_STATES } from '../constants';
 
 // Test constants
 const VALID_EMAIL = 'funky.email@gmail.com';
@@ -40,10 +50,6 @@ const VALID_QUESTION_BODY2 = {
 };
 const QUIZ_THUMBNAIL = 'http://example.com/mars.jpg';
 
-const END = 'END';
-const FINAL_RESULTS = 'FINAL_RESULTS';
-const LOBBY = 'LOBBY';
-
 describe('Tests for GET /v1/admin/quiz/:quizid/game/:gameid', () => {
   // Define universal variables
   let firstUserSession: string
@@ -72,6 +78,7 @@ describe('Tests for GET /v1/admin/quiz/:quizid/game/:gameid', () => {
     // Create first quiz for the admin user
     res = reqQuizCreate(firstUserSession, QUIZ_NAME, VALID_DESCRIPTION);
     firstQuiz1 = (res.body as QuizIdReturn).quizId;
+    reqQuizThumbnailUpdate(firstUserSession, firstQuiz1, QUIZ_THUMBNAIL);
 
     // Create first question for first quiz
     res = reqQuizQuestionCreate(firstUserSession, firstQuiz1, VALID_QUESTION_BODY);
@@ -80,7 +87,7 @@ describe('Tests for GET /v1/admin/quiz/:quizid/game/:gameid', () => {
     // Start game and move game state forward
     res = reqQuizGameStart(firstUserSession, firstQuiz1, { autoStartNum: 1 });
     firstActiveGame = (res.body as GameIdReturn).gameId;
-    reqQuizGameStateUpdate(firstUserSession, firstQuiz1, firstActiveGame, 'SKIP_COUNTDOWN');
+    reqQuizGameStateUpdate(firstUserSession, firstQuiz1, firstActiveGame, GAME_ACTIONS.SKIP_COUNTDOWN);
 
     // Player joins which auto starts the game
     reqPlayerJoin(firstActiveGame, PLAYER_NAME);
@@ -95,7 +102,7 @@ describe('Tests for GET /v1/admin/quiz/:quizid/game/:gameid', () => {
     reqPlayerJoin(firstActiveGame2, PLAYER_NAME3);
 
     // Move game state forward
-    reqQuizGameStateUpdate(firstUserSession, firstQuiz1, firstActiveGame2, 'GO_TO_FINAL_RESULTS');
+    reqQuizGameStateUpdate(firstUserSession, firstQuiz1, firstActiveGame2, GAME_ACTIONS.GO_TO_FINAL_RESULTS);
 
     // Create a second quiz for the primary user
     res = reqQuizCreate(firstUserSession, QUIZ_NAME2, VALID_DESCRIPTION);
@@ -119,7 +126,7 @@ describe('Tests for GET /v1/admin/quiz/:quizid/game/:gameid', () => {
     reqPlayerJoin(secondActiveGame, PLAYER_NAME3);
 
     // End game
-    reqQuizGameStateUpdate(firstUserSession, firstQuiz2, secondActiveGame, 'END');
+    reqQuizGameStateUpdate(firstUserSession, firstQuiz2, secondActiveGame, GAME_STATES.END);
 
     // Register another admin user
     res = reqAuthRegister(ANOTHER_VALID_EMAIL, VALID_PASSWORD, VALID_USER_NAME, VALID_USER_LAST_NAME);
@@ -137,7 +144,7 @@ describe('Tests for GET /v1/admin/quiz/:quizid/game/:gameid', () => {
 
       expect(res.statusCode).toStrictEqual(HTTP_STATUS.OK);
       expect(res.body as GameStatusReturn).toStrictEqual({
-        state: LOBBY,
+        state: GAME_STATES.LOBBY,
         atQuestion: 0,
         players: [PLAYER_NAME],
         metadata: {
@@ -176,7 +183,7 @@ describe('Tests for GET /v1/admin/quiz/:quizid/game/:gameid', () => {
 
       expect(res.statusCode).toStrictEqual(HTTP_STATUS.OK);
       expect(res.body as GameStatusReturn).toStrictEqual({
-        state: FINAL_RESULTS,
+        state: GAME_STATES.FINAL_RESULTS,
         atQuestion: 0,
         players: [PLAYER_NAME3, PLAYER_NAME4, PLAYER_NAME2],
         metadata: {
@@ -215,7 +222,7 @@ describe('Tests for GET /v1/admin/quiz/:quizid/game/:gameid', () => {
 
       expect(res.statusCode).toStrictEqual(HTTP_STATUS.OK);
       expect(res.body as GameStatusReturn).toStrictEqual({
-        state: END,
+        state: GAME_STATES.END,
         atQuestion: 0,
         players: [PLAYER_NAME3, PLAYER_NAME4, PLAYER_NAME2],
         metadata: {

@@ -1,6 +1,15 @@
-import { reqQuizCreate, reqAuthRegister, reqClear, reqQuizGameList, reqQuizQuestionCreate, reqPlayerJoin, reqQuizGameStart, reqQuizGameStateUpdate } from './wrappers';
+import { 
+  reqQuizCreate, 
+  reqAuthRegister, 
+  reqClear, 
+  reqQuizGameList, 
+  reqQuizQuestionCreate, 
+  reqPlayerJoin, 
+  reqQuizGameStart, 
+  reqQuizGameStateUpdate 
+} from './wrappers';
 import { AuthSuccess, GameIdReturn, QuizGameList, QuizIdReturn } from '../interfaces';
-import { HTTP_STATUS, ERROR_TYPES } from '../constants';
+import { HTTP_STATUS, ERROR_TYPES, GAME_ACTIONS, GAME_STATES } from '../constants';
 
 // Test constants
 const VALID_EMAIL = 'funky.email@gmail.com';
@@ -69,31 +78,31 @@ describe('Tests for GET /v1/admin/quiz/:quizid/games', () => {
     // update the states of each active game to various states
     res = reqQuizGameStart(firstUserSession, firstQuiz1, { autoStartNum: 1 });
     firstActiveGame = (res.body as GameIdReturn).gameId;
-    reqQuizGameStateUpdate(firstUserSession, firstQuiz1, firstActiveGame, 'SKIP_COUNTDOWN');
+    reqQuizGameStateUpdate(firstUserSession, firstQuiz1, firstActiveGame, GAME_ACTIONS.SKIP_COUNTDOWN);
     reqPlayerJoin(firstActiveGame, PLAYER_NAME);
 
     res = reqQuizGameStart(firstUserSession, firstQuiz1, { autoStartNum: 1 });
     firstActiveGame2 = (res.body as GameIdReturn).gameId;
     reqPlayerJoin(firstActiveGame, PLAYER_NAME2);
-    reqQuizGameStateUpdate(firstUserSession, firstQuiz1, firstActiveGame2, 'GO_TO_FINAL_RESULTS');
+    reqQuizGameStateUpdate(firstUserSession, firstQuiz1, firstActiveGame2, GAME_ACTIONS.GO_TO_FINAL_RESULTS);
 
     res = reqQuizGameStart(firstUserSession, firstQuiz1, { autoStartNum: 1 });
     reqPlayerJoin(firstActiveGame, PLAYER_NAME3);
     firstActiveGame3 = (res.body as GameIdReturn).gameId;
-    reqQuizGameStateUpdate(firstUserSession, firstQuiz1, firstActiveGame3, 'GO_TO_ANSWER');
+    reqQuizGameStateUpdate(firstUserSession, firstQuiz1, firstActiveGame3, GAME_ACTIONS.GO_TO_ANSWER);
 
     // update the state of the game to END for each inactive game
     res = reqQuizGameStart(firstUserSession, firstQuiz1, { autoStartNum: 1 });
     firstInactiveGame = (res.body as GameIdReturn).gameId;
-    reqQuizGameStateUpdate(firstUserSession, firstQuiz1, firstInactiveGame, 'END');
+    reqQuizGameStateUpdate(firstUserSession, firstQuiz1, firstInactiveGame, GAME_STATES.END);
 
     res = reqQuizGameStart(firstUserSession, firstQuiz1, { autoStartNum: 1 });
     firstInactiveGame2 = (res.body as GameIdReturn).gameId;
-    reqQuizGameStateUpdate(firstUserSession, firstQuiz1, firstInactiveGame2, 'END');
+    reqQuizGameStateUpdate(firstUserSession, firstQuiz1, firstInactiveGame2, GAME_STATES.END);
 
     res = reqQuizGameStart(firstUserSession, firstQuiz1, { autoStartNum: 1 });
     firstInactiveGame3 = (res.body as GameIdReturn).gameId;
-    reqQuizGameStateUpdate(firstUserSession, firstQuiz1, firstInactiveGame3, 'END');
+    reqQuizGameStateUpdate(firstUserSession, firstQuiz1, firstInactiveGame3, GAME_STATES.END);
 
     // Create a second quiz for the primary user
     res = reqQuizCreate( firstUserSession, QUIZ_NAME2, VALID_DESCRIPTION);
@@ -106,11 +115,11 @@ describe('Tests for GET /v1/admin/quiz/:quizid/games', () => {
 
     res = reqQuizGameStart(firstUserSession, firstQuiz2, { autoStartNum: 1 });
     secondInactiveGame = (res.body as GameIdReturn).gameId;
-    reqQuizGameStateUpdate(firstUserSession, firstQuiz2, secondInactiveGame, 'END');
+    reqQuizGameStateUpdate(firstUserSession, firstQuiz2, secondInactiveGame, GAME_STATES.END);
 
     res = reqQuizGameStart(firstUserSession, firstQuiz2, { autoStartNum: 1 });
     secondInactiveGame2 = (res.body as GameIdReturn).gameId;
-    reqQuizGameStateUpdate(firstUserSession, firstQuiz2, secondInactiveGame2, 'END');
+    reqQuizGameStateUpdate(firstUserSession, firstQuiz2, secondInactiveGame2, GAME_STATES.END);
 
     res = reqQuizCreate( firstUserSession, QUIZ_NAME3, VALID_DESCRIPTION);
     emptyQuiz = (res.body as QuizIdReturn).quizId;
