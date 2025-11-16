@@ -53,11 +53,14 @@ app.get(ROUTES.ECHO, (req: Request, res: Response, next: NextFunction) => {
   }
 });
 
+/*
+ * Route: GET /v1/player/:playerid'
+ * Description: Get the info or status of the chosen player
+ */
 app.get(ROUTES.PLAYER.GUEST_STATUS, (req: Request, res: Response, next: NextFunction) => {
   try {
     // get player id
     const playerId = Number(req.params.playerid);
-
     const result = playerGuestStatus(playerId);
 
     // Success
@@ -76,6 +79,7 @@ app.post(ROUTES.PLAYER.JOIN, (req: Request, res: Response, next: NextFunction) =
   try {
     const { gameId, playerName } = req.body;
     const result = playerJoin(gameId, playerName);
+
     res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
     next(err);
@@ -91,8 +95,10 @@ app.get(ROUTES.ADMIN.QUIZ.GAME.BY_ID, (req: Request, res: Response, next: NextFu
     const session = req.header(HEADERS.SESSION);
     const quizId = parseInt(req.params.quizid);
     const gameId = parseInt(req.params.gameid);
+
     const userId = validateSession(session);
     const result = adminQuizGameInfo(userId, gameId, quizId);
+
     res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
     next(err);
@@ -107,8 +113,10 @@ app.get(ROUTES.ADMIN.QUIZ.GAME.LIST, (req: Request, res: Response, next: NextFun
   try {
     const session = req.header(HEADERS.SESSION);
     const userId = validateSession(session);
+
     const quizId = parseInt(req.params.quizid);
     const result = adminQuizGameList(userId, quizId);
+
     res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
     next(err);
@@ -122,7 +130,8 @@ app.get(ROUTES.ADMIN.QUIZ.GAME.LIST, (req: Request, res: Response, next: NextFun
 app.post(ROUTES.ADMIN.AUTH.LOGOUT, (req: Request, res: Response, next: NextFunction) => {
   try {
     const session = req.header(HEADERS.SESSION);
-    validateSession(session); // This will throw if session is invalid
+    validateSession(session);
+
     const result = adminAuthLogout(session!);
     res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
@@ -139,8 +148,10 @@ app.delete(ROUTES.ADMIN.QUIZ.QUESTION.BY_ID2, (req: Request, res: Response, next
     const session = req.header(HEADERS.SESSION);
     const quizId = parseInt(req.params.quizid);
     const questionId = parseInt(req.params.questionid);
+
     const userId = validateSession(session);
     const result = adminQuizQuestionRemove(userId, quizId, questionId);
+
     res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
     next(err);
@@ -155,6 +166,7 @@ app.get(ROUTES.ADMIN.QUIZ.LIST, (req: Request, res: Response, next: NextFunction
   try {
     const session = req.header(HEADERS.SESSION);
     const userId = validateSession(session);
+
     const result = adminQuizList(userId);
     res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
@@ -171,8 +183,10 @@ app.put(ROUTES.ADMIN.QUIZ.NAME, (req: Request, res: Response, next: NextFunction
     const session = req.header(HEADERS.SESSION);
     const { name } = req.body;
     const quizId = parseInt(req.params.quizid);
+
     const userId = validateSession(session);
     const result = adminQuizNameUpdate(userId, quizId, name);
+
     res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
     next(err);
@@ -188,8 +202,10 @@ app.put(ROUTES.ADMIN.USER.DETAILS, (req: Request, res: Response, next: NextFunct
   try {
     const session = req.header(HEADERS.SESSION);
     const { email, nameFirst, nameLast } = req.body;
+
     const userId = validateSession(session);
     const result = adminUserDetailsUpdate(userId, email, nameFirst, nameLast);
+
     res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
     next(err);
@@ -204,8 +220,10 @@ app.delete(ROUTES.ADMIN.QUIZ.BY_ID2, (req: Request, res: Response, next: NextFun
   try {
     const session = req.header(HEADERS.SESSION);
     const quizId = parseInt(req.params.quizid);
+
     const userId = validateSession(session);
     const result = adminQuizRemove(userId, quizId);
+
     res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
     next(err);
@@ -228,7 +246,9 @@ app.delete(ROUTES.CLEAR, (req: Request, res: Response) => {
 app.post(ROUTES.ADMIN.AUTH.REGISTER, (req: Request, res: Response, next: NextFunction) => {
   try {
     const { email, password, nameFirst, nameLast } = req.body;
+
     const result = adminAuthRegister(email, password, nameFirst, nameLast);
+
     res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
     next(err);
@@ -242,7 +262,9 @@ app.post(ROUTES.ADMIN.AUTH.REGISTER, (req: Request, res: Response, next: NextFun
 app.post(ROUTES.ADMIN.AUTH.LOGIN, (req: Request, res: Response, next: NextFunction) => {
   try {
     const { email, password } = req.body;
+
     const result = adminAuthLogin(email, password);
+
     res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
     next(err);
@@ -257,8 +279,10 @@ app.get(ROUTES.ADMIN.QUIZ.BY_ID, (req: Request, res: Response, next: NextFunctio
   try {
     const session = req.header(HEADERS.SESSION);
     const quizId = Number(req.params.quizid);
+
     const userId = validateSession(session);
     const result = adminQuizInfo(userId, quizId);
+
     res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
     next(err);
@@ -273,8 +297,10 @@ app.post(ROUTES.ADMIN.QUIZ.BASE, (req: Request, res: Response, next: NextFunctio
   try {
     const session = req.header(HEADERS.SESSION);
     const { name, description } = req.body;
+
     const userId = validateSession(session);
     const result = adminQuizCreate(userId, name, description);
+
     res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
     next(err);
@@ -289,8 +315,10 @@ app.put(ROUTES.ADMIN.USER.PASSWORD, (req: Request, res: Response, next: NextFunc
   try {
     const session = req.header(HEADERS.SESSION);
     const { oldPassword, newPassword } = req.body;
+
     const userId = validateSession(session);
     const result = adminUserPasswordUpdate(userId, oldPassword, newPassword);
+
     res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
     next(err);
@@ -304,8 +332,10 @@ app.put(ROUTES.ADMIN.USER.PASSWORD, (req: Request, res: Response, next: NextFunc
 app.get(ROUTES.ADMIN.USER.DETAILS, (req: Request, res: Response, next: NextFunction) => {
   try {
     const session = req.header(HEADERS.SESSION);
+
     const userId = validateSession(session);
     const result = adminUserDetails(userId);
+
     res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
     next(err);
@@ -321,8 +351,10 @@ app.put(ROUTES.ADMIN.QUIZ.DESCRIPTION, (req: Request, res: Response, next: NextF
     const session = req.header(HEADERS.SESSION);
     const quizId = parseInt(req.params.quizid);
     const { description } = req.body;
+
     const userId = validateSession(session);
     const result = adminQuizDescriptionUpdate(userId, quizId, description);
+
     res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
     next(err);
@@ -338,8 +370,10 @@ app.put(ROUTES.ADMIN.QUIZ.THUMBNAIL, (req: Request, res: Response, next: NextFun
     const session = req.header(HEADERS.SESSION);
     const quizId = parseInt(req.params.quizid);
     const { thumbnailUrl } = req.body;
+
     const userId = validateSession(session);
     const result = adminQuizThumbnailUpdate(userId, quizId, thumbnailUrl);
+
     res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
     next(err);
@@ -355,8 +389,10 @@ app.post(ROUTES.ADMIN.QUIZ.QUESTION.CREATE, (req: Request, res: Response, next: 
     const session = req.header(HEADERS.SESSION);
     const quizId = parseInt(req.params.quizid);
     const { questionBody } = req.body;
+
     const userId = validateSession(session);
     const result = adminQuizQuestionCreate(userId, quizId, questionBody);
+
     res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
     next(err);
@@ -374,8 +410,10 @@ app.put(ROUTES.ADMIN.QUIZ.QUESTION.BY_ID, (req: Request, res: Response, next: Ne
     const quizId = parseInt(req.params.quizid);
     const questionId = parseInt(req.params.questionid);
     const { questionBody } = req.body;
+
     const userId = validateSession(session);
     const result = adminQuizQuestionUpdate(userId, quizId, questionId, questionBody);
+
     res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
     next(err);
@@ -392,7 +430,9 @@ app.post(ROUTES.ADMIN.QUIZ.GAME.START, (req: Request, res: Response, next: NextF
     const userId = validateSession(session);
     const quizId = parseInt(req.params.quizid);
     const { autoStartNum } = req.body;
+
     const result = adminQuizGameStart(userId, quizId, autoStartNum);
+
     res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
     next(err);
@@ -409,8 +449,10 @@ app.put(ROUTES.ADMIN.QUIZ.GAME.BY_ID, (req: Request, res: Response, next: NextFu
     const quizId = parseInt(req.params.quizid);
     const gameId = parseInt(req.params.gameid);
     const { action } = req.body;
+
     const userId = validateSession(session);
     const result = adminQuizGameStateUpdate(userId, quizId, gameId, action);
+
     res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
     next(err);
@@ -425,7 +467,9 @@ app.get(ROUTES.ADMIN.QUIZ.QUESTION.POSITION, (req: Request, res: Response, next:
   try {
     const playerId = parseInt(req.params.playerid);
     const questionPosition = parseInt(req.params.questionposition);
+
     const result = playerQuestionInfo(playerId, questionPosition);
+
     res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
     next(err);
@@ -441,7 +485,9 @@ app.put(ROUTES.PLAYER.QUESTION_ANSWER, (req: Request, res: Response, next: NextF
     const playerId = parseInt(req.params.playerid);
     const questionPosition = parseInt(req.params.questionposition);
     const { answerIds } = req.body;
+
     const result = playerSubmitAnswer(playerId, questionPosition, answerIds);
+
     res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
     next(err);
@@ -471,17 +517,14 @@ app.get(ROUTES.PLAYER.QUESTION_RESULTS, (req: Request, res: Response, next: Next
  */
 app.get(ROUTES.ADMIN.QUIZ.GAME.RESULTS, (req: Request, res: Response, next: NextFunction) => {
   try {
-    // Fetch parameters from  request
     const session = req.header(HEADERS.SESSION);
     const quizId = parseInt(req.params.quizid);
     const gameId = parseInt(req.params.gameid);
 
-    // Main function call
     const result = adminQuizGameResults(session, quizId, gameId);
 
     res.status(HTTP_STATUS.OK).json(result);
   } catch (err) {
-    // Pass errors to central error handler
     next(err);
   }
 });

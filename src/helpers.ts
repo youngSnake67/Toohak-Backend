@@ -197,9 +197,7 @@ export function validateQuestionBody(
   }
 
   // INVALID_TIMELIMIT validation
-  const otherQuestionsTime = quiz.questions
-    .filter(q => q.questionId !== existingQuestionId)
-    .reduce((sum, q) => sum + q.timeLimit, 0);
+  const otherQuestionsTime = quiz.questions.filter(q => q.questionId !== existingQuestionId).reduce((sum, q) => sum + q.timeLimit, 0);
 
   if (questionBody.timeLimit <= 0) {
     throw new ToohakError(ERROR_TYPES.INVALID_TIMELIMIT, ERROR_MESSAGES.INVALID_TIMELIMIT_POSITIVE);
