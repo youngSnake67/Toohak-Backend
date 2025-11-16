@@ -1,11 +1,11 @@
-import { 
-  reqQuizCreate, 
-  reqAuthRegister, 
-  reqQuizQuestionCreate, 
-  reqQuizInfo, 
-  reqClear, 
-  reqQuizQuestionRemove, 
-  reqQuizGameStart 
+import {
+  reqQuizCreate,
+  reqAuthRegister,
+  reqQuizQuestionCreate,
+  reqQuizInfo,
+  reqClear,
+  reqQuizQuestionRemove,
+  reqQuizGameStart
 } from './wrappers';
 import { AuthSuccess, QuizIdReturn, QuestionIdReturn, QuizInfo } from '../interfaces';
 import { HTTP_STATUS, ERROR_TYPES } from '../constants';
@@ -58,30 +58,30 @@ describe('Tests for reqQuizQuestionRemove', () => {
   // Define the data that the tests will use
   beforeEach(() => {
     // Clear all existing data
-    const clear = reqClear();
+    reqClear();
 
-    let res = reqAuthRegister( VALID_EMAIL, VALID_PASSWORD, VALID_USER_NAME, VALID_USER_LAST_NAME);
+    let res = reqAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_USER_NAME, VALID_USER_LAST_NAME);
     firstUserSession = (res.body as AuthSuccess).session;
 
-    res = reqQuizCreate( firstUserSession, QUIZ_NAME, VALID_DESCRIPTION);
+    res = reqQuizCreate(firstUserSession, QUIZ_NAME, VALID_DESCRIPTION);
     firstQuiz1 = (res.body as QuizIdReturn).quizId;
 
-    res = reqQuizQuestionCreate( firstUserSession, firstQuiz1, VALID_QUESTION_BODY);
+    res = reqQuizQuestionCreate(firstUserSession, firstQuiz1, VALID_QUESTION_BODY);
     quiz1Question1 = (res.body as QuestionIdReturn).questionId;
 
-    res = reqQuizCreate( firstUserSession, ANOTHER_QUIZ_NAME, VALID_DESCRIPTION);
+    res = reqQuizCreate(firstUserSession, ANOTHER_QUIZ_NAME, VALID_DESCRIPTION);
     firstQuiz2 = (res.body as QuizIdReturn).quizId;
 
-    res = reqQuizQuestionCreate( firstUserSession, firstQuiz2, VALID_QUESTION_BODY);
+    res = reqQuizQuestionCreate(firstUserSession, firstQuiz2, VALID_QUESTION_BODY);
     quiz2Question1 = (res.body as QuestionIdReturn).questionId;
 
-    res = reqQuizQuestionCreate( firstUserSession, firstQuiz2, VALID_QUESTION_BODY);
+    res = reqQuizQuestionCreate(firstUserSession, firstQuiz2, VALID_QUESTION_BODY);
     quiz2Question2 = (res.body as QuestionIdReturn).questionId;
 
-    res = reqQuizQuestionCreate( firstUserSession, firstQuiz2, VALID_QUESTION_BODY);
+    res = reqQuizQuestionCreate(firstUserSession, firstQuiz2, VALID_QUESTION_BODY);
     quiz2Question3 = (res.body as QuestionIdReturn).questionId;
 
-    res = reqAuthRegister( ANOTHER_VALID_EMAIL, VALID_PASSWORD, VALID_USER_NAME, VALID_USER_LAST_NAME);
+    res = reqAuthRegister(ANOTHER_VALID_EMAIL, VALID_PASSWORD, VALID_USER_NAME, VALID_USER_LAST_NAME);
     secondUserSession = (res.body as AuthSuccess).session;
 
     // firstUserSession has quizzes: firstQuiz1, firstQuiz2. Only these quizzes have questions
@@ -262,7 +262,7 @@ describe('Tests for reqQuizQuestionRemove', () => {
     // Test that an error is returned when the question ID doesn't belong to the quiz.
     test('QuestionId does not match the given Session', () => {
       const res = reqQuizQuestionRemove(firstUserSession, firstQuiz1, quiz2Question1);
-      
+
       expect(res.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
       expect(res.body).toStrictEqual({
         error: ERROR_TYPES.INVALID_QUESTION_ID,

@@ -244,7 +244,7 @@ describe('PUT /v1/admin/quiz/:quizid/question/:questionid', () => {
       ['invalid protocol', { ...UPDATED_QUESTION_BODY, thumbnailUrl: 'ftp://example.com/img.jpg' }],
     ])('Returns INVALID_THUMBNAIL when %s', (desc, body) => {
       const res = reqQuizQuestionUpdate(session, quizId, questionId, body);
-      
+
       expect(res.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
       expect(res.body).toStrictEqual({ error: ERROR_TYPES.INVALID_THUMBNAIL, message: expect.any(String) });
     });

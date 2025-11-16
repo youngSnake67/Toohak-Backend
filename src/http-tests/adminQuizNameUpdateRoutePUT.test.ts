@@ -1,9 +1,9 @@
-import { 
-  reqQuizCreate, 
-  reqAuthRegister, 
-  reqQuizInfo, 
-  reqQuizNameUpdate, 
-  reqClear 
+import {
+  reqQuizCreate,
+  reqAuthRegister,
+  reqQuizInfo,
+  reqQuizNameUpdate,
+  reqClear
 } from './wrappers';
 import { AuthSuccess, QuizIdReturn, QuizInfo } from '../interfaces';
 import { HTTP_STATUS, ERROR_TYPES } from '../constants';
@@ -50,22 +50,22 @@ describe('Tests for PUT /v1/admin/quiz/:quizid/name route', () => {
     reqClear();
 
     // Register a primary user
-    let res = reqAuthRegister( VALID_EMAIL, VALID_PASSWORD, VALID_USER_NAME, VALID_USER_LAST_NAME);
+    let res = reqAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_USER_NAME, VALID_USER_LAST_NAME);
     userSession = (res.body as AuthSuccess).session;
 
     // Create one quiz for the primary user
-    res = reqQuizCreate( userSession, QUIZ_NAME, VALID_DESCRIPTION);
+    res = reqQuizCreate(userSession, QUIZ_NAME, VALID_DESCRIPTION);
     firstQuizId = (res.body as QuizIdReturn).quizId;
 
     // Register a secondary user for ownership tests
-    res = reqAuthRegister( ANOTHER_VALID_EMAIL, VALID_PASSWORD, VALID_USER_NAME, VALID_USER_LAST_NAME);
+    res = reqAuthRegister(ANOTHER_VALID_EMAIL, VALID_PASSWORD, VALID_USER_NAME, VALID_USER_LAST_NAME);
     secondUserSession = (res.body as AuthSuccess).session;
 
     // Create two quizzes for the secondary user to test for name duplication
-    res = reqQuizCreate( secondUserSession, QUIZ_NAME2, VALID_DESCRIPTION);
+    res = reqQuizCreate(secondUserSession, QUIZ_NAME2, VALID_DESCRIPTION);
     secondQuizId = (res.body as QuizIdReturn).quizId;
 
-    reqQuizCreate( secondUserSession, QUIZ_NAME3, VALID_DESCRIPTION);
+    reqQuizCreate(secondUserSession, QUIZ_NAME3, VALID_DESCRIPTION);
   });
 
   // Grouping for successful update scenarios

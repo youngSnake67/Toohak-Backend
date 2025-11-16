@@ -33,7 +33,7 @@ const QUIZ_ONE = {
 const QUIZ_TWO = {
   name: 'Another Quiz',
   description: 'Another desc',
-}
+};
 
 // A valid question body for success case testing
 const VALID_QUESTION_BODY = {
@@ -224,7 +224,7 @@ describe('POST /v1/admin/quiz/{quizid}/question', () => {
         ['an answer string is more than 30 characters', { ...VALID_QUESTION_BODY, answerOptions: [{ answer: 'a'.repeat(31), correct: true }, { answer: 'B', correct: false }] }],
       ])('Returns 400 INVALID_ANSWERS when %s', (desc, body) => {
         const res = reqQuizQuestionCreate(session, quizId, body);
-        
+
         expect(res.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
         expect(res.body).toStrictEqual({ error: ERROR_TYPES.INVALID_ANSWERS, message: expect.any(String) });
       });

@@ -1,11 +1,11 @@
-import { 
-  reqQuizCreate, 
-  reqAuthRegister, 
-  reqQuizRemove, 
-  reqQuizList, 
-  reqClear, 
-  reqQuizGameStart, 
-  reqQuizQuestionCreate 
+import {
+  reqQuizCreate,
+  reqAuthRegister,
+  reqQuizRemove,
+  reqQuizList,
+  reqClear,
+  reqQuizGameStart,
+  reqQuizQuestionCreate
 } from './wrappers';
 import { AuthSuccess, QuizIdReturn } from '../interfaces';
 import { HTTP_STATUS, ERROR_TYPES } from '../constants';
@@ -36,19 +36,19 @@ describe('Tests for reqQuizRemove', () => {
     // Clear all existing data
     reqClear();
 
-    let res = reqAuthRegister( VALID_EMAIL, VALID_PASSWORD, VALID_USER_NAME, VALID_USER_LAST_NAME);
+    let res = reqAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_USER_NAME, VALID_USER_LAST_NAME);
     firstUserSession = (res.body as AuthSuccess).session;
 
-    res = reqQuizCreate( firstUserSession, QUIZ_NAME, VALID_DESCRIPTION);
+    res = reqQuizCreate(firstUserSession, QUIZ_NAME, VALID_DESCRIPTION);
     firstQuiz1 = (res.body as QuizIdReturn).quizId;
 
-    res = reqQuizCreate( firstUserSession, ANOTHER_QUIZ_NAME, VALID_DESCRIPTION);
+    res = reqQuizCreate(firstUserSession, ANOTHER_QUIZ_NAME, VALID_DESCRIPTION);
     firstQuiz2 = (res.body as QuizIdReturn).quizId;
 
-    res = reqAuthRegister( ANOTHER_VALID_EMAIL, VALID_PASSWORD, VALID_USER_NAME, VALID_USER_LAST_NAME);
+    res = reqAuthRegister(ANOTHER_VALID_EMAIL, VALID_PASSWORD, VALID_USER_NAME, VALID_USER_LAST_NAME);
     secondUserSession = (res.body as AuthSuccess).session;
 
-    res = reqQuizCreate( secondUserSession, QUIZ_NAME2, VALID_DESCRIPTION);
+    res = reqQuizCreate(secondUserSession, QUIZ_NAME2, VALID_DESCRIPTION);
     secondQuiz1 = (res.body as QuizIdReturn).quizId;
 
     // firstUserSession has quizzes: firstQuiz1, firstQuiz12
@@ -68,7 +68,7 @@ describe('Tests for reqQuizRemove', () => {
     test('Remove the only quiz so QuizList shows an empty list', () => {
       let res = reqQuizRemove(secondUserSession, secondQuiz1);
       expect(res.statusCode).toStrictEqual(HTTP_STATUS.OK);
-      
+
       res = reqQuizList(secondUserSession);
       expect(res.body).toStrictEqual({
         quizzes: []
@@ -172,7 +172,7 @@ describe('Tests for reqQuizRemove', () => {
 
       // Attempt to remove the quiz via v2
       const res = reqQuizRemove(firstUserSession, firstQuiz1);
-      
+
       expect(res.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
       expect(res.body).toStrictEqual({
         error: ERROR_TYPES.ACTIVE_GAME_EXISTS,

@@ -27,25 +27,21 @@ const GENERIC_WRONG_PASSWORD = 'wrongPassword';
 
 // Test cases for GET /v1/admin/user/details
 describe('GET /v1/admin/user/details: reqUserDetails', () => {
+  // Define universal variables
+  let session: string;
+
   // Reset the state of the application
   beforeEach(() => {
     reqClear();
+
+    const registrationResult = reqAuthRegister(USER_ONE.email, USER_ONE.password, USER_ONE.nameFirst, USER_ONE.nameLast);
+    session = (registrationResult.body as AuthSuccess).session;
   });
 
   // Success Case Tests
   describe('Success Case Tests', () => {
     // Basic retrieval with correct details
     test('Returns the correct user details immediately after registration', () => {
-      // Register new user
-      const registrationResult = reqAuthRegister(
-        USER_ONE.email,
-        USER_ONE.password,
-        USER_ONE.nameFirst,
-        USER_ONE.nameLast
-      );
-
-      const session = (registrationResult.body as AuthSuccess).session;
-
       // Pass the session to reqUserDetails
       const detailsRes = reqUserDetails(session);
 
@@ -66,16 +62,6 @@ describe('GET /v1/admin/user/details: reqUserDetails', () => {
 
     // Correct numSuccessfulLogins Count
     test('Correctly increments numSuccessfulLogins after multiple logins', () => {
-      // Register new user
-      const registrationResult = reqAuthRegister(
-        USER_ONE.email,
-        USER_ONE.password,
-        USER_ONE.nameFirst,
-        USER_ONE.nameLast
-      );
-
-      const session = (registrationResult.body as AuthSuccess).session;
-
       // Fetch user details
       let detailsRes = reqUserDetails(session);
       let detailsBody = detailsRes.body as UserDetails;
@@ -96,16 +82,6 @@ describe('GET /v1/admin/user/details: reqUserDetails', () => {
 
     // Correct numFailedPasswordsSinceLastLogin tracking & reset
     test('Tracks failed login attempts and resets the count on successful login', () => {
-      // Register new user
-      const registrationResult = reqAuthRegister(
-        USER_ONE.email,
-        USER_ONE.password,
-        USER_ONE.nameFirst,
-        USER_ONE.nameLast
-      );
-
-      const session = (registrationResult.body as AuthSuccess).session;
-
       // Fetch user details
       let detailsRes = reqUserDetails(session);
       let detailsBody = detailsRes.body as UserDetails;
@@ -133,27 +109,13 @@ describe('GET /v1/admin/user/details: reqUserDetails', () => {
 
     // Data isolation between users
     test('Maintains data isolation between different users', () => {
-      // Create two new users
-      const registrationResultOne = reqAuthRegister(
-        USER_ONE.email,
-        USER_ONE.password,
-        USER_ONE.nameFirst,
-        USER_ONE.nameLast
-      );
-      const sessionOne = (registrationResultOne.body as AuthSuccess).session;
-
-      const registrationResultTwo = reqAuthRegister(
-        USER_TWO.email,
-        USER_TWO.password,
-        USER_TWO.nameFirst,
-        USER_TWO.nameLast
-      );
+      const registrationResultTwo = reqAuthRegister(USER_TWO.email, USER_TWO.password, USER_TWO.nameFirst, USER_TWO.nameLast);
       const sessionTwo = (registrationResultTwo.body as AuthSuccess).session;
 
       // Do a failed login attempt for User One
       reqAuthLogin(USER_ONE.email, GENERIC_WRONG_PASSWORD);
 
-      const detailsOne = reqUserDetails(sessionOne);
+      const detailsOne = reqUserDetails(session);
       const detailsTwo = reqUserDetails(sessionTwo);
 
       // Check that User One's failed login count is 1
@@ -222,15 +184,6 @@ describe('GET /v1/admin/user/details: reqUserDetails', () => {
 
     // UNAUTHORISED error for token used after calling clear()
     test('Returns a 401 error for a session used after calling clear()', () => {
-      // Register new user and get their session from the response body
-      const registrationResult = reqAuthRegister(
-        USER_ONE.email,
-        USER_ONE.password,
-        USER_ONE.nameFirst,
-        USER_ONE.nameLast
-      );
-      const session = (registrationResult.body as AuthSuccess).session;
-
       // Invalidate all data by sending an HTTP request
       reqClear();
 
