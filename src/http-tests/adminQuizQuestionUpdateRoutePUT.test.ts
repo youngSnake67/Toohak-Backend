@@ -6,7 +6,6 @@ import {
   reqQuizQuestionUpdate,
   reqQuizInfo
 } from './wrappers';
-
 import {
   AuthSuccess,
   QuizIdReturn,
@@ -118,6 +117,7 @@ describe('PUT /v1/admin/quiz/:quizid/question/:questionid', () => {
   // --- 401 UNAUTHORISED ---
   test('Returns UNAUTHORISED when session header is missing', () => {
     const response = reqQuizQuestionUpdate('', quizId, questionId, UPDATED_QUESTION_BODY);
+
     expect(response.statusCode).toBe(HTTP_STATUS.UNAUTHORISED);
     expect(response.body).toStrictEqual({
       error: ERROR_TYPES.UNAUTHORISED,
@@ -221,6 +221,7 @@ describe('PUT /v1/admin/quiz/:quizid/question/:questionid', () => {
       }],
     ])('Returns INVALID_ANSWERS when %s', (desc, body) => {
       const res = reqQuizQuestionUpdate(session, quizId, questionId, body);
+
       expect(res.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
       expect(res.body).toStrictEqual({ error: ERROR_TYPES.INVALID_ANSWERS, message: expect.any(String) });
     });
@@ -231,6 +232,7 @@ describe('PUT /v1/admin/quiz/:quizid/question/:questionid', () => {
       ['total timeLimit exceeds 180', { ...UPDATED_QUESTION_BODY, timeLimit: 181 }],
     ])('Returns INVALID_TIMELIMIT when %s', (desc, body) => {
       const res = reqQuizQuestionUpdate(session, quizId, questionId, body);
+
       expect(res.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
       expect(res.body).toStrictEqual({ error: ERROR_TYPES.INVALID_TIMELIMIT, message: expect.any(String) });
     });
@@ -242,6 +244,7 @@ describe('PUT /v1/admin/quiz/:quizid/question/:questionid', () => {
       ['invalid protocol', { ...UPDATED_QUESTION_BODY, thumbnailUrl: 'ftp://example.com/img.jpg' }],
     ])('Returns INVALID_THUMBNAIL when %s', (desc, body) => {
       const res = reqQuizQuestionUpdate(session, quizId, questionId, body);
+      
       expect(res.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
       expect(res.body).toStrictEqual({ error: ERROR_TYPES.INVALID_THUMBNAIL, message: expect.any(String) });
     });
