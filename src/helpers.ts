@@ -1,8 +1,71 @@
 import { getData } from './dataStore';
 import validator from 'validator';
-import { StoredUser, StoredQuiz } from './interfaces';
+import { StoredUser, StoredQuiz, StoredGame, Player } from './interfaces';
 import { ToohakError } from './toohakError';
 import { ERROR_TYPES, ERROR_MESSAGES, VALIDATION, VALID_COLOURS, NameType } from './constants';
+import randomInteger from 'random-int';
+
+/**
+ * Returns the current time as a Unix timestamp in seconds.
+ *
+ * @returns {number} - The current Unix timestamp.
+ */
+export function getCurrentUnixTimestamp(): number {
+  return Math.floor(Date.now() / 1000);
+}
+
+/**
+ * Generates a random player name with 5 unique letters and 3 unique digits.
+ * Ensures the generated name is unique among existing player names.
+ *
+ * @param {string[]} existingNames - Array of existing player names to avoid duplicates.
+ * @returns {string} - A unique random name in the format [5 letters][3 numbers].
+ */
+export function generateRandomName(existingNames: string[]): string {
+  const letters = 'abcdefghijklmnopqrstuvwxyz';
+
+  let uniqueName = '';
+  let found = false;
+
+  while (!found) {
+    // Pick unique letters
+    const letterArr: string[] = [];
+
+    while (letterArr.length < VALIDATION.PLAYER.NAME_LETTER_COUNT) {
+      // get the random letter
+      const alphabetNumber = randomInteger(
+        VALIDATION.PLAYER.NAME_LETTER_MIN_INDEX,
+        VALIDATION.PLAYER.NAME_LETTER_MAX_INDEX
+      );
+      const letter = letters[alphabetNumber];
+
+      if (!letterArr.includes(String(letter))) {
+        letterArr.push(String(letter));
+      }
+    }
+
+    // Pick unique numbers
+    const numArr: string[] = [];
+    while (numArr.length < VALIDATION.PLAYER.NAME_DIGIT_COUNT) {
+      const number = randomInteger(
+        VALIDATION.PLAYER.NAME_DIGIT_MIN,
+        VALIDATION.PLAYER.NAME_DIGIT_MAX
+      );
+
+      if (!numArr.includes(String(number))) {
+        numArr.push(String(number));
+      }
+    }
+
+    const name = letterArr.join('') + numArr.join('');
+    if (!existingNames.includes(name)) {
+      uniqueName = name;
+      found = true;
+    }
+  }
+
+  return uniqueName;
+}
 
 /**
  * Generates a specified number of unique, random colours from the valid set.
@@ -220,10 +283,23 @@ export function validateQuestionBody(
 }
 
 /**
- * Returns the current time as a Unix timestamp in seconds.
+ * Finds a player and the game they belong to based on their player ID.
  *
- * @returns {number} - The current Unix timestamp.
+ * @param {number} playerId - The ID of the player to find.
+ * @throws {ToohakError} If the player ID does not correspond to any player in any game.
+ * @returns {{ game: StoredGame, player: Player }} - An object containing the game and player.
  */
-export function getCurrentUnixTimestamp(): number {
-  return Math.floor(Date.now() / 1000);
+export function findGameAndPlayer(playerId: number): { game: StoredGame, player: Player } {
+  // Fetch data
+  const data = getData();
+
+  for (const game of data.games) {
+    const player = game.players.find(p => p.playerId === playerId);
+    
+    if (player) {
+      return { game, player };
+    }
+  }
+  // If the loop completes without finding the player
+  throw new ToohakError(ERROR_TYPES.INVALID_PLAYER_ID, ERROR_MESSAGES.PLAYER_ID_INVALID);
 }

@@ -3,61 +3,11 @@ import { ToohakError } from './toohakError';
 import { ERROR_TYPES, VALIDATION, GAME_STATES, ERROR_MESSAGES } from './constants';
 import { Player, DataStore, PlayerQuestionInfo, StoredGame, StoredQuestion, PublicAnswerOption, EmptyObject, PlayerAnswer, FinalResults, QuestionResult, UserRank } from './interfaces';
 import { saveData } from './other';
-import { getCurrentUnixTimestamp } from './helpers';
-import randomInteger from 'random-int';
-
-/**
- * Generates a random player name with 5 unique letters and 3 unique digits.
- * Ensures the generated name is unique among existing player names.
- *
- * @param {string[]} existingNames - Array of existing player names to avoid duplicates.
- * @returns {string} - A unique random name in the format [5 letters][3 numbers].
- */
-function generateRandomName(existingNames: string[]): string {
-  const letters = 'abcdefghijklmnopqrstuvwxyz';
-
-  let uniqueName = '';
-  let found = false;
-
-  while (!found) {
-    // Pick unique letters
-    const letterArr: string[] = [];
-
-    while (letterArr.length < VALIDATION.PLAYER.NAME_LETTER_COUNT) {
-      // get the random letter
-      const alphabetNumber = randomInteger(
-        VALIDATION.PLAYER.NAME_LETTER_MIN_INDEX,
-        VALIDATION.PLAYER.NAME_LETTER_MAX_INDEX
-      );
-      const letter = letters[alphabetNumber];
-
-      if (!letterArr.includes(String(letter))) {
-        letterArr.push(String(letter));
-      }
-    }
-
-    // Pick unique numbers
-    const numArr: string[] = [];
-    while (numArr.length < VALIDATION.PLAYER.NAME_DIGIT_COUNT) {
-      const number = randomInteger(
-        VALIDATION.PLAYER.NAME_DIGIT_MIN,
-        VALIDATION.PLAYER.NAME_DIGIT_MAX
-      );
-
-      if (!numArr.includes(String(number))) {
-        numArr.push(String(number));
-      }
-    }
-
-    const name = letterArr.join('') + numArr.join('');
-    if (!existingNames.includes(name)) {
-      uniqueName = name;
-      found = true;
-    }
-  }
-
-  return uniqueName;
-}
+import { 
+  getCurrentUnixTimestamp, 
+  generateRandomName,
+  findGameAndPlayer, 
+} from './helpers';
 
 /**
  * Allow a guest player to join a game session.
@@ -119,24 +69,8 @@ function playerJoin(gameId: number, playerName: string): { playerId: number } {
 }
 
 export function playerGuestStatus(playerid: number) {
-  // access datastore
-  const data = getData();
-
-  let playerGame: StoredGame | undefined;
-  let player: Player | undefined;
-
-  for (const game of data.games) {
-    player = game.players.find(p => p.playerId === playerid);
-
-    if (player) {
-      playerGame = game;
-      break;
-    }
-  }
-
-  if (!playerGame) {
-    throw new ToohakError(ERROR_TYPES.INVALID_PLAYER_ID, `Player with ID ${playerid} does not exist`);
-  }
+  // Find and validate existence of player in existing games
+  const { game: playerGame, player } = findGameAndPlayer(playerid);
 
   return {
     state: playerGame.state,
@@ -159,23 +93,8 @@ export function playerGuestStatus(playerid: number) {
  * @returns {PlayerQuestionInfo} - The question object with answer options (without correctness).
  */
 function playerQuestionInfo(playerId: number, questionPosition: number): PlayerQuestionInfo {
-  const data: DataStore = getData();
-
-  // Find the player and their game
-  let playerGame: StoredGame | undefined;
-  let playerObj: Player | undefined;
-
-  for (const game of data.games) {
-    playerObj = game.players.find(p => p.playerId === playerId);
-    if (playerObj) {
-      playerGame = game;
-      break;
-    }
-  }
-
-  if (!playerObj || !playerGame) {
-    throw new ToohakError(ERROR_TYPES.INVALID_PLAYER_ID, ERROR_MESSAGES.PLAYER_ID_INVALID);
-  }
+  // Find and validate existence of player in existing games
+  const { game: playerGame, player } = findGameAndPlayer(playerId);
 
   // Check game state
   const invalidStates = [
@@ -227,30 +146,9 @@ function playerQuestionInfo(playerId: number, questionPosition: number): PlayerQ
  *                       game is not in QUESTION_OPEN state, or answer IDs are invalid.
  * @returns {EmptyObject} - An empty object on success.
  */
-function playerSubmitAnswer(
-  playerId: number,
-  questionPosition: number,
-  answerIds: number[]
-): EmptyObject {
-  const data: DataStore = getData();
-
-  // Find the player across all games
-  let targetGame: StoredGame | undefined;
-  let targetPlayer: Player | undefined;
-
-  for (const game of data.games) {
-    const player = game.players.find(p => p.playerId === playerId);
-    if (player) {
-      targetGame = game;
-      targetPlayer = player;
-      break;
-    }
-  }
-
-  // Validation 1: Check if player ID exists
-  if (!targetPlayer || !targetGame) {
-    throw new ToohakError(ERROR_TYPES.INVALID_PLAYER_ID, ERROR_MESSAGES.PLAYER_ID_INVALID);
-  }
+function playerSubmitAnswer(playerId: number, questionPosition: number, answerIds: number[]): EmptyObject {
+  // Find and validate existence of player in existing games
+  const { game: targetGame, player: targetPlayer } = findGameAndPlayer(playerId);
 
   // Validation 2: Check if game is in QUESTION_OPEN state (check state before position)
   if (targetGame.state !== GAME_STATES.QUESTION_OPEN) {
@@ -329,26 +227,9 @@ function playerSubmitAnswer(
  * @returns {QuestionResult} -  object containing the total results for the question
  */
 function playerQuestionResults(playerId: number, questionPosition: number): QuestionResult {
-  // Fetch data
-  const data = getData();
-
-  // Initialise validity variables
-  let gameWithPlayer = null;
-  let player = null;
-
-  // Find the game and the player within that game
-  for (const game of data.games) {
-    const foundPlayer = game.players.find(p => p.playerId === playerId);
-
-    if (foundPlayer) {
-      gameWithPlayer = game;
-      player = foundPlayer;
-      // Error handling for player id does not exist
-    }
-  }
-  if (!gameWithPlayer || !player) {
-    throw new ToohakError(ERROR_TYPES.INVALID_PLAYER_ID, ERROR_MESSAGES.PLAYER_ID_INVALID);
-  }
+  // Iterate through games and find player
+  // Error handle if player not found
+  const { game: gameWithPlayer, player } = findGameAndPlayer(playerId);
 
   const questionIndex = questionPosition - 1;
 
@@ -426,21 +307,8 @@ function playerQuestionResults(playerId: number, questionPosition: number): Ques
  * @returns {FinalResults} - object containing the final ranked scores and question summaries
  */
 function playerResults(playerId: number): FinalResults {
-  // Fetch data
-  const data = getData();
-
-  // Find the game containing the player with the given playerId
-  let gameWithPlayer = null;
-  for (const game of data.games) {
-    if (game.players.some(p => p.playerId === playerId)) {
-      gameWithPlayer = game;
-      break;
-    }
-  }
-  // Error handling for valid or invalid Player id
-  if (!gameWithPlayer) {
-    throw new ToohakError(ERROR_TYPES.INVALID_PLAYER_ID, ERROR_MESSAGES.PLAYER_ID_INVALID);
-  }
+  // Find and validate existence of player in existing games
+  const { game: gameWithPlayer, player } = findGameAndPlayer(playerId);
 
   // Error handling, validate game state
   if (gameWithPlayer.state !== GAME_STATES.FINAL_RESULTS) {
