@@ -106,6 +106,7 @@ export const VALIDATION = {
     NAME_LETTER_MAX_INDEX: 25,
     NAME_DIGIT_MIN: 0,
     NAME_DIGIT_MAX: 9,
+    NAME_REGEX: /^[a-zA-Z0-9 ]+$/,
   }
 };
 
