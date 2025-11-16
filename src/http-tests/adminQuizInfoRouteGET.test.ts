@@ -36,8 +36,7 @@ const INVALID_QUIZ_ID = 9999;
 describe('GET /v1/admin/quiz/:quizid', () => {
   // Reset state before each test
   beforeEach(() => {
-    const res = reqClear();
-    expect(res.statusCode).toStrictEqual(HTTP_STATUS.OK);
+    reqClear();
   });
 
   // Success Cases

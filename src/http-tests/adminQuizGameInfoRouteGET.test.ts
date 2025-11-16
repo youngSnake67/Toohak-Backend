@@ -1,11 +1,11 @@
-import { 
-  reqQuizCreate, 
-  reqAuthRegister, 
-  reqClear, 
-  reqQuizQuestionCreate, 
-  reqPlayerJoin, 
-  reqQuizGameStart, 
-  reqQuizGameStateUpdate, 
+import {
+  reqQuizCreate,
+  reqAuthRegister,
+  reqClear,
+  reqQuizQuestionCreate,
+  reqPlayerJoin,
+  reqQuizGameStart,
+  reqQuizGameStateUpdate,
   reqQuizGameInfo,
   reqQuizThumbnailUpdate
 } from './wrappers';
@@ -52,18 +52,18 @@ const QUIZ_THUMBNAIL = 'http://example.com/mars.jpg';
 
 describe('Tests for GET /v1/admin/quiz/:quizid/game/:gameid', () => {
   // Define universal variables
-  let firstUserSession: string
+  let firstUserSession: string;
   let noQuizSession: string;
 
-  let firstQuiz1: number
-  let quiz1Question1: number
+  let firstQuiz1: number;
+  let quiz1Question1: number;
 
   let firstQuiz2: number;
-  let quiz2Question1: number
-  let quiz2Question2: number
+  let quiz2Question1: number;
+  let quiz2Question2: number;
 
-  let firstActiveGame: number
-  let secondActiveGame: number
+  let firstActiveGame: number;
+  let secondActiveGame: number;
   let firstActiveGame2: number;
 
   // Set up game state before each test

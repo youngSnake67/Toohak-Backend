@@ -1,11 +1,11 @@
-import { 
-  reqClear, 
-  reqAuthRegister, 
-  reqQuizCreate, 
-  reqQuizQuestionCreate, 
-  reqQuizGameStart, 
-  reqQuizGameStateUpdate, 
-  reqQuizGameInfo 
+import {
+  reqClear,
+  reqAuthRegister,
+  reqQuizCreate,
+  reqQuizQuestionCreate,
+  reqQuizGameStart,
+  reqQuizGameStateUpdate,
+  reqQuizGameInfo
 } from './wrappers';
 import { HTTP_STATUS, ERROR_TYPES, GAME_ACTIONS, GAME_STATES } from '../constants';
 import slync from 'slync';
@@ -75,7 +75,7 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid}', () => {
 
     beforeEach(() => {
       // Register user and create quiz with questions
-      const registrationResult = reqAuthRegister( USER_ONE.email, USER_ONE.password, USER_ONE.nameFirst, USER_ONE.nameLast);
+      const registrationResult = reqAuthRegister(USER_ONE.email, USER_ONE.password, USER_ONE.nameFirst, USER_ONE.nameLast);
       sessionOne = (registrationResult.body as { session: string }).session;
 
       const quizResult = reqQuizCreate(sessionOne, QUIZ_ONE.name, QUIZ_ONE.description);
@@ -103,7 +103,7 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid}', () => {
     // Fails with a HTTP_STATUS.FORBIDDEN FORBIDDEN error if the user provides a valid session but tries to update a game for a quiz they do not own
     test('Returns HTTP_STATUS.FORBIDDEN when user does not own the quiz', () => {
       // Create a second user
-      const registrationResultTwo = reqAuthRegister( USER_TWO.email, USER_TWO.password, USER_TWO.nameFirst, USER_TWO.nameLast);
+      const registrationResultTwo = reqAuthRegister(USER_TWO.email, USER_TWO.password, USER_TWO.nameFirst, USER_TWO.nameLast);
       const sessionTwo = (registrationResultTwo.body as { session: string }).session;
 
       const result = reqQuizGameStateUpdate(sessionTwo, quizIdOne, gameIdOne, GAME_ACTIONS.END);
@@ -124,7 +124,7 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid}', () => {
 
     beforeEach(() => {
       // Register user and create quiz with questions
-      const registrationResult = reqAuthRegister( USER_ONE.email, USER_ONE.password, USER_ONE.nameFirst, USER_ONE.nameLast);
+      const registrationResult = reqAuthRegister(USER_ONE.email, USER_ONE.password, USER_ONE.nameFirst, USER_ONE.nameLast);
       sessionOne = (registrationResult.body as { session: string }).session;
 
       const quizResult = reqQuizCreate(sessionOne, QUIZ_ONE.name, QUIZ_ONE.description);
@@ -169,7 +169,7 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid}', () => {
 
     beforeEach(() => {
       // Register user and create quiz with questions
-      const registrationResult = reqAuthRegister( USER_ONE.email, USER_ONE.password, USER_ONE.nameFirst, USER_ONE.nameLast);
+      const registrationResult = reqAuthRegister(USER_ONE.email, USER_ONE.password, USER_ONE.nameFirst, USER_ONE.nameLast);
       sessionOne = (registrationResult.body as { session: string }).session;
 
       const quizResult = reqQuizCreate(sessionOne, QUIZ_ONE.name, QUIZ_ONE.description);
@@ -296,7 +296,7 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid}', () => {
 
     beforeEach(() => {
       // Register user and create quiz with questions
-      const registrationResult = reqAuthRegister( USER_ONE.email, USER_ONE.password, USER_ONE.nameFirst, USER_ONE.nameLast);
+      const registrationResult = reqAuthRegister(USER_ONE.email, USER_ONE.password, USER_ONE.nameFirst, USER_ONE.nameLast);
       sessionOne = (registrationResult.body as { session: string }).session;
 
       const quizResult = reqQuizCreate(sessionOne, QUIZ_ONE.name, QUIZ_ONE.description);
@@ -479,7 +479,7 @@ describe('PUT /v1/admin/quiz/{quizid}/game/{gameid}', () => {
     beforeEach(() => {
       reqClear();
       // Register user and create quiz with questions
-      const registrationResult = reqAuthRegister( USER_ONE.email, USER_ONE.password, USER_ONE.nameFirst, USER_ONE.nameLast);
+      const registrationResult = reqAuthRegister(USER_ONE.email, USER_ONE.password, USER_ONE.nameFirst, USER_ONE.nameLast);
       sessionOne = (registrationResult.body as { session: string }).session;
 
       const quizResult = reqQuizCreate(sessionOne, QUIZ_ONE.name, QUIZ_ONE.description);

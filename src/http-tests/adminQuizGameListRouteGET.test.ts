@@ -1,12 +1,12 @@
-import { 
-  reqQuizCreate, 
-  reqAuthRegister, 
-  reqClear, 
-  reqQuizGameList, 
-  reqQuizQuestionCreate, 
-  reqPlayerJoin, 
-  reqQuizGameStart, 
-  reqQuizGameStateUpdate 
+import {
+  reqQuizCreate,
+  reqAuthRegister,
+  reqClear,
+  reqQuizGameList,
+  reqQuizQuestionCreate,
+  reqPlayerJoin,
+  reqQuizGameStart,
+  reqQuizGameStateUpdate
 } from './wrappers';
 import { AuthSuccess, GameIdReturn, QuizGameList, QuizIdReturn } from '../interfaces';
 import { HTTP_STATUS, ERROR_TYPES, GAME_ACTIONS, GAME_STATES } from '../constants';
@@ -43,21 +43,21 @@ const VALID_QUESTION_BODY = {
 // Test suite for the reqQuizGameList function
 describe('Tests for GET /v1/admin/quiz/:quizid/games', () => {
   // Define state variables to be used across tests
-  let firstUserSession: string
-  let firstQuiz1: number
+  let firstUserSession: string;
+  let firstQuiz1: number;
   let firstQuiz2: number;
-  
-  let firstActiveGame: number
-  let firstActiveGame2: number
-  let firstActiveGame3: number
+
+  let firstActiveGame: number;
+  let firstActiveGame2: number;
+  let firstActiveGame3: number;
   let firstInactiveGame: number;
 
-  let firstInactiveGame2: number
-  let firstInactiveGame3: number
+  let firstInactiveGame2: number;
+  let firstInactiveGame3: number;
   let emptyQuiz: number;
 
-  let secondInactiveGame: number
-  let secondInactiveGame2: number
+  let secondInactiveGame: number;
+  let secondInactiveGame2: number;
   let secondActiveGame: number;
 
   // This block runs before each test to set up game state
@@ -66,13 +66,13 @@ describe('Tests for GET /v1/admin/quiz/:quizid/games', () => {
     reqClear();
 
     // Register a primary user who will own quizzes
-    let res = reqAuthRegister( VALID_EMAIL, VALID_PASSWORD, VALID_USER_NAME, VALID_USER_LAST_NAME);
+    let res = reqAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_USER_NAME, VALID_USER_LAST_NAME);
     firstUserSession = (res.body as AuthSuccess).session;
 
     // Create first quiz for the primary user
-    res = reqQuizCreate( firstUserSession, QUIZ_NAME, VALID_DESCRIPTION);
+    res = reqQuizCreate(firstUserSession, QUIZ_NAME, VALID_DESCRIPTION);
     firstQuiz1 = (res.body as QuizIdReturn).quizId;
-    res = reqQuizQuestionCreate(firstUserSession, firstQuiz1, VALID_QUESTION_BODY);
+    reqQuizQuestionCreate(firstUserSession, firstQuiz1, VALID_QUESTION_BODY);
 
     // Define states for first quiz
     // update the states of each active game to various states
@@ -105,10 +105,10 @@ describe('Tests for GET /v1/admin/quiz/:quizid/games', () => {
     reqQuizGameStateUpdate(firstUserSession, firstQuiz1, firstInactiveGame3, GAME_STATES.END);
 
     // Create a second quiz for the primary user
-    res = reqQuizCreate( firstUserSession, QUIZ_NAME2, VALID_DESCRIPTION);
+    res = reqQuizCreate(firstUserSession, QUIZ_NAME2, VALID_DESCRIPTION);
     firstQuiz2 = (res.body as QuizIdReturn).quizId;
 
-    res = reqQuizQuestionCreate(firstUserSession, firstQuiz2, VALID_QUESTION_BODY);
+    reqQuizQuestionCreate(firstUserSession, firstQuiz2, VALID_QUESTION_BODY);
 
     res = reqQuizGameStart(firstUserSession, firstQuiz2, { autoStartNum: 1 });
     secondActiveGame = (res.body as GameIdReturn).gameId;
@@ -121,7 +121,7 @@ describe('Tests for GET /v1/admin/quiz/:quizid/games', () => {
     secondInactiveGame2 = (res.body as GameIdReturn).gameId;
     reqQuizGameStateUpdate(firstUserSession, firstQuiz2, secondInactiveGame2, GAME_STATES.END);
 
-    res = reqQuizCreate( firstUserSession, QUIZ_NAME3, VALID_DESCRIPTION);
+    res = reqQuizCreate(firstUserSession, QUIZ_NAME3, VALID_DESCRIPTION);
     emptyQuiz = (res.body as QuizIdReturn).quizId;
 
     // At this point:
@@ -198,7 +198,6 @@ describe('Tests for GET /v1/admin/quiz/:quizid/games', () => {
         ].sort((a, b) => a - b)
       );
 
-
       const secondList = reqQuizGameList(firstUserSession, firstQuiz1);
 
       expect(secondList.statusCode).toStrictEqual(HTTP_STATUS.OK);
@@ -222,7 +221,7 @@ describe('Tests for GET /v1/admin/quiz/:quizid/games', () => {
     test('quizId does not belong to the current user', () => {
       // Use a non-existent quiz ID and expect an FORBIDDEN error
       const res = reqQuizGameList(firstUserSession, NON_EXISTENT_QUIZ_ID);
-      
+
       expect(res.statusCode).toStrictEqual(HTTP_STATUS.FORBIDDEN);
       expect(res.body).toStrictEqual({
         error: ERROR_TYPES.INVALID_QUIZ_ID,

@@ -33,7 +33,7 @@ const EMPTY = {
   nameLast: 'Quiz',
   nameQuiz: 'Empty Quiz',
   descriptionQuiz: 'no questions',
-}
+};
 
 const QUIZ = {
   name: 'General Knowledge Quiz',
@@ -42,7 +42,7 @@ const QUIZ = {
 const OTHER_QUIZ = {
   name: 'Meow',
   description: 'No meows allowed',
-}
+};
 
 const VALID_QUESTION_BODY = {
   question: 'What is 2 + 2?',
@@ -186,7 +186,7 @@ describe('POST /v1/admin/quiz/{quizid}/game/start: reqQuizGameStart', () => {
 
       // The 11th should fail
       const failRes = reqQuizGameStart(session, quizId, { autoStartNum: 1 });
-      
+
       expect(failRes.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
       expect(failRes.body).toStrictEqual({
         error: ERROR_TYPES.MAX_ACTIVE_GAMES,

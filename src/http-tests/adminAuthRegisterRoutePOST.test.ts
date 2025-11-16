@@ -198,7 +198,7 @@ describe('POST /v1/admin/auth/register', () => {
 
   test('Returns error when last name is longer than 20 characters', () => {
     const res = reqAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_FIRST_NAME, LONG_LAST_NAME);
-    
+
     expect(res.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
     expect(res.body).toStrictEqual({
       error: ERROR_TYPES.INVALID_LAST_NAME,
