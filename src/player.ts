@@ -1,12 +1,13 @@
 import { getData } from './dataStore';
 import { ToohakError } from './toohakError';
 import { ERROR_TYPES, VALIDATION, GAME_STATES, ERROR_MESSAGES } from './constants';
-import { Player, DataStore, PlayerQuestionInfo, StoredGame, StoredQuestion, PublicAnswerOption, EmptyObject, PlayerAnswer, FinalResults, QuestionResult, UserRank } from './interfaces';
+import { Player, PlayerQuestionInfo, StoredQuestion, PublicAnswerOption, EmptyObject, PlayerAnswer, FinalResults, QuestionResult } from './interfaces';
 import { saveData } from './other';
-import { 
-  getCurrentUnixTimestamp, 
+import {
+  getCurrentUnixTimestamp,
   generateRandomName,
-  findGameAndPlayer, 
+  findGameAndPlayer,
+  calculateFinalRankings,
 } from './helpers';
 
 /**
@@ -70,7 +71,7 @@ function playerJoin(gameId: number, playerName: string): { playerId: number } {
 
 export function playerGuestStatus(playerid: number) {
   // Find and validate existence of player in existing games
-  const { game: playerGame, player } = findGameAndPlayer(playerid);
+  const { game: playerGame } = findGameAndPlayer(playerid);
 
   return {
     state: playerGame.state,
@@ -94,7 +95,7 @@ export function playerGuestStatus(playerid: number) {
  */
 function playerQuestionInfo(playerId: number, questionPosition: number): PlayerQuestionInfo {
   // Find and validate existence of player in existing games
-  const { game: playerGame, player } = findGameAndPlayer(playerId);
+  const { game: playerGame } = findGameAndPlayer(playerId);
 
   // Check game state
   const invalidStates = [
@@ -229,7 +230,7 @@ function playerSubmitAnswer(playerId: number, questionPosition: number, answerId
 function playerQuestionResults(playerId: number, questionPosition: number): QuestionResult {
   // Iterate through games and find player
   // Error handle if player not found
-  const { game: gameWithPlayer, player } = findGameAndPlayer(playerId);
+  const { game: gameWithPlayer } = findGameAndPlayer(playerId);
 
   const questionIndex = questionPosition - 1;
 
@@ -308,14 +309,14 @@ function playerQuestionResults(playerId: number, questionPosition: number): Ques
  */
 function playerResults(playerId: number): FinalResults {
   // Find and validate existence of player in existing games
-  const { game: gameWithPlayer, player } = findGameAndPlayer(playerId);
+  const { game: gameWithPlayer } = findGameAndPlayer(playerId);
 
   // Error handling, validate game state
   if (gameWithPlayer.state !== GAME_STATES.FINAL_RESULTS) {
     throw new ToohakError(ERROR_TYPES.INCOMPATIBLE_GAME_STATE, ERROR_MESSAGES.INCOMPATIBLE_GAME_STATE);
   }
 
-  // Score and rank calculations - will probs put in helper function soon
+  // Score and rank calculations
   const playerScores = new Map<string, number>();
   gameWithPlayer.players.forEach(p => playerScores.set(p.name, 0));
 
@@ -366,13 +367,7 @@ function playerResults(playerId: number): FinalResults {
   });
 
   // Format the final user rankings
-  const usersRankedByScore: UserRank[] = Array.from(playerScores.entries()).map(([name, score]) => ({
-    playerName: name,
-    score: Math.round(score)
-  }));
-
-  // Sort users by score in descending order
-  usersRankedByScore.sort((a, b) => b.score - a.score);
+  const usersRankedByScore = calculateFinalRankings(playerScores);
 
   return {
     usersRankedByScore,

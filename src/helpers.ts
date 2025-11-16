@@ -1,6 +1,6 @@
 import { getData } from './dataStore';
 import validator from 'validator';
-import { StoredUser, StoredQuiz, StoredGame, Player } from './interfaces';
+import { StoredUser, StoredQuiz, StoredGame, Player, UserRank } from './interfaces';
 import { ToohakError } from './toohakError';
 import { ERROR_TYPES, ERROR_MESSAGES, VALIDATION, VALID_COLOURS, NameType } from './constants';
 import randomInteger from 'random-int';
@@ -286,20 +286,41 @@ export function validateQuestionBody(
  * Finds a player and the game they belong to based on their player ID.
  *
  * @param {number} playerId - The ID of the player to find.
+ *
  * @throws {ToohakError} If the player ID does not correspond to any player in any game.
+ *
  * @returns {{ game: StoredGame, player: Player }} - An object containing the game and player.
  */
-export function findGameAndPlayer(playerId: number): { game: StoredGame, player: Player } {
+export function findGameAndPlayer(playerId: number): { game: StoredGame; player: Player } {
   // Fetch data
   const data = getData();
 
   for (const game of data.games) {
     const player = game.players.find(p => p.playerId === playerId);
-    
+
     if (player) {
       return { game, player };
     }
   }
   // If the loop completes without finding the player
   throw new ToohakError(ERROR_TYPES.INVALID_PLAYER_ID, ERROR_MESSAGES.PLAYER_ID_INVALID);
+}
+
+/**
+ * Converts a map of player scores into a sorted array of ranked users as said in the task spec.
+ *
+ * @param {Map<string, number>} playerScores - A map where keys are player names and values are their scores
+ *
+ * @returns {UserRank[]} - A sorted array of players with their final scores.
+ */
+export function calculateFinalRankings(playerScores: Map<string, number>): UserRank[] {
+  const usersRankedByScore: UserRank[] = Array.from(playerScores.entries()).map(([name, score]) => ({
+    playerName: name,
+    score: Math.round(score)
+  }));
+
+  // Sort users by score in descending order
+  usersRankedByScore.sort((a, b) => b.score - a.score);
+
+  return usersRankedByScore;
 }
