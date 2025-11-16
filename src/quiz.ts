@@ -13,11 +13,7 @@ import {
   GameIdReturn,
   QuizGameList,
   GameStatusReturn,
-  FinalResults,
-  UserRank,
-  QuestionResult,
-  PlayerAnswer,
-  Player,
+  FinalResults
 } from './interfaces';
 import {
   findAndVerifyQuizOwner,
@@ -26,6 +22,7 @@ import {
   validateQuestionBody,
   getRandomColours,
   getCurrentUnixTimestamp,
+  calculateGameResults,
 } from './helpers';
 import {
   ERROR_MESSAGES,
@@ -565,77 +562,8 @@ export function adminQuizGameResults(session: string | undefined, quizId: number
     throw new ToohakError(ERROR_TYPES.INCOMPATIBLE_GAME_STATE, ERROR_MESSAGES.INCOMPATIBLE_GAME_STATE);
   }
 
-  // Calculate Scores and Question Results
-  const playerScores: Map<string, number> = new Map(game.players.map(player => [player.name, 0]));
-  const questionResults: QuestionResult[] = [];
-
-  game.questions.forEach((question, index) => {
-    const questionPosition = index + 1;
-    const questionPoints = question.points;
-    const correctAnsIds = question.answerOptions.filter(a => a.correct).map(a => a.answerId).sort((a, b) => a - b);
-
-    // Find all player submissions for the current question
-    const submissions: { player: Player; answer: PlayerAnswer }[] = [];
-    game.players.forEach((player) => {
-      const answer = player.answers.find(answer => answer.questionPosition === questionPosition);
-      if (answer) {
-        submissions.push({ player, answer });
-      }
-    });
-
-    // Determine who answered correctly and calculate scores
-    const correctSubmissions = submissions.filter((sub) => {
-      const submittedAnsIds = [...sub.answer.answerIds].sort((a, b) => a - b);
-      return JSON.stringify(submittedAnsIds) === JSON.stringify(correctAnsIds);
-    });
-
-    // Sort correct submissions by time to determine rank for scoring
-    correctSubmissions.sort((a, b) => a.answer.submittedAt - b.answer.submittedAt);
-
-    correctSubmissions.forEach((sub, rankIndex) => {
-      const rank = rankIndex + 1;
-      const score = questionPoints * (1 / rank);
-      const currentScore = playerScores.get(sub.player.name) || 0;
-      playerScores.set(sub.player.name, currentScore + score);
-    });
-
-    // Calculate question-specific results for the final report
-    const playersCorrectList = correctSubmissions.map(sub => sub.player.name).sort();
-    const percentCorrect = Math.round((playersCorrectList.length / game.players.length) * 100);
-
-    // Calculate averageAnswerTime
-    let averageAnswerTime = 0;
-    if (submissions.length > 0 && game.questionOpenTimes[index]) {
-      const totalAnswerTime = submissions.reduce((sum, s) => sum + (s.answer.submittedAt - game.questionOpenTimes[index]), 0);
-      averageAnswerTime = Math.round(totalAnswerTime / submissions.length);
-    }
-
-    questionResults.push({
-      questionId: question.questionId,
-      playersCorrect: playersCorrectList,
-      averageAnswerTime: averageAnswerTime,
-      percentCorrect: percentCorrect,
-    });
-  });
-
-  // Format final player ranking - final scores are rounded
-  const usersRankedByScore: UserRank[] = Array.from(playerScores.entries()).map(([playerName, score]) => ({
-    playerName,
-    score: Math.round(score)
-  }));
-
-  // Sort by score then by name
-  usersRankedByScore.sort((a, b) => {
-    if (b.score !== a.score) {
-      return b.score - a.score;
-    }
-    return a.playerName.localeCompare(b.playerName);
-  });
-
-  return {
-    usersRankedByScore,
-    questionResults,
-  };
+  // All calculations are in this helper function
+  return calculateGameResults(game);
 }
 
 /**
