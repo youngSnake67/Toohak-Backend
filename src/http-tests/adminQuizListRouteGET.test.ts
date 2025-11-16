@@ -26,7 +26,7 @@ const VALID_DESCRIPTION = 'a very nice description';
 const NON_EXISTENT_USER_ID = 'ajhsbdkashdkasdfsndjf';
 
 // Test suite for the reqQuizList function
-describe('Tests for reqQuizList', () => {
+describe('Tests for GET /v1/admin/quiz/list route', () => {
   // Define state variables to be used across tests
   let firstUserSession: string, firstQuiz1: number, firstQuiz2: number, emptyUserId: string;
 
