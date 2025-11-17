@@ -2,8 +2,26 @@ import { getData } from './dataStore';
 import validator from 'validator';
 import { StoredUser, StoredQuiz, StoredGame, Player, UserRank, FinalResults, QuestionResult, PlayerAnswer } from './interfaces';
 import { ToohakError } from './toohakError';
-import { ERROR_TYPES, ERROR_MESSAGES, VALIDATION, VALID_COLOURS, NameType } from './constants';
+import { ERROR_TYPES, ERROR_MESSAGES, VALIDATION, VALID_COLOURS, NameType, GAME_ACTIONS } from './constants';
 import randomInteger from 'random-int';
+import { saveData } from './other';
+
+/**
+ * Clears any active timers for a game.
+ * Should be called when ending a game or transitioning to states where timers are not needed.
+ *
+ * @param {StoredGame} game - The game object whose timers should be cleared
+ */
+export function clearGameTimers(game: StoredGame): void {
+  if (game.countdownTimer) {
+    clearTimeout(game.countdownTimer);
+    game.countdownTimer = undefined;
+  }
+  if (game.questionTimer) {
+    clearTimeout(game.questionTimer);
+    game.questionTimer = undefined;
+  }
+}
 
 /**
  * Returns the current time as a Unix timestamp in seconds.
@@ -304,6 +322,192 @@ export function findGameAndPlayer(playerId: number): { game: StoredGame; player:
   }
   // If the loop completes without finding the player
   throw new ToohakError(ERROR_TYPES.INVALID_PLAYER_ID, ERROR_MESSAGES.PLAYER_ID_INVALID);
+}
+
+/**
+ * Automatically transitions from QUESTION_OPEN to QUESTION_CLOSE when time expires.
+ * This is the second of only two automatic transitions in the game.
+ * After this transition, the game WAITS for manual admin action (GO_TO_ANSWER).
+ *
+ * @param {number} gameId - The ID of the game to transition
+ */
+export function autoTransitionToQuestionClose(gameId: number): void {
+  const data = getData();
+  const game = data.games.find(g => g.gameId === gameId);
+
+  if (!game || game.state !== 'QUESTION_OPEN') {
+    // Game was ended or state changed before timer fired
+    return;
+  }
+
+  game.state = 'QUESTION_CLOSE';
+  game.questionTimer = undefined;
+  // Game now waits indefinitely at QUESTION_CLOSE until admin sends GO_TO_ANSWER
+  saveData();
+}
+
+/**
+ * Automatically transitions from QUESTION_COUNTDOWN to QUESTION_OPEN after 3 seconds.
+ * This is one of only two automatic transitions in the game.
+ *
+ * @param {number} gameId - The ID of the game to transition
+ */
+export function autoTransitionToQuestionOpen(gameId: number): void {
+  const data = getData();
+  const game = data.games.find(g => g.gameId === gameId);
+
+  if (!game || game.state !== 'QUESTION_COUNTDOWN') {
+    // Game was ended or state changed before timer fired
+    return;
+  }
+
+  game.state = 'QUESTION_OPEN';
+  game.questionOpenTimes.push(getCurrentUnixTimestamp());
+  game.countdownTimer = undefined;
+
+  // Now set up the automatic transition to QUESTION_CLOSE
+  const currentQuestion = game.questions[game.atQuestion - 1];
+  if (currentQuestion) {
+    game.questionTimer = setTimeout(() => {
+      autoTransitionToQuestionClose(gameId);
+    }, currentQuestion.timeLimit * 1000);
+  }
+
+  saveData();
+}
+
+/**
+ * Applies a state transition to a game based on the current state and action.
+ *
+ * This helper function implements the game state machine logic following these rules:
+ * - Only TWO transitions are automatic (timer-based):
+ *   1. QUESTION_COUNTDOWN -> QUESTION_OPEN (3 seconds)
+ *   2. QUESTION_OPEN -> QUESTION_CLOSE (question timeLimit)
+ * - ALL other transitions require manual admin actions
+ * - QUESTION_CLOSE is a hard stop that requires GO_TO_ANSWER action
+ *
+ * @param {StoredGame} game - The game object to update
+ * @param {string} action - The action to apply
+ *
+ * @throws {ToohakError} INCOMPATIBLE_GAME_STATE - If the action cannot be applied in the current state
+ */
+export function applyStateTransition(game: StoredGame, action: string): void {
+  const currentState = game.state;
+
+  // END action can be applied from any state - clear all timers
+  if (action === GAME_ACTIONS.END) {
+    clearGameTimers(game);
+    game.state = 'END';
+    return;
+  }
+
+  // GO_TO_FINAL_RESULTS can be applied from any state except END - clear all timers
+  if (action === GAME_ACTIONS.GO_TO_FINAL_RESULTS) {
+    if (currentState === 'END') {
+      throw new ToohakError(ERROR_TYPES.INCOMPATIBLE_GAME_STATE, ERROR_MESSAGES.INCOMPATIBLE_STATE_TRANSITION);
+    }
+    clearGameTimers(game);
+    game.state = 'FINAL_RESULTS';
+    game.atQuestion = 0;
+    return;
+  }
+
+  // Handle state-specific transitions
+  switch (currentState) {
+    case 'LOBBY':
+      // Manual transition: LOBBY -> QUESTION_COUNTDOWN
+      if (action === GAME_ACTIONS.NEXT_QUESTION) {
+        game.state = 'QUESTION_COUNTDOWN';
+        game.atQuestion = 1;
+
+        // Set up automatic 3-second timer to QUESTION_OPEN
+        game.countdownTimer = setTimeout(() => {
+          autoTransitionToQuestionOpen(game.gameId);
+        }, 3000);
+      } else {
+        throw new ToohakError(ERROR_TYPES.INCOMPATIBLE_GAME_STATE, ERROR_MESSAGES.INCOMPATIBLE_STATE_TRANSITION);
+      }
+      break;
+
+    case 'QUESTION_COUNTDOWN':
+      // Manual transition: SKIP_COUNTDOWN cancels timer and goes immediately to QUESTION_OPEN
+      if (action === GAME_ACTIONS.SKIP_COUNTDOWN) {
+        // Clear the countdown timer
+        if (game.countdownTimer) {
+          clearTimeout(game.countdownTimer);
+          game.countdownTimer = undefined;
+        }
+
+        game.state = 'QUESTION_OPEN';
+        game.questionOpenTimes.push(getCurrentUnixTimestamp());
+
+        // Set up automatic timer for question timeLimit to QUESTION_CLOSE
+        const currentQuestion = game.questions[game.atQuestion - 1];
+        if (currentQuestion) {
+          game.questionTimer = setTimeout(() => {
+            autoTransitionToQuestionClose(game.gameId);
+          }, currentQuestion.timeLimit * 1000);
+        }
+      } else {
+        throw new ToohakError(ERROR_TYPES.INCOMPATIBLE_GAME_STATE, ERROR_MESSAGES.INCOMPATIBLE_STATE_TRANSITION);
+      }
+      break;
+
+    case 'QUESTION_OPEN':
+      // Manual transition: GO_TO_ANSWER cancels question timer and goes to ANSWER_SHOW
+      if (action === GAME_ACTIONS.GO_TO_ANSWER) {
+        // Clear the question timer
+        if (game.questionTimer) {
+          clearTimeout(game.questionTimer);
+          game.questionTimer = undefined;
+        }
+        game.state = 'ANSWER_SHOW';
+      } else {
+        throw new ToohakError(ERROR_TYPES.INCOMPATIBLE_GAME_STATE, ERROR_MESSAGES.INCOMPATIBLE_STATE_TRANSITION);
+      }
+      break;
+
+    case 'QUESTION_CLOSE':
+      // Manual transition: GO_TO_ANSWER is the ONLY way to proceed from QUESTION_CLOSE
+      // This is the critical manual stop after automatic timer expiration
+      if (action === GAME_ACTIONS.GO_TO_ANSWER) {
+        game.state = 'ANSWER_SHOW';
+      } else {
+        throw new ToohakError(ERROR_TYPES.INCOMPATIBLE_GAME_STATE, ERROR_MESSAGES.INCOMPATIBLE_STATE_TRANSITION);
+      }
+      break;
+
+    case 'ANSWER_SHOW':
+      // Manual transition: NEXT_QUESTION goes to next question or final results
+      if (action === GAME_ACTIONS.NEXT_QUESTION) {
+        // Check if there are more questions
+        if (game.atQuestion < game.questions.length) {
+          // Move to the next question
+          game.state = 'QUESTION_COUNTDOWN';
+          game.atQuestion += 1;
+
+          // Set up automatic 3-second timer to QUESTION_OPEN
+          game.countdownTimer = setTimeout(() => {
+            autoTransitionToQuestionOpen(game.gameId);
+          }, 3000);
+        } else {
+          // No more questions, go to final results
+          game.state = 'FINAL_RESULTS';
+          game.atQuestion = 0;
+        }
+      } else {
+        throw new ToohakError(ERROR_TYPES.INCOMPATIBLE_GAME_STATE, ERROR_MESSAGES.INCOMPATIBLE_STATE_TRANSITION);
+      }
+      break;
+
+    case 'FINAL_RESULTS':
+      // From FINAL_RESULTS, only END action is valid (already handled above)
+      throw new ToohakError(ERROR_TYPES.INCOMPATIBLE_GAME_STATE, ERROR_MESSAGES.INCOMPATIBLE_STATE_TRANSITION);
+
+    case 'END':
+      // No transitions allowed from END state
+      throw new ToohakError(ERROR_TYPES.INCOMPATIBLE_GAME_STATE, ERROR_MESSAGES.INCOMPATIBLE_STATE_TRANSITION);
+  }
 }
 
 /**
