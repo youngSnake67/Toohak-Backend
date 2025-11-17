@@ -55,8 +55,6 @@ const INVALID_GAME_ID = -1;
  * @param quizId - Quiz id
  * @param gameId - Game id
  * @param numQuestions - Number of questions in the quiz
- *
- * @returns - nothing, is a void function
  */
 const advanceGameToFinalResults = (session: string, quizId: number, gameId: number, numQuestions: number) => {
   reqQuizGameStateUpdate(session, quizId, gameId, GAME_ACTIONS.GO_TO_ANSWER);
@@ -72,7 +70,7 @@ const advanceGameToFinalResults = (session: string, quizId: number, gameId: numb
 };
 
 // Success test cases
-describe('Success test cases', () => {
+describe('Success cases', () => {
   // Define universal variables
   let session: string;
   let quizId: number;
@@ -300,7 +298,7 @@ describe('Success test cases', () => {
   });
 });
 
-describe('Error test cases', () => {
+describe('Error cases', () => {
   // Define universal variables
   let session: string;
   let quizId: number;

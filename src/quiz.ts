@@ -13,11 +13,7 @@ import {
   GameIdReturn,
   QuizGameList,
   GameStatusReturn,
-  FinalResults,
-  UserRank,
-  QuestionResult,
-  PlayerAnswer,
-  Player,
+  FinalResults
 } from './interfaces';
 import {
   findAndVerifyQuizOwner,
@@ -26,6 +22,8 @@ import {
   validateQuestionBody,
   getRandomColours,
   getCurrentUnixTimestamp,
+  calculateGameResults,
+  applyStateTransition
 } from './helpers';
 import {
   ERROR_MESSAGES,
@@ -565,77 +563,8 @@ export function adminQuizGameResults(session: string | undefined, quizId: number
     throw new ToohakError(ERROR_TYPES.INCOMPATIBLE_GAME_STATE, ERROR_MESSAGES.INCOMPATIBLE_GAME_STATE);
   }
 
-  // Calculate Scores and Question Results
-  const playerScores: Map<string, number> = new Map(game.players.map(player => [player.name, 0]));
-  const questionResults: QuestionResult[] = [];
-
-  game.questions.forEach((question, index) => {
-    const questionPosition = index + 1;
-    const questionPoints = question.points;
-    const correctAnsIds = question.answerOptions.filter(a => a.correct).map(a => a.answerId).sort((a, b) => a - b);
-
-    // Find all player submissions for the current question
-    const submissions: { player: Player; answer: PlayerAnswer }[] = [];
-    game.players.forEach((player) => {
-      const answer = player.answers.find(answer => answer.questionPosition === questionPosition);
-      if (answer) {
-        submissions.push({ player, answer });
-      }
-    });
-
-    // Determine who answered correctly and calculate scores
-    const correctSubmissions = submissions.filter((sub) => {
-      const submittedAnsIds = [...sub.answer.answerIds].sort((a, b) => a - b);
-      return JSON.stringify(submittedAnsIds) === JSON.stringify(correctAnsIds);
-    });
-
-    // Sort correct submissions by time to determine rank for scoring
-    correctSubmissions.sort((a, b) => a.answer.submittedAt - b.answer.submittedAt);
-
-    correctSubmissions.forEach((sub, rankIndex) => {
-      const rank = rankIndex + 1;
-      const score = questionPoints * (1 / rank);
-      const currentScore = playerScores.get(sub.player.name) || 0;
-      playerScores.set(sub.player.name, currentScore + score);
-    });
-
-    // Calculate question-specific results for the final report
-    const playersCorrectList = correctSubmissions.map(sub => sub.player.name).sort();
-    const percentCorrect = Math.round((playersCorrectList.length / game.players.length) * 100);
-
-    // Calculate averageAnswerTime
-    let averageAnswerTime = 0;
-    if (submissions.length > 0 && game.questionOpenTimes[index]) {
-      const totalAnswerTime = submissions.reduce((sum, s) => sum + (s.answer.submittedAt - game.questionOpenTimes[index]), 0);
-      averageAnswerTime = Math.round(totalAnswerTime / submissions.length);
-    }
-
-    questionResults.push({
-      questionId: question.questionId,
-      playersCorrect: playersCorrectList,
-      averageAnswerTime: averageAnswerTime,
-      percentCorrect: percentCorrect,
-    });
-  });
-
-  // Format final player ranking - final scores are rounded
-  const usersRankedByScore: UserRank[] = Array.from(playerScores.entries()).map(([playerName, score]) => ({
-    playerName,
-    score: Math.round(score)
-  }));
-
-  // Sort by score then by name
-  usersRankedByScore.sort((a, b) => {
-    if (b.score !== a.score) {
-      return b.score - a.score;
-    }
-    return a.playerName.localeCompare(b.playerName);
-  });
-
-  return {
-    usersRankedByScore,
-    questionResults,
-  };
+  // All calculations are in this helper function
+  return calculateGameResults(game);
 }
 
 /**
@@ -695,209 +624,6 @@ function adminQuizGameStateUpdate(
   saveData();
 
   return {};
-}
-
-/**
- * Clears any active timers for a game.
- * Should be called when ending a game or transitioning to states where timers are not needed.
- *
- * @param {StoredGame} game - The game object whose timers should be cleared
- */
-function clearGameTimers(game: StoredGame): void {
-  if (game.countdownTimer) {
-    clearTimeout(game.countdownTimer);
-    game.countdownTimer = undefined;
-  }
-  if (game.questionTimer) {
-    clearTimeout(game.questionTimer);
-    game.questionTimer = undefined;
-  }
-}
-
-/**
- * Automatically transitions from QUESTION_COUNTDOWN to QUESTION_OPEN after 3 seconds.
- * This is one of only two automatic transitions in the game.
- *
- * @param {number} gameId - The ID of the game to transition
- */
-function autoTransitionToQuestionOpen(gameId: number): void {
-  const data = getData();
-  const game = data.games.find(g => g.gameId === gameId);
-
-  if (!game || game.state !== 'QUESTION_COUNTDOWN') {
-    // Game was ended or state changed before timer fired
-    return;
-  }
-
-  game.state = 'QUESTION_OPEN';
-  game.questionOpenTimes.push(getCurrentUnixTimestamp());
-  game.countdownTimer = undefined;
-
-  // Now set up the automatic transition to QUESTION_CLOSE
-  const currentQuestion = game.questions[game.atQuestion - 1];
-  if (currentQuestion) {
-    game.questionTimer = setTimeout(() => {
-      autoTransitionToQuestionClose(gameId);
-    }, currentQuestion.timeLimit * 1000);
-  }
-
-  saveData();
-}
-
-/**
- * Automatically transitions from QUESTION_OPEN to QUESTION_CLOSE when time expires.
- * This is the second of only two automatic transitions in the game.
- * After this transition, the game WAITS for manual admin action (GO_TO_ANSWER).
- *
- * @param {number} gameId - The ID of the game to transition
- */
-function autoTransitionToQuestionClose(gameId: number): void {
-  const data = getData();
-  const game = data.games.find(g => g.gameId === gameId);
-
-  if (!game || game.state !== 'QUESTION_OPEN') {
-    // Game was ended or state changed before timer fired
-    return;
-  }
-
-  game.state = 'QUESTION_CLOSE';
-  game.questionTimer = undefined;
-  // Game now waits indefinitely at QUESTION_CLOSE until admin sends GO_TO_ANSWER
-  saveData();
-}
-
-/**
- * Applies a state transition to a game based on the current state and action.
- *
- * This helper function implements the game state machine logic following these rules:
- * - Only TWO transitions are automatic (timer-based):
- *   1. QUESTION_COUNTDOWN -> QUESTION_OPEN (3 seconds)
- *   2. QUESTION_OPEN -> QUESTION_CLOSE (question timeLimit)
- * - ALL other transitions require manual admin actions
- * - QUESTION_CLOSE is a hard stop that requires GO_TO_ANSWER action
- *
- * @param {StoredGame} game - The game object to update
- * @param {string} action - The action to apply
- *
- * @throws {ToohakError} INCOMPATIBLE_GAME_STATE - If the action cannot be applied in the current state
- */
-function applyStateTransition(game: StoredGame, action: string): void {
-  const currentState = game.state;
-
-  // END action can be applied from any state - clear all timers
-  if (action === GAME_ACTIONS.END) {
-    clearGameTimers(game);
-    game.state = 'END';
-    return;
-  }
-
-  // GO_TO_FINAL_RESULTS can be applied from any state except END - clear all timers
-  if (action === GAME_ACTIONS.GO_TO_FINAL_RESULTS) {
-    if (currentState === 'END') {
-      throw new ToohakError(ERROR_TYPES.INCOMPATIBLE_GAME_STATE, ERROR_MESSAGES.INCOMPATIBLE_STATE_TRANSITION);
-    }
-    clearGameTimers(game);
-    game.state = 'FINAL_RESULTS';
-    game.atQuestion = 0;
-    return;
-  }
-
-  // Handle state-specific transitions
-  switch (currentState) {
-    case 'LOBBY':
-      // Manual transition: LOBBY -> QUESTION_COUNTDOWN
-      if (action === GAME_ACTIONS.NEXT_QUESTION) {
-        game.state = 'QUESTION_COUNTDOWN';
-        game.atQuestion = 1;
-
-        // Set up automatic 3-second timer to QUESTION_OPEN
-        game.countdownTimer = setTimeout(() => {
-          autoTransitionToQuestionOpen(game.gameId);
-        }, 3000);
-      } else {
-        throw new ToohakError(ERROR_TYPES.INCOMPATIBLE_GAME_STATE, ERROR_MESSAGES.INCOMPATIBLE_STATE_TRANSITION);
-      }
-      break;
-
-    case 'QUESTION_COUNTDOWN':
-      // Manual transition: SKIP_COUNTDOWN cancels timer and goes immediately to QUESTION_OPEN
-      if (action === GAME_ACTIONS.SKIP_COUNTDOWN) {
-        // Clear the countdown timer
-        if (game.countdownTimer) {
-          clearTimeout(game.countdownTimer);
-          game.countdownTimer = undefined;
-        }
-
-        game.state = 'QUESTION_OPEN';
-        game.questionOpenTimes.push(getCurrentUnixTimestamp());
-
-        // Set up automatic timer for question timeLimit to QUESTION_CLOSE
-        const currentQuestion = game.questions[game.atQuestion - 1];
-        if (currentQuestion) {
-          game.questionTimer = setTimeout(() => {
-            autoTransitionToQuestionClose(game.gameId);
-          }, currentQuestion.timeLimit * 1000);
-        }
-      } else {
-        throw new ToohakError(ERROR_TYPES.INCOMPATIBLE_GAME_STATE, ERROR_MESSAGES.INCOMPATIBLE_STATE_TRANSITION);
-      }
-      break;
-
-    case 'QUESTION_OPEN':
-      // Manual transition: GO_TO_ANSWER cancels question timer and goes to ANSWER_SHOW
-      if (action === GAME_ACTIONS.GO_TO_ANSWER) {
-        // Clear the question timer
-        if (game.questionTimer) {
-          clearTimeout(game.questionTimer);
-          game.questionTimer = undefined;
-        }
-        game.state = 'ANSWER_SHOW';
-      } else {
-        throw new ToohakError(ERROR_TYPES.INCOMPATIBLE_GAME_STATE, ERROR_MESSAGES.INCOMPATIBLE_STATE_TRANSITION);
-      }
-      break;
-
-    case 'QUESTION_CLOSE':
-      // Manual transition: GO_TO_ANSWER is the ONLY way to proceed from QUESTION_CLOSE
-      // This is the critical manual stop after automatic timer expiration
-      if (action === GAME_ACTIONS.GO_TO_ANSWER) {
-        game.state = 'ANSWER_SHOW';
-      } else {
-        throw new ToohakError(ERROR_TYPES.INCOMPATIBLE_GAME_STATE, ERROR_MESSAGES.INCOMPATIBLE_STATE_TRANSITION);
-      }
-      break;
-
-    case 'ANSWER_SHOW':
-      // Manual transition: NEXT_QUESTION goes to next question or final results
-      if (action === GAME_ACTIONS.NEXT_QUESTION) {
-        // Check if there are more questions
-        if (game.atQuestion < game.questions.length) {
-          // Move to the next question
-          game.state = 'QUESTION_COUNTDOWN';
-          game.atQuestion += 1;
-
-          // Set up automatic 3-second timer to QUESTION_OPEN
-          game.countdownTimer = setTimeout(() => {
-            autoTransitionToQuestionOpen(game.gameId);
-          }, 3000);
-        } else {
-          // No more questions, go to final results
-          game.state = 'FINAL_RESULTS';
-          game.atQuestion = 0;
-        }
-      } else {
-        throw new ToohakError(ERROR_TYPES.INCOMPATIBLE_GAME_STATE, ERROR_MESSAGES.INCOMPATIBLE_STATE_TRANSITION);
-      }
-      break;
-
-    case 'FINAL_RESULTS':
-      // From FINAL_RESULTS, only END action is valid (already handled above)
-      throw new ToohakError(ERROR_TYPES.INCOMPATIBLE_GAME_STATE, ERROR_MESSAGES.INCOMPATIBLE_STATE_TRANSITION);
-
-    case 'END':
-      // No transitions allowed from END state
-      throw new ToohakError(ERROR_TYPES.INCOMPATIBLE_GAME_STATE, ERROR_MESSAGES.INCOMPATIBLE_STATE_TRANSITION);
-  }
 }
 
 export {

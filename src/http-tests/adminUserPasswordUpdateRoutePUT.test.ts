@@ -40,7 +40,7 @@ describe('Success Case Tests', () => {
     const res = reqUserPasswordUpdate(session, USER_PASSWORD, NEW_USER_PASSWORD);
 
     expect(res.body as EmptyObject).toStrictEqual({});
-    expect(res.statusCode).toBe(HTTP_STATUS.OK);
+    expect(res.statusCode).toStrictEqual(HTTP_STATUS.OK);
   });
 
   // After a successful password update, verify that the user can log in with the new password.
@@ -50,7 +50,7 @@ describe('Success Case Tests', () => {
 
     const res = reqAuthLogin(USER_EMAIL, NEW_USER_PASSWORD);
     expect(res.body as AuthSuccess).toStrictEqual({ session: expect.any(String) });
-    expect(res.statusCode).toBe(HTTP_STATUS.OK);
+    expect(res.statusCode).toStrictEqual(HTTP_STATUS.OK);
   });
 
   // After a successful password update, verify that the user can not log in with the old password.
@@ -84,7 +84,7 @@ describe('Error case tests', () => {
   // Missing session header should return UNAUTHORISED
   test('Returns UNAUTHORISED when session header is missing', () => {
     const response = reqUserPasswordUpdate('', USER_PASSWORD, NEW_USER_PASSWORD);
-    expect(response.statusCode).toBe(HTTP_STATUS.UNAUTHORISED);
+    expect(response.statusCode).toStrictEqual(HTTP_STATUS.UNAUTHORISED);
     expect(response.body).toStrictEqual({
       error: ERROR_TYPES.UNAUTHORISED,
       message: expect.any(String),
@@ -112,7 +112,7 @@ describe('Error case tests', () => {
       error: ERROR_TYPES.INVALID_OLD_PASSWORD,
       message: expect.any(String)
     });
-    expect(res.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
+    expect(res.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
   });
 
   // Error handling for if the user attempts to update the new password as the same as the old password
@@ -123,7 +123,7 @@ describe('Error case tests', () => {
       error: ERROR_TYPES.INVALID_NEW_PASSWORD,
       message: expect.any(String)
     });
-    expect(res.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
+    expect(res.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
   });
 
   // Error handling for if the user attempts to update the new password to a password they've used previously

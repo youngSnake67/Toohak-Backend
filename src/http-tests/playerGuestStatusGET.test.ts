@@ -12,8 +12,7 @@ import {
 import { AuthSuccess, QuizIdReturn, GameIdReturn, PlayerStatusReturn, ErrorObject } from '../interfaces';
 import { HTTP_STATUS, ERROR_TYPES } from '../constants';
 
-// Test data
-// Test Data
+// Test constants
 const VALID_EMAIL = 'wewin.iwe@email.com';
 const VALID_PASSWORD = 'Password123badpassword!';
 const VALID_NAME_FIRST = 'Tony';
@@ -73,17 +72,17 @@ describe('GET /v1/player/{playerid}', () => {
       const res = reqPlayerInfo(playerId);
 
       // expect it to be fine
-      expect(res.statusCode).toBe(HTTP_STATUS.OK);
+      expect(res.statusCode).toStrictEqual(HTTP_STATUS.OK);
 
       const body = res.body as PlayerStatusReturn;
 
-      expect(body.state).toBe('LOBBY');
+      expect(body.state).toStrictEqual('LOBBY');
 
       // Must have at least 1 to start
-      expect(body.numQuestions).toBe(1);
+      expect(body.numQuestions).toStrictEqual(1);
 
       // LOBBY has no current question
-      expect(body.atQuestion).toBe(0);
+      expect(body.atQuestion).toStrictEqual(0);
     });
 
     test('Returns correct state after moving to NEXT_QUESTION', () => {
@@ -91,16 +90,16 @@ describe('GET /v1/player/{playerid}', () => {
       reqQuizGameStateUpdate(session, quizId, gameId, 'NEXT_QUESTION');
 
       const res = reqPlayerInfo(playerId);
-      expect(res.statusCode).toBe(HTTP_STATUS.OK);
+      expect(res.statusCode).toStrictEqual(HTTP_STATUS.OK);
 
       const body = res.body as PlayerStatusReturn;
 
       // first step before opening question
-      expect(body.state).toBe('QUESTION_COUNTDOWN');
-      expect(body.numQuestions).toBe(1);
+      expect(body.state).toStrictEqual('QUESTION_COUNTDOWN');
+      expect(body.numQuestions).toStrictEqual(1);
 
       // we are now at first question
-      expect(body.atQuestion).toBe(1);
+      expect(body.atQuestion).toStrictEqual(1);
     });
 
     test('Correct state after finishing game', () => {
@@ -109,15 +108,15 @@ describe('GET /v1/player/{playerid}', () => {
 
       // get status of player at this moment
       const res = reqPlayerInfo(playerId);
-      expect(res.statusCode).toBe(HTTP_STATUS.OK);
+      expect(res.statusCode).toStrictEqual(HTTP_STATUS.OK);
 
       const body = res.body as PlayerStatusReturn;
 
       // at the final results state
-      expect(body.state).toBe('FINAL_RESULTS');
-      expect(body.numQuestions).toBe(1);
+      expect(body.state).toStrictEqual('FINAL_RESULTS');
+      expect(body.numQuestions).toStrictEqual(1);
       // no active question in FINAL_RESULTS
-      expect(body.atQuestion).toBe(0);
+      expect(body.atQuestion).toStrictEqual(0);
     });
   });
 
@@ -125,10 +124,10 @@ describe('GET /v1/player/{playerid}', () => {
     // ERROR CASES
     test('INVALID_PLAYER_ID when player does not exits', () => {
       const res = reqPlayerInfo(BAD_PLAYER_ID);
-      expect(res.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
+      expect(res.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
 
       const body = res.body as ErrorObject;
-      expect(body.error).toBe(ERROR_TYPES.INVALID_PLAYER_ID);
+      expect(body.error).toStrictEqual(ERROR_TYPES.INVALID_PLAYER_ID);
       expect(body.message).toBeDefined();
     });
   });

@@ -1,4 +1,11 @@
-import { reqUserDetails, reqAuthRegister, reqClear, reqQuizCreate, reqQuizList, reqQuizQuestionCreate } from './wrappers';
+import {
+  reqUserDetails,
+  reqAuthRegister,
+  reqClear,
+  reqQuizCreate,
+  reqQuizList,
+  reqQuizQuestionCreate
+} from './wrappers';
 import { AuthSuccess, QuizIdReturn, QuestionIdReturn } from '../interfaces';
 import { HTTP_STATUS, ERROR_TYPES } from '../constants';
 
@@ -23,7 +30,7 @@ describe('DELETE /v1/clear: reqClear', () => {
       const res = reqClear();
 
       // Success
-      expect(res.statusCode).toBe(HTTP_STATUS.OK);
+      expect(res.statusCode).toStrictEqual(HTTP_STATUS.OK);
 
       // expect the empty object as described in swagger file.
       expect(res.body).toStrictEqual({});
@@ -31,33 +38,23 @@ describe('DELETE /v1/clear: reqClear', () => {
 
     test('Clear can be called multiple times without error', () => {
       // called clear first time should expect it to be working fine
-      expect(reqClear().statusCode).toBe(HTTP_STATUS.OK);
+      expect(reqClear().statusCode).toStrictEqual(HTTP_STATUS.OK);
 
       // called clear second time with no intermediate steps and should still work
-      expect(reqClear().statusCode).toBe(HTTP_STATUS.OK);
+      expect(reqClear().statusCode).toStrictEqual(HTTP_STATUS.OK);
     });
 
     test('Clear allows new users to register after clearing', () => {
       // register user 1
-      reqAuthRegister(
-        VALID_EMAIL,
-        VALID_PASSWORD,
-        VALID_NAME_FIRST,
-        VALID_NAME_LAST
-      );
+      reqAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
 
       // clear
       reqClear();
 
       // register the same user as before. Should work since after clear everything should be reset
-      const newReg = reqAuthRegister(
-        VALID_EMAIL,
-        VALID_PASSWORD,
-        VALID_NAME_FIRST,
-        VALID_NAME_LAST
-      );
+      const newReg = reqAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
 
-      expect(newReg.statusCode).toBe(HTTP_STATUS.OK);
+      expect(newReg.statusCode).toStrictEqual(HTTP_STATUS.OK);
       expect(newReg.body).toStrictEqual({
         session: expect.any(String),
       });
@@ -66,18 +63,13 @@ describe('DELETE /v1/clear: reqClear', () => {
 
   describe('Error Cases', () => {
     test('Sessions before clear are invalid after clear', () => {
-      const regRes = reqAuthRegister(
-        VALID_EMAIL,
-        VALID_PASSWORD,
-        VALID_NAME_FIRST,
-        VALID_NAME_LAST
-      );
+      const regRes = reqAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
       const session = (regRes.body as AuthSuccess).session;
 
       reqClear();
 
       const detailsRes = reqUserDetails(session);
-      expect(detailsRes.statusCode).toBe(HTTP_STATUS.UNAUTHORISED);
+      expect(detailsRes.statusCode).toStrictEqual(HTTP_STATUS.UNAUTHORISED);
 
       expect(detailsRes.body).toStrictEqual({
         error: ERROR_TYPES.UNAUTHORISED,
@@ -89,59 +81,39 @@ describe('DELETE /v1/clear: reqClear', () => {
   describe('Side Effect Cases', () => {
     // just testing that this effects other functionality
     test('After clear, newly registered users have no quizzes', () => {
-      const regRes = reqAuthRegister(
-        VALID_EMAIL,
-        VALID_PASSWORD,
-        VALID_NAME_FIRST,
-        VALID_NAME_LAST
-      );
+      const regRes = reqAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
 
       const session = (regRes.body as AuthSuccess).session;
 
       // create quiz with seesion
       const quizRes = reqQuizCreate(session, 'Rando Quiz', 'A vert important quiz description');
-      expect(quizRes.statusCode).toBe(HTTP_STATUS.OK);
+      expect(quizRes.statusCode).toStrictEqual(HTTP_STATUS.OK);
 
       // clear the quiz and user who made it
       reqClear();
 
       // register same user again
-      const newReg = reqAuthRegister(
-        VALID_EMAIL,
-        VALID_PASSWORD,
-        VALID_NAME_FIRST,
-        VALID_NAME_LAST
-      );
+      const newReg = reqAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
 
       // though same person diff session
       const newSession = (newReg.body as AuthSuccess).session;
 
       // even though same person since cleared lost everything before it
       const quizzes = reqQuizList(newSession);
-      expect(quizzes.statusCode).toBe(HTTP_STATUS.OK);
+      expect(quizzes.statusCode).toStrictEqual(HTTP_STATUS.OK);
       expect(quizzes.body).toStrictEqual({ quizzes: [] });
     });
 
     test('Clear removes multiple users and quizzes', () => {
       // Register user 1
-      const regOne = reqAuthRegister(
-        VALID_EMAIL,
-        VALID_PASSWORD,
-        VALID_NAME_FIRST,
-        VALID_NAME_LAST
-      );
+      const regOne = reqAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
 
       // Add quiz for user 1
       const sessionOne = (regOne.body as AuthSuccess).session;
       reqQuizCreate(sessionOne, 'Quiz 1', 'Desc 1');
 
       // Register user 2
-      const regTwo = reqAuthRegister(
-        VALID_EMAIL2,
-        VALID_PASSWORD2,
-        VALID_NAME_FIRST2,
-        VALID_NAME_LAST2
-      );
+      const regTwo = reqAuthRegister(VALID_EMAIL2, VALID_PASSWORD2, VALID_NAME_FIRST2, VALID_NAME_LAST2);
 
       // Add quiz for user 2
       const sessionTwo = (regTwo.body as AuthSuccess).session;
@@ -152,19 +124,9 @@ describe('DELETE /v1/clear: reqClear', () => {
 
       // re register user 1 and 2
 
-      const newRegOne = reqAuthRegister(
-        VALID_EMAIL,
-        VALID_PASSWORD,
-        VALID_NAME_FIRST,
-        VALID_NAME_LAST
-      );
+      const newRegOne = reqAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
 
-      const newRegTwo = reqAuthRegister(
-        VALID_EMAIL2,
-        VALID_PASSWORD2,
-        VALID_NAME_FIRST2,
-        VALID_NAME_LAST2
-      );
+      const newRegTwo = reqAuthRegister(VALID_EMAIL2, VALID_PASSWORD2, VALID_NAME_FIRST2, VALID_NAME_LAST2);
 
       // get sessions of re registered users
       const newSessionOne = (newRegOne.body as AuthSuccess).session;
@@ -178,15 +140,12 @@ describe('DELETE /v1/clear: reqClear', () => {
     // Test that clear resets all data, including questions and internal ID counters
     test('Clear removes quizzes with questions and resets ID counters', () => {
       // Register a user and create a quiz with a question
-      const regRes = reqAuthRegister(
-        VALID_EMAIL,
-        VALID_PASSWORD,
-        VALID_NAME_FIRST,
-        VALID_NAME_LAST
-      );
+      const regRes = reqAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
       const session = (regRes.body as AuthSuccess).session;
+
       const quizRes = reqQuizCreate(session, 'Quiz with Questions', 'Test desc');
       const firstQuizId = (quizRes.body as QuizIdReturn).quizId;
+
       const questionRes = reqQuizQuestionCreate(session, firstQuizId, {
         question: 'A test question?',
         timeLimit: 5,
@@ -200,17 +159,13 @@ describe('DELETE /v1/clear: reqClear', () => {
       reqClear();
 
       // Register a new user (can be the same details, should be treated as new)
-      const newRegRes = reqAuthRegister(
-        VALID_EMAIL,
-        VALID_PASSWORD,
-        VALID_NAME_FIRST,
-        VALID_NAME_LAST
-      );
+      const newRegRes = reqAuthRegister(VALID_EMAIL, VALID_PASSWORD, VALID_NAME_FIRST, VALID_NAME_LAST);
       const newSession = (newRegRes.body as AuthSuccess).session;
 
       // Create a new quiz and expect the ID to be the same as the first one, implying the counter was reset
       const newQuizRes = reqQuizCreate(newSession, 'New Quiz After Clear', 'New desc');
-      expect(newQuizRes.statusCode).toBe(HTTP_STATUS.OK);
+      expect(newQuizRes.statusCode).toStrictEqual(HTTP_STATUS.OK);
+
       expect(newQuizRes.body).toStrictEqual({ quizId: firstQuizId });
       const newQuizId = (newQuizRes.body as QuizIdReturn).quizId;
 
@@ -222,7 +177,7 @@ describe('DELETE /v1/clear: reqClear', () => {
         thumbnailUrl: 'http://valid.com/image.jpg',
         answerOptions: [{ answer: 'A', correct: true }, { answer: 'B', correct: false }]
       });
-      expect(newQuestionRes.statusCode).toBe(HTTP_STATUS.OK);
+      expect(newQuestionRes.statusCode).toStrictEqual(HTTP_STATUS.OK);
       expect(newQuestionRes.body).toStrictEqual({ questionId: firstQuestionId });
     });
   });

@@ -1,5 +1,15 @@
-import { reqClear, reqAuthRegister, reqQuizCreate, reqQuizQuestionCreate, reqQuizGameStart, reqQuizGameStateUpdate, reqPlayerJoin, reqPlayerSubmitAnswer, reqQuizInfo } from './wrappers';
-import { HTTP_STATUS, ERROR_TYPES } from '../constants';
+import {
+  reqClear,
+  reqAuthRegister,
+  reqQuizCreate,
+  reqQuizQuestionCreate,
+  reqQuizGameStart,
+  reqQuizGameStateUpdate,
+  reqPlayerJoin,
+  reqPlayerSubmitAnswer,
+  reqQuizInfo
+} from './wrappers';
+import { HTTP_STATUS, ERROR_TYPES, GAME_ACTIONS } from '../constants';
 import { QuizInfo } from '../interfaces';
 
 // Test data variables
@@ -45,12 +55,6 @@ const QUESTION_TWO = {
 const PLAYER_ONE_NAME = 'Alice';
 const PLAYER_TWO_NAME = 'Bob';
 
-// Game actions
-const ACTION_NEXT_QUESTION = 'NEXT_QUESTION';
-const ACTION_SKIP_COUNTDOWN = 'SKIP_COUNTDOWN';
-const ACTION_GO_TO_ANSWER = 'GO_TO_ANSWER';
-const ACTION_END = 'END';
-
 // Invalid IDs
 const INVALID_PLAYER_ID = 999999;
 const INVALID_QUESTION_POSITION = 999;
@@ -71,12 +75,7 @@ describe('PUT /v1/player/{playerid}/question/{questionposition}/answer - playerS
 
     beforeEach(() => {
       // Register user and create quiz with questions
-      const registrationResult = reqAuthRegister(
-        USER_ONE.email,
-        USER_ONE.password,
-        USER_ONE.nameFirst,
-        USER_ONE.nameLast
-      );
+      const registrationResult = reqAuthRegister(USER_ONE.email, USER_ONE.password, USER_ONE.nameFirst, USER_ONE.nameLast);
       sessionOne = (registrationResult.body as { session: string }).session;
 
       const quizResult = reqQuizCreate(sessionOne, QUIZ_ONE.name, QUIZ_ONE.description);
@@ -90,9 +89,7 @@ describe('PUT /v1/player/{playerid}/question/{questionposition}/answer - playerS
       const quizInfo = reqQuizInfo(sessionOne, quizIdOne);
       const questions = (quizInfo.body as QuizInfo).questions;
       // Sort answer IDs lexicographically by answer text for deterministic testing
-      question1AnswerIds = questions[0].answerOptions
-        .sort((a, b) => a.answer.localeCompare(b.answer))
-        .map(a => a.answerId);
+      question1AnswerIds = questions[0].answerOptions.sort((a, b) => a.answer.localeCompare(b.answer)).map(a => a.answerId);
 
       // Start a game
       const gameResult = reqQuizGameStart(sessionOne, quizIdOne, { autoStartNum: 0 });
@@ -103,62 +100,74 @@ describe('PUT /v1/player/{playerid}/question/{questionposition}/answer - playerS
       playerIdOne = (playerResult.body as { playerId: number }).playerId;
 
       // Move game to QUESTION_OPEN
-      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION);
-      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_SKIP_COUNTDOWN);
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, GAME_ACTIONS.NEXT_QUESTION);
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, GAME_ACTIONS.SKIP_COUNTDOWN);
     });
 
     // Fails with a 400 BAD REQUEST (INVALID_PLAYER_ID) error if player ID does not exist
     test('Returns 400 for invalid player ID', () => {
       const result = reqPlayerSubmitAnswer(INVALID_PLAYER_ID, 1, [question1AnswerIds[0]]);
 
-      expect(result.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
-      expect(result.body).toHaveProperty('error');
-      expect((result.body as { error: string }).error).toBe(ERROR_TYPES.INVALID_PLAYER_ID);
+      expect(result.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
+      expect(result.body).toStrictEqual({
+        error: ERROR_TYPES.INVALID_PLAYER_ID,
+        message: expect.any(String)
+      });
     });
 
     // Fails with a 400 BAD REQUEST (INVALID_POSITION) error if question position is not valid
     test('Returns 400 for invalid question position', () => {
       const result = reqPlayerSubmitAnswer(playerIdOne, INVALID_QUESTION_POSITION, [question1AnswerIds[0]]);
 
-      expect(result.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
-      expect(result.body).toHaveProperty('error');
-      expect((result.body as { error: string }).error).toBe(ERROR_TYPES.INVALID_POSITION);
+      expect(result.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
+      expect(result.body).toStrictEqual({
+        error: ERROR_TYPES.INVALID_POSITION,
+        message: expect.any(String)
+      });
     });
 
     // Fails with a 400 BAD REQUEST (INVALID_POSITION) error if game is not on the specified question
     test('Returns 400 when game is not on the specified question', () => {
       const result = reqPlayerSubmitAnswer(playerIdOne, 2, [question1AnswerIds[0]]);
 
-      expect(result.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
-      expect(result.body).toHaveProperty('error');
-      expect((result.body as { error: string }).error).toBe(ERROR_TYPES.INVALID_POSITION);
+      expect(result.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
+      expect(result.body).toStrictEqual({
+        error: ERROR_TYPES.INVALID_POSITION,
+        message: expect.any(String)
+      });
     });
 
     // Fails with a 400 BAD REQUEST (INVALID_ANSWER_IDS) error if answer IDs are not valid
     test('Returns 400 for invalid answer IDs', () => {
       const result = reqPlayerSubmitAnswer(playerIdOne, 1, [999999]);
 
-      expect(result.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
-      expect(result.body).toHaveProperty('error');
-      expect((result.body as { error: string }).error).toBe(ERROR_TYPES.INVALID_ANSWER_IDS);
+      expect(result.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
+      expect(result.body).toStrictEqual({
+        error: ERROR_TYPES.INVALID_ANSWER_IDS,
+        message: expect.any(String)
+      });
     });
 
     // Fails with a 400 BAD REQUEST (INVALID_ANSWER_IDS) error if there are duplicate answer IDs
     test('Returns 400 for duplicate answer IDs', () => {
       const result = reqPlayerSubmitAnswer(playerIdOne, 1, [question1AnswerIds[0], question1AnswerIds[0]]);
 
-      expect(result.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
-      expect(result.body).toHaveProperty('error');
-      expect((result.body as { error: string }).error).toBe(ERROR_TYPES.INVALID_ANSWER_IDS);
+      expect(result.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
+      expect(result.body).toStrictEqual({
+        error: ERROR_TYPES.INVALID_ANSWER_IDS,
+        message: expect.any(String)
+      });
     });
 
     // Fails with a 400 BAD REQUEST (INVALID_ANSWER_IDS) error if less than 1 answer ID was submitted
     test('Returns 400 for empty answer IDs array', () => {
       const result = reqPlayerSubmitAnswer(playerIdOne, 1, []);
 
-      expect(result.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
-      expect(result.body).toHaveProperty('error');
-      expect((result.body as { error: string }).error).toBe(ERROR_TYPES.INVALID_ANSWER_IDS);
+      expect(result.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
+      expect(result.body).toStrictEqual({
+        error: ERROR_TYPES.INVALID_ANSWER_IDS,
+        message: expect.any(String)
+      });
     });
   });
 
@@ -172,12 +181,7 @@ describe('PUT /v1/player/{playerid}/question/{questionposition}/answer - playerS
 
     beforeEach(() => {
       // Register user and create quiz with questions
-      const registrationResult = reqAuthRegister(
-        USER_ONE.email,
-        USER_ONE.password,
-        USER_ONE.nameFirst,
-        USER_ONE.nameLast
-      );
+      const registrationResult = reqAuthRegister(USER_ONE.email, USER_ONE.password, USER_ONE.nameFirst, USER_ONE.nameLast);
       sessionOne = (registrationResult.body as { session: string }).session;
 
       const quizResult = reqQuizCreate(sessionOne, QUIZ_ONE.name, QUIZ_ONE.description);
@@ -189,9 +193,7 @@ describe('PUT /v1/player/{playerid}/question/{questionposition}/answer - playerS
       // Get quiz info to retrieve actual answer IDs
       const quizInfo = reqQuizInfo(sessionOne, quizIdOne);
       const questions = (quizInfo.body as QuizInfo).questions;
-      question1AnswerIds = questions[0].answerOptions
-        .sort((a, b) => a.answer.localeCompare(b.answer))
-        .map(a => a.answerId);
+      question1AnswerIds = questions[0].answerOptions.sort((a, b) => a.answer.localeCompare(b.answer)).map(a => a.answerId);
 
       // Start a game
       const gameResult = reqQuizGameStart(sessionOne, quizIdOne, { autoStartNum: 0 });
@@ -206,49 +208,57 @@ describe('PUT /v1/player/{playerid}/question/{questionposition}/answer - playerS
     test('Returns 400 when game is in LOBBY state', () => {
       const result = reqPlayerSubmitAnswer(playerIdOne, 1, [question1AnswerIds[0]]);
 
-      expect(result.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
-      expect(result.body).toHaveProperty('error');
-      expect((result.body as { error: string }).error).toBe(ERROR_TYPES.INCOMPATIBLE_GAME_STATE);
+      expect(result.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
+      expect(result.body).toStrictEqual({
+        error: ERROR_TYPES.INCOMPATIBLE_GAME_STATE,
+        message: expect.any(String)
+      });
     });
 
     // Fails if game is in QUESTION_COUNTDOWN state
     test('Returns 400 when game is in QUESTION_COUNTDOWN state', () => {
       // Move to QUESTION_COUNTDOWN
-      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION);
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, GAME_ACTIONS.NEXT_QUESTION);
 
       const result = reqPlayerSubmitAnswer(playerIdOne, 1, [question1AnswerIds[0]]);
 
-      expect(result.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
-      expect(result.body).toHaveProperty('error');
-      expect((result.body as { error: string }).error).toBe(ERROR_TYPES.INCOMPATIBLE_GAME_STATE);
+      expect(result.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
+      expect(result.body).toStrictEqual({
+        error: ERROR_TYPES.INCOMPATIBLE_GAME_STATE,
+        message: expect.any(String)
+      });
     });
 
     // Fails if game is in QUESTION_CLOSE state
     test('Returns 400 when game is in QUESTION_CLOSE state', () => {
       // Move to QUESTION_OPEN
-      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION);
-      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_SKIP_COUNTDOWN);
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, GAME_ACTIONS.NEXT_QUESTION);
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, GAME_ACTIONS.SKIP_COUNTDOWN);
 
       // Move to QUESTION_CLOSE by going to ANSWER_SHOW
-      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_GO_TO_ANSWER);
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, GAME_ACTIONS.GO_TO_ANSWER);
 
       const result = reqPlayerSubmitAnswer(playerIdOne, 1, [question1AnswerIds[0]]);
 
-      expect(result.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
-      expect(result.body).toHaveProperty('error');
-      expect((result.body as { error: string }).error).toBe(ERROR_TYPES.INCOMPATIBLE_GAME_STATE);
+      expect(result.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
+      expect(result.body).toStrictEqual({
+        error: ERROR_TYPES.INCOMPATIBLE_GAME_STATE,
+        message: expect.any(String)
+      });
     });
 
     // Fails if game is in END state
     test('Returns 400 when game is in END state', () => {
       // Move to END
-      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_END);
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, GAME_ACTIONS.END);
 
       const result = reqPlayerSubmitAnswer(playerIdOne, 1, [question1AnswerIds[0]]);
 
-      expect(result.statusCode).toBe(HTTP_STATUS.BAD_REQUEST);
-      expect(result.body).toHaveProperty('error');
-      expect((result.body as { error: string }).error).toBe(ERROR_TYPES.INCOMPATIBLE_GAME_STATE);
+      expect(result.statusCode).toStrictEqual(HTTP_STATUS.BAD_REQUEST);
+      expect(result.body).toStrictEqual({
+        error: ERROR_TYPES.INCOMPATIBLE_GAME_STATE,
+        message: expect.any(String)
+      });
     });
   });
 
@@ -264,12 +274,7 @@ describe('PUT /v1/player/{playerid}/question/{questionposition}/answer - playerS
 
     beforeEach(() => {
       // Register user and create quiz with questions
-      const registrationResult = reqAuthRegister(
-        USER_ONE.email,
-        USER_ONE.password,
-        USER_ONE.nameFirst,
-        USER_ONE.nameLast
-      );
+      const registrationResult = reqAuthRegister(USER_ONE.email, USER_ONE.password, USER_ONE.nameFirst, USER_ONE.nameLast);
       sessionOne = (registrationResult.body as { session: string }).session;
 
       const quizResult = reqQuizCreate(sessionOne, QUIZ_ONE.name, QUIZ_ONE.description);
@@ -283,12 +288,8 @@ describe('PUT /v1/player/{playerid}/question/{questionposition}/answer - playerS
       const quizInfo = reqQuizInfo(sessionOne, quizIdOne);
       const questions = (quizInfo.body as QuizInfo).questions;
       // Sort answer IDs lexicographically by answer text for deterministic testing
-      question1AnswerIds = questions[0].answerOptions
-        .sort((a, b) => a.answer.localeCompare(b.answer))
-        .map(a => a.answerId);
-      question2AnswerIds = questions[1].answerOptions
-        .sort((a, b) => a.answer.localeCompare(b.answer))
-        .map(a => a.answerId);
+      question1AnswerIds = questions[0].answerOptions.sort((a, b) => a.answer.localeCompare(b.answer)).map(a => a.answerId);
+      question2AnswerIds = questions[1].answerOptions.sort((a, b) => a.answer.localeCompare(b.answer)).map(a => a.answerId);
 
       // Start a game
       const gameResult = reqQuizGameStart(sessionOne, quizIdOne, { autoStartNum: 0 });
@@ -302,15 +303,15 @@ describe('PUT /v1/player/{playerid}/question/{questionposition}/answer - playerS
       playerIdTwo = (playerResult2.body as { playerId: number }).playerId;
 
       // Move game to QUESTION_OPEN
-      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION);
-      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_SKIP_COUNTDOWN);
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, GAME_ACTIONS.NEXT_QUESTION);
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, GAME_ACTIONS.SKIP_COUNTDOWN);
     });
 
     // Successfully submits a single answer
     test('Successfully submits a single correct answer', () => {
       const result = reqPlayerSubmitAnswer(playerIdOne, 1, [question1AnswerIds[0]]);
 
-      expect(result.statusCode).toBe(HTTP_STATUS.OK);
+      expect(result.statusCode).toStrictEqual(HTTP_STATUS.OK);
       expect(result.body).toStrictEqual({});
     });
 
@@ -318,7 +319,7 @@ describe('PUT /v1/player/{playerid}/question/{questionposition}/answer - playerS
     test('Successfully submits multiple answers', () => {
       const result = reqPlayerSubmitAnswer(playerIdOne, 1, [question1AnswerIds[0], question1AnswerIds[1]]);
 
-      expect(result.statusCode).toBe(HTTP_STATUS.OK);
+      expect(result.statusCode).toStrictEqual(HTTP_STATUS.OK);
       expect(result.body).toStrictEqual({});
     });
 
@@ -326,21 +327,21 @@ describe('PUT /v1/player/{playerid}/question/{questionposition}/answer - playerS
     test('Successfully resubmits an answer', () => {
       // First submission
       const result1 = reqPlayerSubmitAnswer(playerIdOne, 1, [question1AnswerIds[1]]);
-      expect(result1.statusCode).toBe(HTTP_STATUS.OK);
+      expect(result1.statusCode).toStrictEqual(HTTP_STATUS.OK);
 
       // Resubmission
       const result2 = reqPlayerSubmitAnswer(playerIdOne, 1, [question1AnswerIds[0]]);
-      expect(result2.statusCode).toBe(HTTP_STATUS.OK);
+      expect(result2.statusCode).toStrictEqual(HTTP_STATUS.OK);
       expect(result2.body).toStrictEqual({});
     });
 
     // Multiple players can submit answers independently
     test('Multiple players can submit answers independently', () => {
       const result1 = reqPlayerSubmitAnswer(playerIdOne, 1, [question1AnswerIds[0]]);
-      expect(result1.statusCode).toBe(HTTP_STATUS.OK);
+      expect(result1.statusCode).toStrictEqual(HTTP_STATUS.OK);
 
       const result2 = reqPlayerSubmitAnswer(playerIdTwo, 1, [question1AnswerIds[1]]);
-      expect(result2.statusCode).toBe(HTTP_STATUS.OK);
+      expect(result2.statusCode).toStrictEqual(HTTP_STATUS.OK);
       expect(result2.body).toStrictEqual({});
     });
 
@@ -350,14 +351,14 @@ describe('PUT /v1/player/{playerid}/question/{questionposition}/answer - playerS
       reqPlayerSubmitAnswer(playerIdOne, 1, [question1AnswerIds[0]]);
 
       // Progress to second question
-      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_GO_TO_ANSWER);
-      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_NEXT_QUESTION);
-      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, ACTION_SKIP_COUNTDOWN);
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, GAME_ACTIONS.GO_TO_ANSWER);
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, GAME_ACTIONS.NEXT_QUESTION);
+      reqQuizGameStateUpdate(sessionOne, quizIdOne, gameIdOne, GAME_ACTIONS.SKIP_COUNTDOWN);
 
       // Submit answer for second question
       const result = reqPlayerSubmitAnswer(playerIdOne, 2, [question2AnswerIds[0]]);
 
-      expect(result.statusCode).toBe(HTTP_STATUS.OK);
+      expect(result.statusCode).toStrictEqual(HTTP_STATUS.OK);
       expect(result.body).toStrictEqual({});
     });
 
@@ -365,7 +366,7 @@ describe('PUT /v1/player/{playerid}/question/{questionposition}/answer - playerS
     test('Successfully submits answer with all answer options', () => {
       const result = reqPlayerSubmitAnswer(playerIdOne, 1, question1AnswerIds);
 
-      expect(result.statusCode).toBe(HTTP_STATUS.OK);
+      expect(result.statusCode).toStrictEqual(HTTP_STATUS.OK);
       expect(result.body).toStrictEqual({});
     });
   });

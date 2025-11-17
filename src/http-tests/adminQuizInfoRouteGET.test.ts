@@ -36,8 +36,7 @@ const INVALID_QUIZ_ID = 9999;
 describe('GET /v1/admin/quiz/:quizid', () => {
   // Reset state before each test
   beforeEach(() => {
-    const res = reqClear();
-    expect(res.statusCode).toBe(HTTP_STATUS.OK);
+    reqClear();
   });
 
   // Success Cases
@@ -51,7 +50,7 @@ describe('GET /v1/admin/quiz/:quizid', () => {
     const resultRes = reqQuizInfo(session, quizId);
     const result = resultRes.body as QuizInfo;
 
-    expect(resultRes.statusCode).toBe(HTTP_STATUS.OK);
+    expect(resultRes.statusCode).toStrictEqual(HTTP_STATUS.OK);
     expect(result).toStrictEqual({
       quizId,
       name: QUIZ_NAME,
@@ -75,7 +74,7 @@ describe('GET /v1/admin/quiz/:quizid', () => {
     const resultRes = reqQuizInfo(session, quizId);
     const result = resultRes.body as QuizInfo;
 
-    expect(resultRes.statusCode).toBe(HTTP_STATUS.OK);
+    expect(resultRes.statusCode).toStrictEqual(HTTP_STATUS.OK);
     expect(result).toStrictEqual({
       quizId,
       name: QUIZ_NAME,
@@ -103,8 +102,8 @@ describe('GET /v1/admin/quiz/:quizid', () => {
     const result1 = resultRes1.body as QuizInfo;
     const result2 = resultRes2.body as QuizInfo;
 
-    expect(resultRes1.statusCode).toBe(HTTP_STATUS.OK);
-    expect(resultRes2.statusCode).toBe(HTTP_STATUS.OK);
+    expect(resultRes1.statusCode).toStrictEqual(HTTP_STATUS.OK);
+    expect(resultRes2.statusCode).toStrictEqual(HTTP_STATUS.OK);
 
     expect(result1).toStrictEqual({
       quizId: quizId1,
@@ -162,7 +161,7 @@ describe('GET /v1/admin/quiz/:quizid', () => {
     const resultRes = reqQuizInfo(session, quizId);
     const result = resultRes.body as QuizInfo;
 
-    expect(resultRes.statusCode).toBe(HTTP_STATUS.OK);
+    expect(resultRes.statusCode).toStrictEqual(HTTP_STATUS.OK);
 
     // Sort questions by question text and answers by answer text to ensure deterministic test
     result.questions.sort((a, b) => a.question.localeCompare(b.question));
@@ -209,7 +208,7 @@ describe('GET /v1/admin/quiz/:quizid', () => {
     const resultRes = reqQuizInfo('invalid-session', INVALID_QUIZ_ID);
     const result = resultRes.body as ErrorObject;
 
-    expect(resultRes.statusCode).toBe(HTTP_STATUS.UNAUTHORISED);
+    expect(resultRes.statusCode).toStrictEqual(HTTP_STATUS.UNAUTHORISED);
     expect(result).toStrictEqual({
       error: ERROR_TYPES.UNAUTHORISED,
       message: expect.any(String)
@@ -223,7 +222,7 @@ describe('GET /v1/admin/quiz/:quizid', () => {
     const resultRes = reqQuizInfo(session, INVALID_QUIZ_ID);
     const result = resultRes.body as ErrorObject;
 
-    expect(resultRes.statusCode).toBe(HTTP_STATUS.FORBIDDEN);
+    expect(resultRes.statusCode).toStrictEqual(HTTP_STATUS.FORBIDDEN);
     expect(result).toStrictEqual({
       error: ERROR_TYPES.INVALID_QUIZ_ID,
       message: expect.any(String)
@@ -243,7 +242,7 @@ describe('GET /v1/admin/quiz/:quizid', () => {
     const resultRes = reqQuizInfo(session2, quizId);
     const result = resultRes.body as ErrorObject;
 
-    expect(resultRes.statusCode).toBe(HTTP_STATUS.FORBIDDEN);
+    expect(resultRes.statusCode).toStrictEqual(HTTP_STATUS.FORBIDDEN);
     expect(result).toStrictEqual({
       error: ERROR_TYPES.INVALID_QUIZ_ID,
       message: expect.any(String)
