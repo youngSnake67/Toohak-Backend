@@ -7,7 +7,7 @@ import {
   getCurrentUnixTimestamp,
   generateRandomName,
   findGameAndPlayer,
-  calculateFinalRankings,
+  calculatePlayerResults
 } from './helpers';
 
 /**
@@ -317,63 +317,8 @@ function playerResults(playerId: number): FinalResults {
     throw new ToohakError(ERROR_TYPES.INCOMPATIBLE_GAME_STATE, ERROR_MESSAGES.INCOMPATIBLE_GAME_STATE);
   }
 
-  // Score and rank calculations
-  const playerScores = new Map<string, number>();
-  gameWithPlayer.players.forEach(p => playerScores.set(p.name, 0));
-
-  const questionResults: QuestionResult[] = [];
-
-  gameWithPlayer.questions.forEach((question, index) => {
-    const questionPosition = index + 1;
-    const correctIds = question.answerOptions.filter(ans => ans.correct).map(ans => ans.answerId).sort();
-
-    const correctSubmissions: { name: string; submittedAt: number }[] = [];
-    const playersCorrectNames: string[] = [];
-    let totalAnswerTime = 0;
-    let numAnswersSubmitted = 0;
-
-    gameWithPlayer.players.forEach((player) => {
-      const playerAnswer = player.answers.find(ans => ans.questionPosition === questionPosition);
-
-      if (playerAnswer) {
-        numAnswersSubmitted++;
-        const timeTaken = playerAnswer.submittedAt - gameWithPlayer.questionOpenTimes[index];
-        totalAnswerTime += timeTaken;
-
-        const submittedIds = [...playerAnswer.answerIds].sort();
-        if (JSON.stringify(submittedIds) === JSON.stringify(correctIds)) {
-          correctSubmissions.push({ name: player.name, submittedAt: playerAnswer.submittedAt });
-          playersCorrectNames.push(player.name);
-        }
-      }
-    });
-
-    // Award points
-    // Done considering the ranks at which players submitted their answer
-    correctSubmissions.sort((a, b) => a.submittedAt - b.submittedAt);
-    correctSubmissions.forEach((submission, rankIndex) => {
-      const rank = rankIndex + 1;
-      const scoreToAdd = question.points * (1 / rank);
-      playerScores.set(submission.name, playerScores.get(submission.name)! + scoreToAdd);
-    });
-
-    // Total results
-    const totalPlayers = gameWithPlayer.players.length;
-    questionResults.push({
-      questionId: question.questionId,
-      playersCorrect: playersCorrectNames.sort(),
-      averageAnswerTime: numAnswersSubmitted > 0 ? Math.round(totalAnswerTime / numAnswersSubmitted) : 0,
-      percentCorrect: totalPlayers > 0 ? Math.round((playersCorrectNames.length / totalPlayers) * 100) : 0,
-    });
-  });
-
-  // Format the final user rankings
-  const usersRankedByScore = calculateFinalRankings(playerScores);
-
-  return {
-    usersRankedByScore,
-    questionResults,
-  };
+  // All calculations are in this helper function
+  return calculatePlayerResults(gameWithPlayer);
 }
 
 export {

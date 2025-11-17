@@ -309,9 +309,9 @@ export function findGameAndPlayer(playerId: number): { game: StoredGame; player:
 /**
  * Converts a map of player scores into a sorted array of ranked users as said in the task spec.
  *
- * @param {Map<string, number>} playerScores - A map where keys are player names and values are their scores
+ * @param { Map<string, number> } playerScores - A map where keys are player names and values are their scores
  *
- * @returns {UserRank[]} - A sorted array of players with their final scores.
+ * @returns { UserRank[] } - A sorted array of players with their final scores.
  */
 export function calculateFinalRankings(playerScores: Map<string, number>): UserRank[] {
   const usersRankedByScore: UserRank[] = Array.from(playerScores.entries()).map(([name, score]) => ({
@@ -329,8 +329,8 @@ export function calculateFinalRankings(playerScores: Map<string, number>): UserR
  * Calculates the complete final results for a game, including ranked scores and question stats.
  *
  * @param {StoredGame} game - The game object that is in the FINAL_RESULTS state.
- * @returns {Omit<FinalResults, 'usersRankedByScore'> & { usersRankedByScore: UserRank[] }}
- *          An object containing the ranked user scores and question-by-question results.
+ *
+ * @returns - An object containing the ranked user scores and question-by-question results.
  */
 export function calculateGameResults(game: StoredGame): FinalResults {
   // Calculate Scores and Question Results
@@ -399,6 +399,77 @@ export function calculateGameResults(game: StoredGame): FinalResults {
     }
     return a.playerName.localeCompare(b.playerName);
   });
+
+  return {
+    usersRankedByScore,
+    questionResults,
+  };
+}
+
+/**
+ * Calculates the complete results for a player for playerResults.
+ *
+ * Note: This helper is very different to GameResults because PlayerREsults
+ *       wants scores awarded. There are also different sorting requirements
+ *       as per the swagger file.
+ *
+ * @param {StoredGame} gameWithPlayer - The game object that the player is found in.
+ *
+ * @returns - an object containing the ranked user scores and question-by-question results.
+ */
+export function calculatePlayerResults(gameWithPlayer: StoredGame): FinalResults {
+  // Score and rank calculations
+  const playerScores = new Map<string, number>();
+  gameWithPlayer.players.forEach(p => playerScores.set(p.name, 0));
+
+  const questionResults: QuestionResult[] = [];
+
+  gameWithPlayer.questions.forEach((question, index) => {
+    const questionPosition = index + 1;
+    const correctIds = question.answerOptions.filter(ans => ans.correct).map(ans => ans.answerId).sort();
+
+    const correctSubmissions: { name: string; submittedAt: number }[] = [];
+    const playersCorrectNames: string[] = [];
+    let totalAnswerTime = 0;
+    let numAnswersSubmitted = 0;
+
+    gameWithPlayer.players.forEach((player) => {
+      const playerAnswer = player.answers.find(ans => ans.questionPosition === questionPosition);
+
+      if (playerAnswer) {
+        numAnswersSubmitted++;
+        const timeTaken = playerAnswer.submittedAt - gameWithPlayer.questionOpenTimes[index];
+        totalAnswerTime += timeTaken;
+
+        const submittedIds = [...playerAnswer.answerIds].sort();
+        if (JSON.stringify(submittedIds) === JSON.stringify(correctIds)) {
+          correctSubmissions.push({ name: player.name, submittedAt: playerAnswer.submittedAt });
+          playersCorrectNames.push(player.name);
+        }
+      }
+    });
+
+    // Award points
+    // Done considering the ranks at which players submitted their answer
+    correctSubmissions.sort((a, b) => a.submittedAt - b.submittedAt);
+    correctSubmissions.forEach((submission, rankIndex) => {
+      const rank = rankIndex + 1;
+      const scoreToAdd = question.points * (1 / rank);
+      playerScores.set(submission.name, playerScores.get(submission.name)! + scoreToAdd);
+    });
+
+    // Total results
+    const totalPlayers = gameWithPlayer.players.length;
+    questionResults.push({
+      questionId: question.questionId,
+      playersCorrect: playersCorrectNames.sort(),
+      averageAnswerTime: numAnswersSubmitted > 0 ? Math.round(totalAnswerTime / numAnswersSubmitted) : 0,
+      percentCorrect: totalPlayers > 0 ? Math.round((playersCorrectNames.length / totalPlayers) * 100) : 0,
+    });
+  });
+
+  // Format the final user rankings
+  const usersRankedByScore = calculateFinalRankings(playerScores);
 
   return {
     usersRankedByScore,
